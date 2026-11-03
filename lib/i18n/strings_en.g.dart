@@ -782,12 +782,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Confirm'
 	String get confirm => 'Confirm';
 
-	/// en: 'Previous month'
-	String get previousMonth => 'Previous month';
-
-	/// en: 'Next month'
-	String get nextMonth => 'Next month';
-
 	/// en: 'January'
 	String get january => 'January';
 
@@ -872,9 +866,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Build version'
 	String get buildversion => 'Build version';
 
-	/// en: 'v1.0.0'
-	String get version => 'v1.0.0';
-
 	/// en: 'Doctors'
 	String get doctors => 'Doctors';
 
@@ -940,12 +931,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Active & Available'
 	String get activeAndAvailable => 'Active & Available';
-
-	/// en: 'Active'
-	String get active => 'Active';
-
-	/// en: 'Inactive'
-	String get inactive => 'Inactive';
 
 	/// en: 'Select specialty'
 	String get selectSpecialty => 'Select specialty';
@@ -1366,6 +1351,57 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'If you have questions or concerns about this Privacy Policy or the handling of your personal information, please contact the team responsible for Doctor Hunt through the official contact channel provided by the application.'
 	String get privacyPolicyContactBody => 'If you have questions or concerns about this Privacy Policy or the handling of your personal information, please contact the team responsible for Doctor Hunt through the official contact channel provided by the application.';
+
+	/// en: 'Monthly Schedule'
+	String get monthlySchedule => 'Monthly Schedule';
+
+	/// en: 'View all doctors' monthly schedules and shifts'
+	String get monthlyScheduleSubtitle => 'View all doctors\' monthly schedules and shifts';
+
+	/// en: 'Unable to load monthly schedule'
+	String get unableToLoadMonthlySchedule => 'Unable to load monthly schedule';
+
+	/// en: 'Previous month'
+	String get previousMonth => 'Previous month';
+
+	/// en: 'Next month'
+	String get nextMonth => 'Next month';
+
+	/// en: 'No schedule'
+	String get noSchedule => 'No schedule';
+
+	/// en: 'Published'
+	String get published => 'Published';
+
+	/// en: 'Draft'
+	String get draft => 'Draft';
+
+	/// en: 'Active'
+	String get active => 'Active';
+
+	/// en: 'Inactive'
+	String get inactive => 'Inactive';
+
+	/// en: 'Shifts'
+	String get shifts => 'Shifts';
+
+	/// en: 'Version'
+	String get version => 'Version';
+
+	/// en: 'No shifts for this month'
+	String get noShiftsForThisMonth => 'No shifts for this month';
+
+	/// en: 'No schedule for this month'
+	String get noScheduleForThisMonth => 'No schedule for this month';
+
+	/// en: 'Slot duration'
+	String get slotDuration => 'Slot duration';
+
+	/// en: 'minutes'
+	String get minutes => 'minutes';
+
+	/// en: 'No doctors found'
+	String get noDoctorsFound => 'No doctors found';
 }
 
 // Path: onboarding
@@ -1687,8 +1723,6 @@ extension on Translations {
 			'selectHighlightedDateForTimes' => 'Select a highlighted date to see available times.',
 			'noAvailableTimesForDate' => 'No available times for this date.',
 			'confirm' => 'Confirm',
-			'previousMonth' => 'Previous month',
-			'nextMonth' => 'Next month',
 			'january' => 'January',
 			'february' => 'February',
 			'march' => 'March',
@@ -1717,7 +1751,6 @@ extension on Translations {
 			'updatecredentials' => 'Update master security credentials',
 			'appinfo' => 'App Information',
 			'buildversion' => 'Build version',
-			'version' => 'v1.0.0',
 			'doctors' => 'Doctors',
 			'searchdoctor' => 'Search doctors...',
 			'adddoctor' => 'Add Doctor',
@@ -1740,8 +1773,6 @@ extension on Translations {
 			'rating' => 'Rating',
 			'doctorStatus' => 'Doctor Status',
 			'activeAndAvailable' => 'Active & Available',
-			'active' => 'Active',
-			'inactive' => 'Inactive',
 			'selectSpecialty' => 'Select specialty',
 			'editDoctor' => 'Edit Doctor',
 			'createDoctor' => 'Create Doctor',
@@ -1882,6 +1913,23 @@ extension on Translations {
 			'privacyPolicyChangesBody' => 'This Privacy Policy may be updated from time to time. Changes will be reflected in the updated version displayed in the application, together with the revised update date where applicable.',
 			'privacyPolicyContactTitle' => '9. Contact Us',
 			'privacyPolicyContactBody' => 'If you have questions or concerns about this Privacy Policy or the handling of your personal information, please contact the team responsible for Doctor Hunt through the official contact channel provided by the application.',
+			'monthlySchedule' => 'Monthly Schedule',
+			'monthlyScheduleSubtitle' => 'View all doctors\' monthly schedules and shifts',
+			'unableToLoadMonthlySchedule' => 'Unable to load monthly schedule',
+			'previousMonth' => 'Previous month',
+			'nextMonth' => 'Next month',
+			'noSchedule' => 'No schedule',
+			'published' => 'Published',
+			'draft' => 'Draft',
+			'active' => 'Active',
+			'inactive' => 'Inactive',
+			'shifts' => 'Shifts',
+			'version' => 'Version',
+			'noShiftsForThisMonth' => 'No shifts for this month',
+			'noScheduleForThisMonth' => 'No schedule for this month',
+			'slotDuration' => 'Slot duration',
+			'minutes' => 'minutes',
+			'noDoctorsFound' => 'No doctors found',
 			_ => null,
 		};
 	}

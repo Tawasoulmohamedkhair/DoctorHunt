@@ -35,5 +35,7 @@ final GoRouter appRouter = GoRouter(
     $adminDoctorScheduleRoute,
     // Admin - AppointmentsDetails
     $adminAppointmentDetailsRoute,
+     
+$monthlyScheduleRoute
   ],
 );

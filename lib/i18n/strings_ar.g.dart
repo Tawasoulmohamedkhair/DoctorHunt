@@ -285,8 +285,6 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get selectHighlightedDateForTimes => 'اختر تاريخًا مميزًا لعرض الأوقات المتاحة.';
 	@override String get noAvailableTimesForDate => 'لا توجد أوقات متاحة لهذا التاريخ.';
 	@override String get confirm => 'تأكيد';
-	@override String get previousMonth => 'الشهر السابق';
-	@override String get nextMonth => 'الشهر التالي';
 	@override String get january => 'يناير';
 	@override String get february => 'فبراير';
 	@override String get march => 'مارس';
@@ -315,7 +313,6 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get updatecredentials => 'تحديث بيانات الاعتماد الأمنية الرئيسية';
 	@override String get appinfo => 'معلومات التطبيق';
 	@override String get buildversion => 'إصدار البناء';
-	@override String get version => 'v1.0.0';
 	@override String get doctors => 'الأطباء';
 	@override String get searchdoctor => 'ابحث عن الأطباء';
 	@override String get adddoctor => 'اضافة طبيب';
@@ -338,8 +335,6 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get rating => 'التقييم';
 	@override String get doctorStatus => 'حالة الطبيب';
 	@override String get activeAndAvailable => 'نشط ومتاح';
-	@override String get active => 'نشط';
-	@override String get inactive => 'غير نشط';
 	@override String get selectSpecialty => 'اختر التخصص';
 	@override String get editDoctor => 'تعديل الطبيب';
 	@override String get createDoctor => 'إضافة طبيب';
@@ -480,6 +475,23 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get privacyPolicyChangesBody => 'قد نُحدّث سياسة الخصوصية من وقت لآخر. ستظهر التعديلات في النسخة المحدّثة داخل التطبيق، مع تحديث تاريخ المراجعة عند الاقتضاء.';
 	@override String get privacyPolicyContactTitle => '9. التواصل معنا';
 	@override String get privacyPolicyContactBody => 'إذا كانت لديك أسئلة أو استفسارات بشأن سياسة الخصوصية أو طريقة التعامل مع معلوماتك الشخصية، فيُرجى التواصل مع الفريق المسؤول عن Doctor Hunt عبر وسيلة التواصل الرسمية المتاحة داخل التطبيق.';
+	@override String get monthlySchedule => 'الجدول الشهري';
+	@override String get monthlyScheduleSubtitle => 'عرض جداول ومناوبات جميع الأطباء شهريًا';
+	@override String get unableToLoadMonthlySchedule => 'تعذّر تحميل الجدول الشهري';
+	@override String get previousMonth => 'الشهر السابق';
+	@override String get nextMonth => 'الشهر التالي';
+	@override String get noSchedule => 'لا يوجد جدول';
+	@override String get published => 'منشور';
+	@override String get draft => 'مسودة';
+	@override String get active => 'نشط';
+	@override String get inactive => 'غير نشط';
+	@override String get shifts => 'المناوبات';
+	@override String get version => 'الإصدار';
+	@override String get noShiftsForThisMonth => 'لا توجد مناوبات لهذا الشهر';
+	@override String get noScheduleForThisMonth => 'لا يوجد جدول لهذا الشهر';
+	@override String get slotDuration => 'مدة الموعد';
+	@override String get minutes => 'دقيقة';
+	@override String get noDoctorsFound => 'لا يوجد أطباء';
 }
 
 // Path: onboarding
@@ -789,8 +801,6 @@ extension on TranslationsAr {
 			'selectHighlightedDateForTimes' => 'اختر تاريخًا مميزًا لعرض الأوقات المتاحة.',
 			'noAvailableTimesForDate' => 'لا توجد أوقات متاحة لهذا التاريخ.',
 			'confirm' => 'تأكيد',
-			'previousMonth' => 'الشهر السابق',
-			'nextMonth' => 'الشهر التالي',
 			'january' => 'يناير',
 			'february' => 'فبراير',
 			'march' => 'مارس',
@@ -819,7 +829,6 @@ extension on TranslationsAr {
 			'updatecredentials' => 'تحديث بيانات الاعتماد الأمنية الرئيسية',
 			'appinfo' => 'معلومات التطبيق',
 			'buildversion' => 'إصدار البناء',
-			'version' => 'v1.0.0',
 			'doctors' => 'الأطباء',
 			'searchdoctor' => 'ابحث عن الأطباء',
 			'adddoctor' => 'اضافة طبيب',
@@ -842,8 +851,6 @@ extension on TranslationsAr {
 			'rating' => 'التقييم',
 			'doctorStatus' => 'حالة الطبيب',
 			'activeAndAvailable' => 'نشط ومتاح',
-			'active' => 'نشط',
-			'inactive' => 'غير نشط',
 			'selectSpecialty' => 'اختر التخصص',
 			'editDoctor' => 'تعديل الطبيب',
 			'createDoctor' => 'إضافة طبيب',
@@ -984,6 +991,23 @@ extension on TranslationsAr {
 			'privacyPolicyChangesBody' => 'قد نُحدّث سياسة الخصوصية من وقت لآخر. ستظهر التعديلات في النسخة المحدّثة داخل التطبيق، مع تحديث تاريخ المراجعة عند الاقتضاء.',
 			'privacyPolicyContactTitle' => '9. التواصل معنا',
 			'privacyPolicyContactBody' => 'إذا كانت لديك أسئلة أو استفسارات بشأن سياسة الخصوصية أو طريقة التعامل مع معلوماتك الشخصية، فيُرجى التواصل مع الفريق المسؤول عن Doctor Hunt عبر وسيلة التواصل الرسمية المتاحة داخل التطبيق.',
+			'monthlySchedule' => 'الجدول الشهري',
+			'monthlyScheduleSubtitle' => 'عرض جداول ومناوبات جميع الأطباء شهريًا',
+			'unableToLoadMonthlySchedule' => 'تعذّر تحميل الجدول الشهري',
+			'previousMonth' => 'الشهر السابق',
+			'nextMonth' => 'الشهر التالي',
+			'noSchedule' => 'لا يوجد جدول',
+			'published' => 'منشور',
+			'draft' => 'مسودة',
+			'active' => 'نشط',
+			'inactive' => 'غير نشط',
+			'shifts' => 'المناوبات',
+			'version' => 'الإصدار',
+			'noShiftsForThisMonth' => 'لا توجد مناوبات لهذا الشهر',
+			'noScheduleForThisMonth' => 'لا يوجد جدول لهذا الشهر',
+			'slotDuration' => 'مدة الموعد',
+			'minutes' => 'دقيقة',
+			'noDoctorsFound' => 'لا يوجد أطباء',
 			_ => null,
 		};
 	}

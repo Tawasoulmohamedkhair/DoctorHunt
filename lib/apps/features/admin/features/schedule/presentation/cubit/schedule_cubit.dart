@@ -1,5 +1,8 @@
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/clinic_operating_hours_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_schedule_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/data/repository/schedule_repository.dart';
-import 'package:flutter/material.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,6 +18,8 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     required String doctorId,
     required DateTime month,
   }) async {
+    if (isClosed) return;
+
     final selectedMonth = DateTime(month.year, month.month, 1);
 
     emit(
@@ -28,7 +33,7 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     );
 
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object?>([
         _repository.getDoctorServices(doctorId),
         _repository.getScheduleForMonth(
           doctorId: doctorId,
@@ -37,37 +42,34 @@ class ScheduleCubit extends Cubit<ScheduleState> {
         _repository.getClinicOperatingHours(),
       ]);
 
-      final services = List<Map<String, dynamic>>.from(results[0] as List);
+      if (isClosed) return;
 
-      final schedule = results[1] as Map<String, dynamic>?;
+      final services = results[0] as List<DoctorServiceModel>;
+      final schedule = results[1] as DoctorScheduleModel?;
+      final operatingHours = results[2] as List<ClinicOperatingHoursModel>;
 
-      final operatingHours = List<Map<String, dynamic>>.from(
-        results[2] as List,
-      );
-
-      List<Map<String, dynamic>> availability = [];
-
-      if (schedule != null) {
-        availability = await _repository.getAvailabilityForSchedule(
-          schedule['id'] as String,
-        );
-      }
+      final availability = schedule == null
+          ? <ScheduleAvailabilityModel>[]
+          : await _repository.getAvailabilityForSchedule(schedule.id);
 
       emit(
         state.copyWith(
           status: ScheduleStatus.loaded,
           selectedMonth: selectedMonth,
-          services: services,
+          services: services.cast(),
           schedule: schedule,
           availability: availability,
-          operatingHours: operatingHours,
+          operatingHours: operatingHours.cast(),
           clearSchedule: schedule == null,
           clearError: true,
         ),
       );
     } catch (error, stackTrace) {
+      if (isClosed) return;
+
       debugPrint('Load schedule error: $error');
       debugPrintStack(stackTrace: stackTrace);
+
       emit(
         state.copyWith(
           status: ScheduleStatus.failure,
@@ -82,12 +84,28 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     required DateTime month,
     required List<Map<String, dynamic>> availabilityRows,
   }) async {
+    if (isClosed) return;
+
     if (state.isPublished) {
       emit(
         state.copyWith(
           status: ScheduleStatus.failure,
-          errorMessage:
-              t.publishedScheduleRevisionRequired,
+          errorMessage: t.publishedScheduleRevisionRequired,
+        ),
+      );
+      return;
+    }
+
+    // Prevent duplicate availability dates.
+    final dates = availabilityRows
+        .map((row) => row['work_date'].toString().substring(0, 10))
+        .toList();
+
+    if (dates.toSet().length != dates.length) {
+      emit(
+        state.copyWith(
+          status: ScheduleStatus.failure,
+          errorMessage: t.onlyOneAvailabilityPerDate,
         ),
       );
       return;
@@ -98,58 +116,28 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     try {
       final monthStart = DateTime(month.year, month.month, 1);
 
-      // Prepare a clean payload for the database.
-      final rowsToSave = availabilityRows.map((row) {
-        return <String, dynamic>{
-          'medical_service_id': row['medical_service_id'],
-          'work_date': row['work_date'].toString().substring(0, 10),
-          'shift': row['shift'],
-          'start_time': row['start_time'].toString(),
-          'end_time': row['end_time'].toString(),
-          'slot_duration_minutes': row['slot_duration_minutes'] ?? 30,
-        };
-      }).toList();
-
-      // Prevent accidental duplicate dates before calling the database.
-      final dates = rowsToSave
-          .map((row) => row['work_date'] as String)
+      final models = availabilityRows
+          .map(ScheduleAvailabilityModel.fromJson)
           .toList();
 
-      if (dates.toSet().length != dates.length) {
-        emit(
-          state.copyWith(
-            status: ScheduleStatus.failure,
-            errorMessage:
-                t.onlyOneAvailabilityPerDate,
-          ),
-        );
-        return;
-      }
-
-     
-      final scheduleId = await _repository.saveDraft(
+      await _repository.saveDraft(
         doctorId: doctorId,
         month: monthStart,
-        availabilityRows: rowsToSave,
+        availabilityRows: models,
       );
 
+      if (isClosed) return;
 
       await loadMonth(doctorId: doctorId, month: monthStart);
 
-      if (state.status == ScheduleStatus.failure) {
+      if (isClosed || state.status == ScheduleStatus.failure) {
         return;
       }
 
-
-
-      emit(
-        state.copyWith(
-          status: ScheduleStatus.success,
-          schedule: {...?state.schedule, 'id': scheduleId, 'status': 'draft'},
-          clearError: true,
-        ),
-      );
+      emit(state.copyWith(status: ScheduleStatus.success, clearError: true));
     } catch (error, stackTrace) {
+      if (isClosed) return;
+
       debugPrint('Save draft error: $error');
       debugPrintStack(stackTrace: stackTrace);
 
@@ -166,9 +154,11 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     required String doctorId,
     required DateTime month,
   }) async {
+    if (isClosed) return;
+
     final schedule = state.schedule;
 
-    if (schedule == null || schedule['status'] != 'draft') {
+    if (schedule == null || !schedule.isDraft) {
       emit(
         state.copyWith(
           status: ScheduleStatus.failure,
@@ -191,16 +181,23 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     emit(state.copyWith(status: ScheduleStatus.publishing, clearError: true));
 
     try {
-      await _repository.publishSchedule(schedule['id'] as String);
+      await _repository.publishSchedule(schedule.id);
+
+      if (isClosed) return;
 
       await loadMonth(doctorId: doctorId, month: month);
 
-      if (state.status == ScheduleStatus.failure) return;
+      if (isClosed || state.status == ScheduleStatus.failure) {
+        return;
+      }
 
       emit(state.copyWith(status: ScheduleStatus.success, clearError: true));
     } catch (error, stackTrace) {
+      if (isClosed) return;
+
       debugPrint('Publish schedule error: $error');
       debugPrintStack(stackTrace: stackTrace);
+
       emit(
         state.copyWith(
           status: ScheduleStatus.failure,
@@ -220,6 +217,8 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     required String endTime,
     int slotDurationMinutes = 30,
   }) async {
+    if (isClosed) return;
+
     if (!state.isPublished) {
       emit(
         state.copyWith(
@@ -244,7 +243,6 @@ class ScheduleCubit extends Cubit<ScheduleState> {
 
     emit(state.copyWith(status: ScheduleStatus.saving, clearError: true));
 
-
     try {
       await _repository.updatePublishedAvailability(
         availabilityId: availabilityId,
@@ -256,17 +254,20 @@ class ScheduleCubit extends Cubit<ScheduleState> {
         slotDurationMinutes: slotDurationMinutes,
       );
 
-     
-
+      if (isClosed) return;
 
       await loadMonth(doctorId: doctorId, month: month);
 
-
-      if (state.status == ScheduleStatus.failure) return;
+      if (isClosed || state.status == ScheduleStatus.failure) {
+        return;
+      }
 
       emit(state.copyWith(status: ScheduleStatus.success, clearError: true));
-    } catch (error) {
-     
+    } catch (error, stackTrace) {
+      if (isClosed) return;
+
+      debugPrint('Update availability error: $error');
+      debugPrintStack(stackTrace: stackTrace);
 
       emit(
         state.copyWith(
@@ -274,10 +275,10 @@ class ScheduleCubit extends Cubit<ScheduleState> {
           errorMessage: t.unableToUpdateAvailability,
         ),
       );
-    } 
+    }
   }
-  
-Future<void> addPublishedAvailability({
+
+  Future<void> addPublishedAvailability({
     required String doctorId,
     required String medicalServiceId,
     required DateTime workDate,
@@ -286,6 +287,8 @@ Future<void> addPublishedAvailability({
     required String endTime,
     int slotDurationMinutes = 30,
   }) async {
+    if (isClosed) return;
+
     final schedule = state.schedule;
     final month = state.selectedMonth;
 
@@ -313,7 +316,7 @@ Future<void> addPublishedAvailability({
 
     try {
       await _repository.addPublishedAvailability(
-        scheduleId: schedule['id'] as String,
+        scheduleId: schedule.id,
         doctorId: doctorId,
         medicalServiceId: medicalServiceId,
         workDate: workDate,
@@ -323,12 +326,18 @@ Future<void> addPublishedAvailability({
         slotDurationMinutes: slotDurationMinutes,
       );
 
+      if (isClosed) return;
+
       await loadMonth(doctorId: doctorId, month: month);
 
-      if (state.status == ScheduleStatus.failure) return;
+      if (isClosed || state.status == ScheduleStatus.failure) {
+        return;
+      }
 
       emit(state.copyWith(status: ScheduleStatus.success, clearError: true));
     } catch (error, stackTrace) {
+      if (isClosed) return;
+
       debugPrint('Add published availability error: $error');
       debugPrintStack(stackTrace: stackTrace);
 
@@ -340,5 +349,4 @@ Future<void> addPublishedAvailability({
       );
     }
   }
-
 }

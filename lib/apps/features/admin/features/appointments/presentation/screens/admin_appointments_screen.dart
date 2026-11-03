@@ -15,6 +15,7 @@ class AdminAppointmentsScreen extends StatelessWidget {
   const AdminAppointmentsScreen({super.key});
 
   @override
+
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) => getIt<AdminAppointmentsCubit>()..getAdminAppointments(),

@@ -15,6 +15,7 @@ class AdminAppointmentDetailsScreen extends StatelessWidget {
   final String appointmentId;
 
   @override
+
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(t.appointmentDetails)),

@@ -3,6 +3,8 @@ import 'package:doctor_hunt/apps/features/admin/features/appointments/presentati
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointments_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_cubit.dart';
+import 'package:doctor_hunt/apps/features/admin/features/monthly_schedule/data/repository/monthly_schedule_repository.dart';
+import 'package:doctor_hunt/apps/features/admin/features/monthly_schedule/presentation/cubit/monthly_schedule_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/data/repository/schedule_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_cubit.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
@@ -63,6 +65,9 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<ScheduleRepository>(
     () => ScheduleRepository(getIt<SupabaseClient>()),
   );
+  getIt.registerLazySingleton<MonthlyScheduleRepository>(
+    () => MonthlyScheduleRepository(getIt<SupabaseClient>()),
+  );
 
   // Cubits
   getIt.registerFactory<OnboardingCubit>(() => OnboardingCubit(getIt()));
@@ -118,5 +123,8 @@ Future<void> setupDependencies() async {
   );
   getIt.registerFactory<AdminAppointmentDetailsCubit>(
     () => AdminAppointmentDetailsCubit(getIt<AppointmentRepository>()),
+  );
+  getIt.registerFactory<MonthlyScheduleCubit>(
+    () => MonthlyScheduleCubit(getIt<MonthlyScheduleRepository>()),
   );
 }

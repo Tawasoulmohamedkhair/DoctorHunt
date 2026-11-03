@@ -1,3 +1,7 @@
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/clinic_operating_hours_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_schedule_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class ScheduleRepository {
@@ -5,11 +9,10 @@ class ScheduleRepository {
 
   final SupabaseClient _client;
 
-  Future<List<Map<String, dynamic>>> getDoctorServices(String doctorId) async {
-    try {
-      final response = await _client
-          .from('doctor_services')
-          .select('''
+  Future<List<DoctorServiceModel>> getDoctorServices(String doctorId) async {
+    final response = await _client
+        .from('doctor_services')
+        .select('''
           medical_service_id,
           medical_services!inner (
             id,
@@ -17,21 +20,18 @@ class ScheduleRepository {
             is_active
           )
         ''')
-          .eq('doctor_id', doctorId)
-          .eq('medical_services.is_active', true);
+        .eq('doctor_id', doctorId)
+        .eq('medical_services.is_active', true);
 
-      final services = List<Map<String, dynamic>>.from(response);
-
-     
-
-      return services;
-    } catch (error) {
-     
-      rethrow;
-    }
+    return response
+        .map(
+          (json) =>
+              DoctorServiceModel.fromJson(Map<String, dynamic>.from(json)),
+        )
+        .toList();
   }
 
-  Future<Map<String, dynamic>?> getScheduleForMonth({
+  Future<DoctorScheduleModel?> getScheduleForMonth({
     required String doctorId,
     required DateTime month,
   }) async {
@@ -46,10 +46,12 @@ class ScheduleRepository {
 
     if (response.isEmpty) return null;
 
-    return Map<String, dynamic>.from(response.first);
+    return DoctorScheduleModel.fromJson(
+      Map<String, dynamic>.from(response.first),
+    );
   }
 
-  Future<List<Map<String, dynamic>>> getAvailabilityForSchedule(
+  Future<List<ScheduleAvailabilityModel>> getAvailabilityForSchedule(
     String scheduleId,
   ) async {
     final response = await _client
@@ -68,26 +70,25 @@ class ScheduleRepository {
         .eq('schedule_id', scheduleId)
         .order('work_date');
 
-    return List<Map<String, dynamic>>.from(response);
+    return response
+        .map(
+          (json) => ScheduleAvailabilityModel.fromJson(
+            Map<String, dynamic>.from(json),
+          ),
+        )
+        .toList();
   }
 
   Future<String> saveDraft({
     required String doctorId,
     required DateTime month,
-    required List<Map<String, dynamic>> availabilityRows,
+    required List<ScheduleAvailabilityModel> availabilityRows,
   }) async {
     final monthStart = DateTime(month.year, month.month, 1);
 
-    final rows = availabilityRows.map((row) {
-      return {
-        'medical_service_id': row['medical_service_id'],
-        'work_date': row['work_date'],
-        'shift': row['shift'],
-        'start_time': row['start_time'],
-        'end_time': row['end_time'],
-        'slot_duration_minutes': row['slot_duration_minutes'] ?? 30,
-      };
-    }).toList();
+    final rows = availabilityRows
+        .map((availability) => availability.toJson())
+        .toList();
 
     final response = await _client.rpc(
       'save_doctor_schedule_draft',
@@ -98,7 +99,7 @@ class ScheduleRepository {
       },
     );
 
-    if (response == null || response is! String) {
+    if (response is! String || response.isEmpty) {
       throw Exception('The database did not return a valid schedule ID.');
     }
 
@@ -174,14 +175,20 @@ class ScheduleRepository {
     return response;
   }
 
-  Future<List<Map<String, dynamic>>> getClinicOperatingHours() async {
+  Future<List<ClinicOperatingHoursModel>> getClinicOperatingHours() async {
     final response = await _client
         .from('clinic_operating_hours')
         .select('day_of_week, shift, start_time, end_time, is_open')
         .order('day_of_week')
         .order('shift');
 
-    return List<Map<String, dynamic>>.from(response);
+    return response
+        .map(
+          (json) => ClinicOperatingHoursModel.fromJson(
+            Map<String, dynamic>.from(json),
+          ),
+        )
+        .toList();
   }
 
   String _formatDate(DateTime date) {

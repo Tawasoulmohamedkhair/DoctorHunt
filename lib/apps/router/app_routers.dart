@@ -1,9 +1,11 @@
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_cubit.dart';
-import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/screen/admin_appointment_details_screen.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/screens/admin_appointment_details_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_cubit.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screen/admin_doctor_details_screen.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screen/doctor_form_screen.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screens/admin_doctor_details_screen.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screens/doctor_form_screen.dart';
+import 'package:doctor_hunt/apps/features/admin/features/monthly_schedule/presentation/cubit/monthly_schedule_cubit.dart';
+import 'package:doctor_hunt/apps/features/admin/features/monthly_schedule/presentation/screen/monthly_schedule_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/screen/admin_doctor_schedule_screen.dart';
 
@@ -11,8 +13,8 @@ import 'package:doctor_hunt/apps/features/patient/features/appointments/presenta
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/screen/doctor_details_screen.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/screens/favourites_screen.dart';
-import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/screen/admin_appointments_screen.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screen/admin_doctors_screen.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/screens/admin_appointments_screen.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screens/admin_doctors_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/features/profile/presentation/cubit/adminprofile_cubit.dart';
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/widgets/admin_shell.dart';
@@ -251,7 +253,6 @@ class FindDoctorsRoute extends GoRouteData with $FindDoctorsRoute {
 // Popular Doctors
 // ============================================================
 
-
 @TypedGoRoute<PopularRoute>(path: '/popular')
 class PopularRoute extends GoRouteData with $PopularRoute {
   const PopularRoute();
@@ -429,6 +430,19 @@ class AdminDoctorScheduleRoute extends GoRouteData
     return BlocProvider(
       create: (_) => getIt<ScheduleCubit>(),
       child: AdminDoctorScheduleScreen(doctorId: doctorId),
+    );
+  }
+}
+
+@TypedGoRoute<MonthlyScheduleRoute>(path: '/admin/monthly-schedule')
+class MonthlyScheduleRoute extends GoRouteData with $MonthlyScheduleRoute {
+  const MonthlyScheduleRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) {
+    return BlocProvider<MonthlyScheduleCubit>(
+      create: (_) => getIt<MonthlyScheduleCubit>()..loadMonth(DateTime.now()),
+      child: const MonthlyScheduleScreen(),
     );
   }
 }

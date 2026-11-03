@@ -1,5 +1,9 @@
-
 import 'package:equatable/equatable.dart';
+
+import '../../data/models/clinic_operating_hours_model.dart';
+import '../../data/models/doctor_schedule_model.dart';
+import '../../data/models/doctor_service_model.dart';
+import '../../data/models/schedule_availability_model.dart';
 
 enum ScheduleStatus {
   initial,
@@ -24,26 +28,26 @@ class ScheduleState extends Equatable {
 
   final ScheduleStatus status;
   final DateTime? selectedMonth;
-  final Map<String, dynamic>? schedule;
-  final List<Map<String, dynamic>> availability;
-  final List<Map<String, dynamic>> services;
+  final DoctorScheduleModel? schedule;
+  final List<ScheduleAvailabilityModel> availability;
+  final List<DoctorServiceModel> services;
   final String? errorMessage;
+  final List<ClinicOperatingHoursModel> operatingHours;
 
-  bool get isPublished => schedule?['status'] == 'published';
+  bool get isPublished => schedule?.isPublished ?? false;
 
-  bool get isDraft => schedule?['status'] == 'draft';
-  final List<Map<String, dynamic>> operatingHours;
+  bool get isDraft => schedule?.isDraft ?? false;
 
   ScheduleState copyWith({
     ScheduleStatus? status,
     DateTime? selectedMonth,
-    Map<String, dynamic>? schedule,
-    List<Map<String, dynamic>>? availability,
-    List<Map<String, dynamic>>? services,
+    DoctorScheduleModel? schedule,
+    List<ScheduleAvailabilityModel>? availability,
+    List<DoctorServiceModel>? services,
     String? errorMessage,
     bool clearError = false,
     bool clearSchedule = false,
-    List<Map<String, dynamic>>? operatingHours,
+    List<ClinicOperatingHoursModel>? operatingHours,
   }) {
     return ScheduleState(
       status: status ?? this.status,
@@ -58,12 +62,12 @@ class ScheduleState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        selectedMonth,
-        schedule,
-        availability,
-        services,
-        errorMessage,
-        operatingHours,
-      ];
+    status,
+    selectedMonth,
+    schedule,
+    availability,
+    services,
+    errorMessage,
+    operatingHours,
+  ];
 }

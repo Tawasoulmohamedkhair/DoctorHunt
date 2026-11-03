@@ -261,8 +261,6 @@
   "selectHighlightedDateForTimes": "Select a highlighted date to see available times.",
   "noAvailableTimesForDate": "No available times for this date.",
   "confirm": "Confirm",
-  "previousMonth": "Previous month",
-  "nextMonth": "Next month",
   "january": "January",
   "february": "February",
   "march": "March",
@@ -291,7 +289,6 @@
   "updatecredentials": "Update master security credentials",
   "appinfo": "App Information",
   "buildversion": "Build version",
-  "version": "v1.0.0",
   "doctors": "Doctors",
   "searchdoctor": "Search doctors...",
   "adddoctor": "Add Doctor",
@@ -314,8 +311,6 @@
   "rating": "Rating",
   "doctorStatus": "Doctor Status",
   "activeAndAvailable": "Active & Available",
-  "active": "Active",
-  "inactive": "Inactive",
   "selectSpecialty": "Select specialty",
   "editDoctor": "Edit Doctor",
   "createDoctor": "Create Doctor",
@@ -456,7 +451,25 @@
   "privacyPolicyChangesTitle": "8. Changes to This Privacy Policy",
   "privacyPolicyChangesBody": "This Privacy Policy may be updated from time to time. Changes will be reflected in the updated version displayed in the application, together with the revised update date where applicable.",
   "privacyPolicyContactTitle": "9. Contact Us",
-  "privacyPolicyContactBody": "If you have questions or concerns about this Privacy Policy or the handling of your personal information, please contact the team responsible for Doctor Hunt through the official contact channel provided by the application."
+  "privacyPolicyContactBody": "If you have questions or concerns about this Privacy Policy or the handling of your personal information, please contact the team responsible for Doctor Hunt through the official contact channel provided by the application.",
+ "monthlySchedule": "Monthly Schedule",
+  "monthlyScheduleSubtitle": "View all doctors' monthly schedules and shifts",
+    "unableToLoadMonthlySchedule": "Unable to load monthly schedule",
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month",
+  "noSchedule": "No schedule",
+  "published": "Published",
+  "draft": "Draft",
+  "active": "Active",
+  "inactive": "Inactive",
+  "shifts": "Shifts",
+  "version": "Version",
+  "noShiftsForThisMonth": "No shifts for this month",
+  "noScheduleForThisMonth": "No schedule for this month",
+  "slotDuration": "Slot duration",
+  "minutes": "minutes",
+  "noDoctorsFound": "No doctors found"
+
 
 }
 

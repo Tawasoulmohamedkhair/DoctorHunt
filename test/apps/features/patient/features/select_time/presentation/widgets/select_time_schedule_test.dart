@@ -1,4 +1,3 @@
-
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/features/patient/features/select_time/presentation/cubit/selecttime_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/select_time/presentation/widgets/available_time_slots.dart';
@@ -35,25 +34,23 @@ void main() {
     isActive: true,
   );
 
-
-SelectTimeState createState({
-  DateTime? displayedMonth,
-  DateTime? selectedDate,
-  BookingTimeSlot? selectedSlot,
-  Map<DateTime, List<BookingTimeSlot>> slotsByDate = const {},
-  bool isLoading = false,
-  String? errorMessage,
-}) {
-  return SelectTimeState(
-    displayedMonth: displayedMonth ?? currentMonth,
-    selectedDate: selectedDate,
-    selectedSlot: selectedSlot,
-    slotsByDate: slotsByDate,
-    isLoading: isLoading,
-    errorMessage: errorMessage,
-  );
-}
-
+  SelectTimeState createState({
+    DateTime? displayedMonth,
+    DateTime? selectedDate,
+    BookingTimeSlot? selectedSlot,
+    Map<DateTime, List<BookingTimeSlot>> slotsByDate = const {},
+    bool isLoading = false,
+    String? errorMessage,
+  }) {
+    return SelectTimeState(
+      displayedMonth: displayedMonth ?? currentMonth,
+      selectedDate: selectedDate,
+      selectedSlot: selectedSlot,
+      slotsByDate: slotsByDate,
+      isLoading: isLoading,
+      errorMessage: errorMessage,
+    );
+  }
 
   Future<void> pumpSchedule(
     WidgetTester tester, {
@@ -85,22 +82,14 @@ SelectTimeState createState({
 
   group('SelectTimeSchedule', () {
     testWidgets('displays the doctor information', (tester) async {
-      await pumpSchedule(
-        tester,
-        state: createState(),
-      );
+      await pumpSchedule(tester, state: createState());
 
       expect(find.text('Mohamed Ahmed'), findsOneWidget);
       expect(find.byType(SelectTimeSchedule), findsOneWidget);
     });
 
-    testWidgets('displays a loading indicator when loading', (
-      tester,
-    ) async {
-      await pumpSchedule(
-        tester,
-        state: createState(isLoading: true),
-      );
+    testWidgets('displays a loading indicator when loading', (tester) async {
+      await pumpSchedule(tester, state: createState(isLoading: true));
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
@@ -132,10 +121,7 @@ SelectTimeState createState({
     testWidgets('displays the empty-date message when no dates are available', (
       tester,
     ) async {
-      await pumpSchedule(
-        tester,
-        state: createState(),
-      );
+      await pumpSchedule(tester, state: createState());
 
       final context = tester.element(find.byType(SelectTimeSchedule));
       final message = Translations.of(context).noAvailableDatesThisMonth;
@@ -147,15 +133,14 @@ SelectTimeState createState({
     testWidgets('displays the calendar when a future date is available', (
       tester,
     ) async {
-      final availableDate = DateTime(
-        today.year,
-        today.month,
-        today.day + 1,
-      );
+      final availableDate = DateTime(today.year, today.month, today.day + 1);
+
+      final availableMonth = DateTime(availableDate.year, availableDate.month);
 
       await pumpSchedule(
         tester,
         state: createState(
+          displayedMonth: availableMonth,
           slotsByDate: {
             availableDate: [firstSlot],
           },
@@ -163,22 +148,21 @@ SelectTimeState createState({
       );
 
       expect(find.byType(CalendarDatePicker), findsOneWidget);
+      expect(tester.takeException(), isNull);
     });
-
     testWidgets('calls onDateSelected when an available date is selected', (
       tester,
     ) async {
-      final availableDate = DateTime(
-        today.year,
-        today.month,
-        today.day + 1,
-      );
+      final availableDate = DateTime(today.year, today.month + 1, 1);
+
+      final availableMonth = DateTime(availableDate.year, availableDate.month);
 
       DateTime? selectedDate;
 
       await pumpSchedule(
         tester,
         state: createState(
+          displayedMonth: availableMonth,
           slotsByDate: {
             availableDate: [firstSlot],
           },
@@ -187,6 +171,8 @@ SelectTimeState createState({
           selectedDate = date;
         },
       );
+
+      expect(find.byType(CalendarDatePicker), findsOneWidget);
 
       await tester.tap(find.text('${availableDate.day}'));
       await tester.pump();
@@ -197,13 +183,8 @@ SelectTimeState createState({
       expect(selectedDate!.year, availableDate.year);
     });
 
-    testWidgets('displays the prompt when no date is selected', (
-      tester,
-    ) async {
-      await pumpSchedule(
-        tester,
-        state: createState(),
-      );
+    testWidgets('displays the prompt when no date is selected', (tester) async {
+      await pumpSchedule(tester, state: createState());
 
       final context = tester.element(find.byType(SelectTimeSchedule));
       final message = Translations.of(context).selectHighlightedDateForTimes;
@@ -211,144 +192,111 @@ SelectTimeState createState({
       expect(find.text(message), findsOneWidget);
     });
 
-    testWidgets('displays the empty-time message when selected date has no slots', (
-      tester,
-    ) async {
-      await pumpSchedule(
-        tester,
-        state: createState(
-          selectedDate: today,
-        ),
-      );
+    testWidgets(
+      'displays the empty-time message when selected date has no slots',
+      (tester) async {
+        await pumpSchedule(tester, state: createState(selectedDate: today));
 
-      final context = tester.element(find.byType(SelectTimeSchedule));
-      final message = Translations.of(context).noAvailableTimesForDate;
+        final context = tester.element(find.byType(SelectTimeSchedule));
+        final message = Translations.of(context).noAvailableTimesForDate;
 
-      expect(find.text(message), findsOneWidget);
-    });
-
-    
-testWidgets(
-  'displays available slots for the selected date',
-  (tester) async {
-    final testDate = DateTime(
-      currentMonth.year,
-      currentMonth.month,
-      15,
-    );
-
-    final testState = createState(
-      selectedDate: testDate,
-      selectedSlot: firstSlot,
-      slotsByDate: {
-        testDate: [firstSlot, secondSlot],
+        expect(find.text(message), findsOneWidget);
       },
     );
 
-    // Verify the state data before rendering the widget.
-    expect(testState.selectedDateSlots, [firstSlot, secondSlot]);
-
-    await pumpSchedule(
+    testWidgets('displays available slots for the selected date', (
       tester,
-      state: testState,
-    );
+    ) async {
+      final testDate = DateTime(currentMonth.year, currentMonth.month, 15);
 
-    expect(find.byType(AvailableTimeSlots), findsOneWidget);
-    expect(find.text('09:00 AM'), findsOneWidget);
-    expect(find.text('10:00 AM'), findsOneWidget);
-  },
-);
-
-
-  
-testWidgets(
-  'calls onTimeSelected when a time slot is tapped',
-  (tester) async {
-    final testDate = DateTime(
-      currentMonth.year,
-      currentMonth.month,
-      15,
-    );
-
-    BookingTimeSlot? selectedSlot;
-
-    await pumpSchedule(
-      tester,
-      state: createState(
+      final testState = createState(
         selectedDate: testDate,
+        selectedSlot: firstSlot,
         slotsByDate: {
           testDate: [firstSlot, secondSlot],
         },
-      ),
-      onTimeSelected: (slot) {
-        selectedSlot = slot;
-      },
-    );
+      );
 
-    final timeFinder = find.text('10:00 AM');
+      // Verify the state data before rendering the widget.
+      expect(testState.selectedDateSlots, [firstSlot, secondSlot]);
 
-    expect(timeFinder, findsOneWidget);
+      await pumpSchedule(tester, state: testState);
 
-    await tester.tap(timeFinder);
-    await tester.pump();
+      expect(find.byType(AvailableTimeSlots), findsOneWidget);
+      expect(find.text('09:00 AM'), findsOneWidget);
+      expect(find.text('10:00 AM'), findsOneWidget);
+    });
 
-    expect(selectedSlot, secondSlot);
-  },
-);
+    testWidgets('calls onTimeSelected when a time slot is tapped', (
+      tester,
+    ) async {
+      final testDate = DateTime(currentMonth.year, currentMonth.month, 15);
 
-  
-testWidgets('calls the month navigation callbacks', (tester) async {
-  var previousCalled = false;
-  var nextCalled = false;
+      BookingTimeSlot? selectedSlot;
 
-  final nextMonth = DateTime(
-    currentMonth.year,
-    currentMonth.month + 1,
-  );
-
-  await pumpSchedule(
-    tester,
-    state: createState(
-      displayedMonth: nextMonth,
-    ),
-    onPreviousMonth: () {
-      previousCalled = true;
-    },
-    onNextMonth: () {
-      nextCalled = true;
-    },
-  );
-
-  final previousButton = find.byIcon(Icons.chevron_left);
-  final nextButton = find.byIcon(Icons.chevron_right);
-
-  await tester.ensureVisible(previousButton);
-  await tester.tap(previousButton);
-  await tester.pump();
-
-  await tester.ensureVisible(nextButton);
-  await tester.tap(nextButton);
-  await tester.pump();
-
-  expect(previousCalled, isTrue);
-  expect(nextCalled, isTrue);
-});
-
-testWidgets('does not throw when rendered', (tester) async {
-  await pumpSchedule(
-    tester,
-    state: createState(),
-  );
-
-  expect(tester.takeException(), isNull);
-});
-
-
-    testWidgets('does not throw when rendered', (tester) async {
       await pumpSchedule(
         tester,
-        state: createState(),
+        state: createState(
+          selectedDate: testDate,
+          slotsByDate: {
+            testDate: [firstSlot, secondSlot],
+          },
+        ),
+        onTimeSelected: (slot) {
+          selectedSlot = slot;
+        },
       );
+
+      final timeFinder = find.text('10:00 AM');
+
+      expect(timeFinder, findsOneWidget);
+
+      await tester.tap(timeFinder);
+      await tester.pump();
+
+      expect(selectedSlot, secondSlot);
+    });
+
+    testWidgets('calls the month navigation callbacks', (tester) async {
+      var previousCalled = false;
+      var nextCalled = false;
+
+      final nextMonth = DateTime(currentMonth.year, currentMonth.month + 1);
+
+      await pumpSchedule(
+        tester,
+        state: createState(displayedMonth: nextMonth),
+        onPreviousMonth: () {
+          previousCalled = true;
+        },
+        onNextMonth: () {
+          nextCalled = true;
+        },
+      );
+
+      final previousButton = find.byIcon(Icons.chevron_left);
+      final nextButton = find.byIcon(Icons.chevron_right);
+
+      await tester.ensureVisible(previousButton);
+      await tester.tap(previousButton);
+      await tester.pump();
+
+      await tester.ensureVisible(nextButton);
+      await tester.tap(nextButton);
+      await tester.pump();
+
+      expect(previousCalled, isTrue);
+      expect(nextCalled, isTrue);
+    });
+
+    testWidgets('does not throw when rendered', (tester) async {
+      await pumpSchedule(tester, state: createState());
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('does not throw when rendered', (tester) async {
+      await pumpSchedule(tester, state: createState());
 
       expect(tester.takeException(), isNull);
     });

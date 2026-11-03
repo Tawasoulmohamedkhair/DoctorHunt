@@ -24,6 +24,7 @@ List<RouteBase> get $appRoutes => [
   $adminShellRoute,
   $adminAppointmentDetailsRoute,
   $adminDoctorScheduleRoute,
+  $monthlyScheduleRoute,
 ];
 
 RouteBase get $splashRoute => GoRouteData.$route(
@@ -697,6 +698,33 @@ mixin $AdminDoctorScheduleRoute on GoRouteData {
   String get location => GoRouteData.$location(
     '/admin/doctors/${Uri.encodeComponent(_self.doctorId)}/schedule',
   );
+
+  @override
+  void go(BuildContext context) => context.go(location);
+
+  @override
+  Future<T?> push<T>(BuildContext context) => context.push<T>(location);
+
+  @override
+  void pushReplacement(BuildContext context) =>
+      context.pushReplacement(location);
+
+  @override
+  void replace(BuildContext context) => context.replace(location);
+}
+
+RouteBase get $monthlyScheduleRoute => GoRouteData.$route(
+  path: '/admin/monthly-schedule',
+  hasOverriddenOnExit: false,
+  factory: $MonthlyScheduleRoute._fromState,
+);
+
+mixin $MonthlyScheduleRoute on GoRouteData {
+  static MonthlyScheduleRoute _fromState(GoRouterState state) =>
+      const MonthlyScheduleRoute();
+
+  @override
+  String get location => GoRouteData.$location('/admin/monthly-schedule');
 
   @override
   void go(BuildContext context) => context.go(location);

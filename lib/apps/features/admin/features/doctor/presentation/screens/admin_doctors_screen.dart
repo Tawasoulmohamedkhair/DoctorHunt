@@ -167,7 +167,7 @@ class _DoctorsBody extends StatelessWidget {
                     HeaderAppBar(
                       title: context.t.doctors,
                       showBackButton: false,
-                      showAction: false, // TODO: فعّله لما صفحة الإشعارات تجهز
+                      showAction: false, 
                       actionIcon: Icons.notifications_none_outlined,
                       onActionPressed: () {},
                       text: 'A',
