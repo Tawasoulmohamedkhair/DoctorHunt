@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_state.dart';
@@ -60,7 +61,11 @@ class _PopularScreenState extends State<PopularScreen> {
                       }
 
                       if (homeState is HomeError) {
-                        return Center(child: Text(homeState.message));
+                        return Center(
+                          child: Text(
+                            localizeAppError(context, homeState.code),
+                          ),
+                        );
                       }
 
                       if (homeState is! HomeLoaded ||

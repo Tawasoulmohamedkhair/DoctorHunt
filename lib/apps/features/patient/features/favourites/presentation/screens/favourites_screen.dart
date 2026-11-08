@@ -5,6 +5,7 @@ import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_search_field.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/widget/favourite_card_widget.dart';
@@ -13,12 +14,12 @@ import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class FavouritesScreen extends StatefulWidget {
   final String? patientId;
 
   const FavouritesScreen({super.key, this.patientId});
+
   @override
   State<FavouritesScreen> createState() => _FavouritesScreenState();
 }
@@ -37,8 +38,10 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
     super.initState();
 
     _favoritesCubit = context.read<FavoritesCubit>();
-    _patientId =
-        widget.patientId ?? Supabase.instance.client.auth.currentUser?.id;
+
+    final currentUserId = context.read<AuthCubit>().state.user?.id;
+
+    _patientId = widget.patientId ?? currentUserId;
 
     _doctorsFuture = getIt<DoctorRepository>().getActiveDoctors();
 
@@ -56,14 +59,11 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
   @override
   Widget build(BuildContext context) {
     if (_patientId == null) {
-      return const Scaffold(
-        body: Center(child: Text('Please log in to view your favorites.')),
-      );
+      return Scaffold(body: Center(child: Text(t.pleaseLoginToViewFavorites)));
     }
 
     return Scaffold(
       backgroundColor: AppColors.white,
-
       body: BlocBuilder<FavoritesCubit, FavoritesState>(
         bloc: _favoritesCubit,
         builder: (context, state) {
@@ -83,7 +83,7 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
               }
 
               if (snapshot.hasError) {
-                return const Center(child: Text('Unable to load doctors.'));
+                return Center(child: Text(t.unableToLoadFavoriteDoctors));
               }
 
               final doctors = snapshot.data ?? [];
@@ -113,7 +113,6 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                         title: t.favorites,
                         onBackPressed: () => context.go('/home'),
                       ),
-
                       CustomSearchField(
                         hintText: t.search_hint,
                         controller: _controller,
@@ -133,8 +132,8 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
                             ? Center(
                                 child: Text(
                                   favoriteDoctors.isEmpty
-                                      ? 'No favorite doctors yet.'
-                                      : 'No matching favorite doctors.',
+                                      ? t.noFavoriteDoctorsYet
+                                      : t.noMatchingFavoriteDoctors,
                                 ),
                               )
                             : GridView.builder(

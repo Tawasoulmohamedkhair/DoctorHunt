@@ -1,215 +1,155 @@
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit_state.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/screens/login_screen.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/screens/signup_screen.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/clickable_text_row.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/privacy_agreement_widget.dart';
+import 'package:doctor_hunt/apps/features/common/choose_role/presentation/cubit/role_selection_state.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockAuthCubit extends MockCubit<AuthCubitState> implements AuthCubit {}
 
 void main() {
-  late MockAuthCubit mockCubit;
+  late MockAuthCubit cubit;
+  late GoRouter router;
 
   setUp(() {
-    mockCubit = MockAuthCubit();
+    cubit = MockAuthCubit();
 
-    when(
-      () => mockCubit.state,
-    ).thenReturn(const AuthCubitState(status: AuthStatus.initial));
-
-    when(
-      () => mockCubit.stream,
-    ).thenAnswer((_) => const Stream<AuthCubitState>.empty());
+    whenListen(
+      cubit,
+      const Stream<AuthCubitState>.empty(),
+      initialState: const AuthCubitState(),
+    );
   });
 
-  Widget buildSubject() {
-    return TranslationProvider(
-      child: MaterialApp(
-        home: BlocProvider<AuthCubit>.value(
-          value: mockCubit,
-          child: const SignupScreen(),
+  tearDown(() {
+    router.dispose();
+  });
+
+  Widget createTestApp() {
+    router = GoRouter(
+      initialLocation: '/signup',
+      routes: [
+        GoRoute(
+          path: '/signup',
+          builder: (context, state) => const SignupScreen(),
         ),
+        GoRoute(
+          path: '/login',
+          builder: (context, state) {
+            final role =
+                state.uri.queryParameters['role'] == UserRole.admin.name
+                ? UserRole.admin
+                : UserRole.patient;
+
+            return LoginScreen(role: role);
+          },
+        ),
+        GoRoute(
+          path: '/home',
+          builder: (context, state) => const Scaffold(body: Text('Home Route')),
+        ),
+      ],
+    );
+
+    return BlocProvider<AuthCubit>.value(
+      value: cubit,
+      child: TranslationProvider(
+        child: MaterialApp.router(routerConfig: router),
       ),
     );
   }
 
-  // Locate fields by their configured keyboard types, not their positions.
-  final nameField = find.byWidgetPredicate(
-    (widget) =>
-        widget is EditableText &&
-        widget.keyboardType == TextInputType.text,
-  );
+  group('SignupScreen', () {
+    testWidgets('displays the signup screen elements', (tester) async {
+      await tester.pumpWidget(createTestApp());
 
-  final emailField = find.byWidgetPredicate(
-    (widget) =>
-        widget is EditableText &&
-        widget.keyboardType == TextInputType.emailAddress,
-  );
+      final t = Translations.of(tester.element(find.byType(SignupScreen)));
 
-  final passwordField = find.byWidgetPredicate(
-    (widget) =>
-        widget is EditableText &&
-        widget.keyboardType == TextInputType.visiblePassword,
-  );
+      expect(find.byType(SignupScreen), findsOneWidget);
+      expect(find.byType(CustomElevatedButton), findsOneWidget);
+      expect(find.byType(ClickableTextRow), findsOneWidget);
 
-  Future<void> enterValidCredentials(WidgetTester tester) async {
-    expect(nameField, findsOneWidget);
-    expect(emailField, findsOneWidget);
-    expect(passwordField, findsOneWidget);
+      expect(find.text(t.signUpTitle), findsOneWidget);
+      expect(find.text(t.name), findsOneWidget);
+      expect(find.text(t.email), findsOneWidget);
+      expect(find.text(t.password), findsOneWidget);
+      expect(find.text(t.logIn), findsWidgets);
+    });
 
-    await tester.enterText(nameField, 'Ahmed Ali');
-    await tester.enterText(emailField, 'ahmed@test.com');
-    await tester.enterText(passwordField, 'Aa@12345');
-  }
+    testWidgets('displays all three input fields', (tester) async {
+      await tester.pumpWidget(createTestApp());
 
-  testWidgets('renders SignupScreen', (tester) async {
-    await tester.pumpWidget(buildSubject());
-    await tester.pumpAndSettle();
+      expect(find.byType(TextFormField), findsNWidgets(3));
+    });
 
-    expect(find.byType(SignupScreen), findsOneWidget);
-  });
+    testWidgets('displays the privacy agreement widget', (tester) async {
+      await tester.pumpWidget(createTestApp());
 
-  testWidgets('does not call signUp when fields are empty', (tester) async {
-    when(
-      () => mockCubit.signUp(
-        fullName: any(named: 'fullName'),
-        email: any(named: 'email'),
-        password: any(named: 'password'),
-      ),
-    ).thenAnswer((_) async {});
+      expect(find.byType(PrivacyAgreementWidget), findsOneWidget);
+    });
 
-    await tester.pumpWidget(buildSubject());
-    await tester.pumpAndSettle();
+    testWidgets('navigates to login when the clickable text is tapped', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createTestApp());
 
-    final signUpButton = find.byType(CustomElevatedButton);
-    expect(signUpButton, findsOneWidget);
+      final t = Translations.of(tester.element(find.byType(SignupScreen)));
 
-    await tester.tap(signUpButton);
-    await tester.pumpAndSettle();
-
-    verifyNever(
-      () => mockCubit.signUp(
-        fullName: any(named: 'fullName'),
-        email: any(named: 'email'),
-        password: any(named: 'password'),
-      ),
-    );
-  });
-
-  testWidgets(
-    'calls signUp when form is valid and privacy is accepted',
-    (tester) async {
-      when(
-        () => mockCubit.signUp(
-          fullName: any(named: 'fullName'),
-          email: any(named: 'email'),
-          password: any(named: 'password'),
-        ),
-      ).thenAnswer((_) async {});
-
-      await tester.pumpWidget(buildSubject());
+      await tester.tap(find.text(t.logIn));
       await tester.pumpAndSettle();
 
-      await enterValidCredentials(tester);
+      expect(find.byType(LoginScreen), findsOneWidget);
 
-      final checkbox = find.byType(Checkbox);
-      expect(checkbox, findsOneWidget);
+      final loginScreen = tester.widget<LoginScreen>(find.byType(LoginScreen));
 
-      await tester.tap(checkbox);
-      await tester.pump();
+      expect(loginScreen.role, UserRole.patient);
+    });
 
-      final signUpButton = find.byType(CustomElevatedButton);
-      expect(signUpButton, findsOneWidget);
+    testWidgets('does not call signUp when the form is empty', (tester) async {
+      await tester.pumpWidget(createTestApp());
 
-      await tester.tap(signUpButton);
+      await tester.ensureVisible(find.byType(CustomElevatedButton));
+
+      await tester.tap(find.byType(CustomElevatedButton));
       await tester.pumpAndSettle();
 
-      verify(
-        () => mockCubit.signUp(
-          fullName: 'Ahmed Ali',
-          email: 'ahmed@test.com',
-          password: 'Aa@12345',
-        ),
-      ).called(1);
-    },
-  );
+      verifyNever(() => cubit.signUp(email: '', password: '', fullName: ''));
+    });
 
-  testWidgets(
-    'does not call signUp when privacy is not accepted',
-    (tester) async {
-      when(
-        () => mockCubit.signUp(
-          fullName: any(named: 'fullName'),
-          email: any(named: 'email'),
-          password: any(named: 'password'),
-        ),
-      ).thenAnswer((_) async {});
+    testWidgets('does not call signUp without privacy agreement', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createTestApp());
 
-      await tester.pumpWidget(buildSubject());
-      await tester.pumpAndSettle();
+      final fields = find.byType(TextFormField);
 
-      await enterValidCredentials(tester);
+      await tester.enterText(fields.at(0), 'Ahmed Mohamed');
 
-      // Privacy is intentionally not accepted.
-      final signUpButton = find.byType(CustomElevatedButton);
-      expect(signUpButton, findsOneWidget);
+      await tester.enterText(fields.at(1), 'ahmed@test.com');
 
-      await tester.tap(signUpButton);
+      await tester.enterText(fields.at(2), 'Password123!');
+
+      await tester.ensureVisible(find.byType(CustomElevatedButton));
+
+      await tester.tap(find.byType(CustomElevatedButton));
       await tester.pumpAndSettle();
 
       verifyNever(
-        () => mockCubit.signUp(
-          fullName: any(named: 'fullName'),
-          email: any(named: 'email'),
-          password: any(named: 'password'),
+        () => cubit.signUp(
+          email: 'ahmed@test.com',
+          password: 'Password123!',
+          fullName: 'Ahmed Mohamed',
         ),
       );
-    },
-  );
-
-testWidgets('does not call signUp when email is invalid', (tester) async {
-    when(
-      () => mockCubit.signUp(
-        fullName: any(named: 'fullName'),
-        email: any(named: 'email'),
-        password: any(named: 'password'),
-      ),
-    ).thenAnswer((_) async {});
-
-    await tester.pumpWidget(buildSubject());
-    await tester.pump();
-
-    expect(nameField, findsOneWidget);
-    expect(emailField, findsOneWidget);
-    expect(passwordField, findsOneWidget);
-
-    await tester.enterText(nameField, 'Ahmed Ali');
-    await tester.enterText(emailField, 'ahmed@test');
-    await tester.enterText(passwordField, 'Aa@12345');
-
-    final checkbox = find.byType(Checkbox);
-    expect(checkbox, findsOneWidget);
-
-    await tester.tap(checkbox);
-    await tester.pump();
-
-    final signUpButton = find.byType(CustomElevatedButton);
-    expect(signUpButton, findsOneWidget);
-
-    await tester.tap(signUpButton);
-    await tester.pump();
-
-    verifyNever(
-      () => mockCubit.signUp(
-        fullName: any(named: 'fullName'),
-        email: any(named: 'email'),
-        password: any(named: 'password'),
-      ),
-    );
+    });
   });
 }

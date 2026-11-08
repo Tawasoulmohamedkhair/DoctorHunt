@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
@@ -8,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -20,22 +23,33 @@ Future<void> main() async {
     publishableKey: dotenv.env['SUPABASE_PUBLISHABLE_KEY']!,
   );
 
-  // LocaleSettings.useDeviceLocale();
   LocaleSettings.setLocale(AppLocale.en);
 
   await setupDependencies();
 
-  runApp(TranslationProvider(child: const MyApp()));
+  final authCubit = getIt<AuthCubit>();
+  final appRouter = createAppRouter(authCubit);
+
+  // Start session restoration once, using the same AuthCubit as the router.
+  unawaited(authCubit.restoreSession());
+  runApp(
+    TranslationProvider(
+      child: MyApp(authCubit: authCubit, appRouter: appRouter),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+  const MyApp({required this.authCubit, required this.appRouter, super.key});
+
+  final AuthCubit authCubit;
+  final GoRouter appRouter;
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<AuthCubit>(create: (_) => getIt<AuthCubit>()),
+        BlocProvider<AuthCubit>.value(value: authCubit),
         BlocProvider<FavoritesCubit>(create: (_) => getIt<FavoritesCubit>()),
       ],
       child: MaterialApp.router(

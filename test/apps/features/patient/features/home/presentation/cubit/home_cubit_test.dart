@@ -1,4 +1,3 @@
-
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
@@ -60,9 +59,7 @@ void main() {
       build: () {
         when(
           () => repository.getActiveDoctorsResult(),
-        ).thenAnswer(
-          (_) async => AppSuccess<List<DoctorModel>>(doctors),
-        );
+        ).thenAnswer((_) async => AppSuccess<List<DoctorModel>>(doctors));
 
         return HomeCubit(repository);
       },
@@ -87,18 +84,14 @@ void main() {
         ),
       ],
       verify: (_) {
-        verify(
-          () => repository.getActiveDoctorsResult(),
-        ).called(1);
+        verify(() => repository.getActiveDoctorsResult()).called(1);
       },
     );
 
     blocTest<HomeCubit, HomeState>(
       'emits HomeLoaded with empty lists when no doctors are returned',
       build: () {
-        when(
-          () => repository.getActiveDoctorsResult(),
-        ).thenAnswer(
+        when(() => repository.getActiveDoctorsResult()).thenAnswer(
           (_) async => AppSuccess<List<DoctorModel>>(<DoctorModel>[]),
         );
 
@@ -107,22 +100,15 @@ void main() {
       act: (cubit) => cubit.loadHomeData(),
       expect: () => [
         const HomeLoading(),
-        const HomeLoaded(
-          popularDoctors: [],
-          topRatedDoctors: [],
-        ),
+        const HomeLoaded(popularDoctors: [], topRatedDoctors: []),
       ],
     );
 
     blocTest<HomeCubit, HomeState>(
       'returns all doctors when fewer than five are available',
       build: () {
-        when(
-          () => repository.getActiveDoctorsResult(),
-        ).thenAnswer(
-          (_) async => AppSuccess<List<DoctorModel>>(
-            doctors.take(3).toList(),
-          ),
+        when(() => repository.getActiveDoctorsResult()).thenAnswer(
+          (_) async => AppSuccess<List<DoctorModel>>(doctors.take(3).toList()),
         );
 
         return HomeCubit(repository);
@@ -131,26 +117,16 @@ void main() {
       expect: () => [
         const HomeLoading(),
         HomeLoaded(
-          popularDoctors: [
-            doctors[2],
-            doctors[0],
-            doctors[1],
-          ],
-          topRatedDoctors: [
-            doctors[1],
-            doctors[2],
-            doctors[0],
-          ],
+          popularDoctors: [doctors[2], doctors[0], doctors[1]],
+          topRatedDoctors: [doctors[1], doctors[2], doctors[0]],
         ),
       ],
     );
 
     blocTest<HomeCubit, HomeState>(
-      'emits HomeError when the repository returns AppError',
+      'emits HomeError with the classified AppErrorCode when the repository returns AppError',
       build: () {
-        when(
-          () => repository.getActiveDoctorsResult(),
-        ).thenAnswer(
+        when(() => repository.getActiveDoctorsResult()).thenAnswer(
           (_) async => AppError<List<DoctorModel>>(
             AppFailure(
               code: AppErrorCode.unexpected,
@@ -165,7 +141,7 @@ void main() {
       act: (cubit) => cubit.loadHomeData(),
       expect: () => [
         const HomeLoading(),
-        const HomeError('Something went wrong. Please try again.'),
+        const HomeError(AppErrorCode.unexpected),
       ],
     );
 
@@ -175,9 +151,7 @@ void main() {
       await cubit.close();
       await cubit.loadHomeData();
 
-      verifyNever(
-        () => repository.getActiveDoctorsResult(),
-      );
+      verifyNever(() => repository.getActiveDoctorsResult());
     });
 
     test('does not emit HomeLoaded if closed while loading', () async {
@@ -199,17 +173,12 @@ void main() {
 
       await cubit.close();
 
-      completer.complete(
-        AppSuccess<List<DoctorModel>>(doctors),
-      );
+      completer.complete(AppSuccess<List<DoctorModel>>(doctors));
 
       await loadingFuture;
       await subscription.cancel();
 
-      expect(
-        emittedStates,
-        isNot(contains(isA<HomeLoaded>())),
-      );
+      expect(emittedStates, isNot(contains(isA<HomeLoaded>())));
     });
   });
 }

@@ -34,7 +34,7 @@ class HomeCubit extends Cubit<HomeState> {
         );
       case AppError<List<DoctorModel>>(:final failure):
         failure.logDiagnostic('Load patient home doctors');
-        emit(HomeError(failure.userMessage));
+        emit(HomeError(failure.code));
     }
   }
 }

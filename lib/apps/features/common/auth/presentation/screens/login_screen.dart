@@ -6,8 +6,8 @@ import 'package:doctor_hunt/apps/core/widgets/custom_app_text_field.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/auth_background.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/auth_bottom_sheet.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/auth_title_widget.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/clickable_text_row.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/reset_password_bottom_sheet.dart';
-import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/rich_text_widget.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/social_media_widget.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/verify_code_bottom_sheet.dart';
 import 'package:doctor_hunt/apps/features/common/choose_role/presentation/cubit/role_selection_state.dart';
@@ -248,11 +248,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
                     // Patient only
                     if (isPatient)
-                      RichTextWidget(
+                      ClickableTextRow(
                         text1: t.doNotHaveAccount,
                         text2: t.join,
                         onTap: () => const SignUpRoute().go(context),
                       ),
+
 
                     SizedBox(height: context.h(24)),
                   ],

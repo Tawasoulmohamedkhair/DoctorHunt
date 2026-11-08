@@ -7,11 +7,11 @@ import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 
 class AdminSettingScreen extends StatelessWidget {
@@ -71,20 +71,16 @@ class AdminSettingScreen extends StatelessWidget {
                     );
 
                     if (shouldLogout != true || !context.mounted) return;
+                    final success = await context.read<AuthCubit>().logOut();
 
-                    try {
-                      await Supabase.instance.client.auth.signOut();
+                    if (!context.mounted) return;
 
-                      if (!context.mounted) return;
-
+                    if (success) {
                       context.go('/choose-role');
-                    } catch (e) {
-                      if (!context.mounted) return;
-
-
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text(t.logoutFailed)),
-                      );
+                    } else {
+                      ScaffoldMessenger.of(
+                        context,
+                      ).showSnackBar(SnackBar(content: Text(t.logoutFailed)));
                     }
                   },
                 ),
@@ -96,4 +92,3 @@ class AdminSettingScreen extends StatelessWidget {
     );
   }
 }
-

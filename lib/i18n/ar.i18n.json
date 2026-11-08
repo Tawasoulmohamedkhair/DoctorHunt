@@ -471,9 +471,12 @@
   "noScheduleForThisMonth": "لا يوجد جدول لهذا الشهر",
   "slotDuration": "مدة الموعد",
   "minutes": "دقيقة",
-  "noDoctorsFound": "لا يوجد أطباء"
-
-
+  "noDoctorsFound": "لا يوجد أطباء",
+  "noScheduleForThisDay": "لا يوجد جدول لهذا اليوم",
+"pleaseLoginToViewFavorites": "يرجى تسجيل الدخول لعرض الأطباء المفضلين.",
+"unableToLoadFavoriteDoctors": "تعذر تحميل الأطباء المفضلين.",
+"noFavoriteDoctorsYet": "لم تضف أي أطباء إلى المفضلة حتى الآن.",
+"noMatchingFavoriteDoctors": "لا يوجد أطباء مفضلون يطابقون البحث."
 
 }
 

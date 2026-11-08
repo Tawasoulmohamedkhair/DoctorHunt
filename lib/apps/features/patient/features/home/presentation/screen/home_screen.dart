@@ -1,4 +1,5 @@
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
@@ -56,7 +57,9 @@ class _HomeScreenState extends State<HomeScreen> {
               }
 
               if (homeState is HomeError) {
-                return Center(child: Text(homeState.message));
+                return Center(
+                  child: Text(localizeAppError(context, homeState.code)),
+                );
               }
 
               if (homeState is HomeLoaded) {
@@ -127,24 +130,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                     doctorId: doctor.id,
                                   );
                                 },
-                                onSeeAllTap: () {
-                                  const FindDoctorsRoute(
-                                    sortByRating: true,
-                                  ).go(context);
-                                },
                               ),
                             ],
                           );
                         },
                       ),
                     ),
-
-                    SliverToBoxAdapter(child: SizedBox(height: context.h(20))),
                   ],
                 );
               }
 
-              return const SizedBox();
+              return const SizedBox.shrink();
             },
           ),
         ],

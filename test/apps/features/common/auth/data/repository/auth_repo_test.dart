@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -16,6 +18,14 @@ class MockSession extends Mock implements Session {}
 class MockUserResponse extends Mock implements UserResponse {}
 
 class FakeUserAttributes extends Fake implements UserAttributes {}
+
+class MockSupabaseQueryBuilder extends Mock implements SupabaseQueryBuilder {}
+
+class MockPostgrestFilterBuilder extends Mock
+    implements PostgrestFilterBuilder<List<Map<String, dynamic>>> {}
+
+class MockPostgrestTransformBuilder extends Mock
+    implements PostgrestTransformBuilder<Map<String, dynamic>?> {}
 
 void main() {
   late MockSupabaseClient supabase;
@@ -69,6 +79,51 @@ void main() {
       when(() => auth.currentUser).thenReturn(null);
 
       expect(repository.currentUserId, isNull);
+    });
+  });
+  group('AuthRepository - authStateChanges', () {
+    test('forwards Supabase auth state events', () async {
+  final controller = StreamController<AuthState>.broadcast();
+
+  when(() => auth.onAuthStateChange).thenAnswer(
+    (_) => controller.stream,
+  );
+
+  final event = AuthState(
+    AuthChangeEvent.signedIn,
+    Session(
+      accessToken: 'test-token',
+      tokenType: 'bearer',
+      user: User(
+        id: 'user-123',
+        appMetadata: {},
+        userMetadata: {},
+        aud: 'authenticated',
+        createdAt: DateTime.now().toIso8601String(),
+      ),
+    ),
+  );
+
+  final expectation = expectLater(
+    repository.authStateChanges,
+    emits(event),
+  );
+
+  controller.add(event);
+
+  await expectation;
+  await controller.close();
+});
+  });
+  group('AuthRepository - getCurrentUserProfile', () {
+    test('returns null when no authenticated user exists', () async {
+      when(() => auth.currentUser).thenReturn(null);
+
+      final result = await repository.getCurrentUserProfile();
+
+      expect(result, isNull);
+
+      verifyNever(() => supabase.from('users'));
     });
   });
 

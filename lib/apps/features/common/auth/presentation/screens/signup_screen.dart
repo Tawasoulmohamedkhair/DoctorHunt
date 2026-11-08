@@ -5,9 +5,8 @@ import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cu
 import 'package:doctor_hunt/apps/core/widgets/custom_app_text_field.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/auth_background.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/auth_title_widget.dart';
-import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/language_switch_button.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/clickable_text_row.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/privacy_agreement_widget.dart';
-import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/rich_text_widget.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/widgets/social_media_widget.dart';
 import 'package:doctor_hunt/apps/features/common/choose_role/presentation/cubit/role_selection_state.dart';
 import 'package:doctor_hunt/apps/router/app_routers.dart';
@@ -78,7 +77,6 @@ class _SignupScreenState extends State<SignupScreen> {
                 key: _formKey,
                 child: Column(
                   children: [
-                    const LanguageSwitchButton(),
 
                     AuthTitleWidget(
                       title: t.signUpTitle,
@@ -198,14 +196,12 @@ class _SignupScreenState extends State<SignupScreen> {
                     ),
 
                     SizedBox(height: context.h(16)),
-
-                    RichTextWidget(
+                    ClickableTextRow(
                       text1: t.haveAccount,
                       text2: t.logIn,
                       onTap: () =>
                           const LoginRoute(role: UserRole.patient).go(context),
                     ),
-
                     SizedBox(height: context.h(24)),
                   ],
                 ),

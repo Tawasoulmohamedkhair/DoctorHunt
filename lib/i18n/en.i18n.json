@@ -468,7 +468,12 @@
   "noScheduleForThisMonth": "No schedule for this month",
   "slotDuration": "Slot duration",
   "minutes": "minutes",
-  "noDoctorsFound": "No doctors found"
+  "noDoctorsFound": "No doctors found",
+  "noScheduleForThisDay": "No schedule for this day",
+  "pleaseLoginToViewFavorites": "Please log in to view your favorite doctors.",
+"unableToLoadFavoriteDoctors": "Unable to load favorite doctors.",
+"noFavoriteDoctorsYet": "You haven't added any doctors to your favorites yet.",
+"noMatchingFavoriteDoctors": "No favorite doctors match your search."
 
 
 }

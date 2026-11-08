@@ -1402,6 +1402,21 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'No doctors found'
 	String get noDoctorsFound => 'No doctors found';
+
+	/// en: 'No schedule for this day'
+	String get noScheduleForThisDay => 'No schedule for this day';
+
+	/// en: 'Please log in to view your favorite doctors.'
+	String get pleaseLoginToViewFavorites => 'Please log in to view your favorite doctors.';
+
+	/// en: 'Unable to load favorite doctors.'
+	String get unableToLoadFavoriteDoctors => 'Unable to load favorite doctors.';
+
+	/// en: 'You haven't added any doctors to your favorites yet.'
+	String get noFavoriteDoctorsYet => 'You haven\'t added any doctors to your favorites yet.';
+
+	/// en: 'No favorite doctors match your search.'
+	String get noMatchingFavoriteDoctors => 'No favorite doctors match your search.';
 }
 
 // Path: onboarding
@@ -1930,6 +1945,11 @@ extension on Translations {
 			'slotDuration' => 'Slot duration',
 			'minutes' => 'minutes',
 			'noDoctorsFound' => 'No doctors found',
+			'noScheduleForThisDay' => 'No schedule for this day',
+			'pleaseLoginToViewFavorites' => 'Please log in to view your favorite doctors.',
+			'unableToLoadFavoriteDoctors' => 'Unable to load favorite doctors.',
+			'noFavoriteDoctorsYet' => 'You haven\'t added any doctors to your favorites yet.',
+			'noMatchingFavoriteDoctors' => 'No favorite doctors match your search.',
 			_ => null,
 		};
 	}

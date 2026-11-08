@@ -492,6 +492,11 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get slotDuration => 'مدة الموعد';
 	@override String get minutes => 'دقيقة';
 	@override String get noDoctorsFound => 'لا يوجد أطباء';
+	@override String get noScheduleForThisDay => 'لا يوجد جدول لهذا اليوم';
+	@override String get pleaseLoginToViewFavorites => 'يرجى تسجيل الدخول لعرض الأطباء المفضلين.';
+	@override String get unableToLoadFavoriteDoctors => 'تعذر تحميل الأطباء المفضلين.';
+	@override String get noFavoriteDoctorsYet => 'لم تضف أي أطباء إلى المفضلة حتى الآن.';
+	@override String get noMatchingFavoriteDoctors => 'لا يوجد أطباء مفضلون يطابقون البحث.';
 }
 
 // Path: onboarding
@@ -1008,6 +1013,11 @@ extension on TranslationsAr {
 			'slotDuration' => 'مدة الموعد',
 			'minutes' => 'دقيقة',
 			'noDoctorsFound' => 'لا يوجد أطباء',
+			'noScheduleForThisDay' => 'لا يوجد جدول لهذا اليوم',
+			'pleaseLoginToViewFavorites' => 'يرجى تسجيل الدخول لعرض الأطباء المفضلين.',
+			'unableToLoadFavoriteDoctors' => 'تعذر تحميل الأطباء المفضلين.',
+			'noFavoriteDoctorsYet' => 'لم تضف أي أطباء إلى المفضلة حتى الآن.',
+			'noMatchingFavoriteDoctors' => 'لا يوجد أطباء مفضلون يطابقون البحث.',
 			_ => null,
 		};
 	}

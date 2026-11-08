@@ -28,7 +28,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       if (isClosed) return;
       final failure = mapAppFailure(error, stackTrace);
       failure.logDiagnostic('Load favorite doctors');
-      emit(state.copyWith(isLoading: false, errorMessage: failure.userMessage));
+      emit(state.copyWith(isLoading: false, errorMessage: failure.code.toString()));
     }
   }
 
@@ -67,7 +67,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       emit(
         state.copyWith(
           doctorIds: previousIds,
-          errorMessage: failure.userMessage,
+          errorMessage: failure.code.toString(),
         ),
       );
     }

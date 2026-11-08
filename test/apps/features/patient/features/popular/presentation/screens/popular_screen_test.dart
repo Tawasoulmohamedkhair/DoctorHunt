@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_state.dart';
@@ -75,11 +76,11 @@ void main() {
     testWidgets('shows error message when loading fails', (tester) async {
       when(
         () => homeCubit.state,
-      ).thenReturn(const HomeError('Unable to load doctors'));
+      ).thenReturn(const HomeError(AppErrorCode.unexpected));
 
       await tester.pumpWidget(createWidget());
 
-      expect(find.text('Unable to load doctors'), findsOneWidget);
+      expect(find.text(t.errorUnexpected), findsOneWidget);
     });
 
     testWidgets('shows empty state when there are no popular doctors', (

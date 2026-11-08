@@ -1,5 +1,5 @@
-
 import 'package:bloc_test/bloc_test.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/models/user_model.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit_state.dart';
@@ -15,17 +15,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockHomeCubit extends MockCubit<HomeState>
-    implements HomeCubit {}
+class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
 
-class MockAuthCubit extends MockCubit<AuthCubitState>
-    implements AuthCubit {}
+class MockAuthCubit extends MockCubit<AuthCubitState> implements AuthCubit {}
 
 class MockFavoritesCubit extends MockCubit<FavoritesState>
     implements FavoritesCubit {}
 
-class MockFavoriteRepository extends Mock
-    implements FavoriteRepository {}
+class MockFavoriteRepository extends Mock implements FavoriteRepository {}
 
 void main() {
   late MockHomeCubit homeCubit;
@@ -58,9 +55,7 @@ void main() {
     when(() => favoritesCubit.state).thenReturn(const FavoritesState());
 
     when(() => homeCubit.loadHomeData()).thenAnswer((_) async {});
-    when(
-      () => favoritesCubit.loadFavorites(any()),
-    ).thenAnswer((_) async {});
+    when(() => favoritesCubit.loadFavorites(any())).thenAnswer((_) async {});
   });
 
   Widget createWidget() {
@@ -71,16 +66,13 @@ void main() {
           BlocProvider<AuthCubit>.value(value: authCubit),
           BlocProvider<FavoritesCubit>.value(value: favoritesCubit),
         ],
-        child: const MaterialApp(
-          home: HomeScreen(),
-        ),
+        child: const MaterialApp(home: HomeScreen()),
       ),
     );
   }
 
   group('HomeScreen', () {
-    testWidgets('shows loading indicator when home is loading',
-        (tester) async {
+    testWidgets('shows loading indicator when home is loading', (tester) async {
       when(() => homeCubit.state).thenReturn(const HomeLoading());
 
       await tester.pumpWidget(createWidget());
@@ -89,24 +81,21 @@ void main() {
       verify(() => homeCubit.loadHomeData()).called(1);
     });
 
-    testWidgets('shows error message when home loading fails',
-        (tester) async {
-      when(() => homeCubit.state).thenReturn(
-        const HomeError('Unable to load doctors'),
-      );
+    testWidgets('shows error message when home loading fails', (tester) async {
+      when(
+        () => homeCubit.state,
+      ).thenReturn(const HomeError(AppErrorCode.unexpected));
 
       await tester.pumpWidget(createWidget());
 
-      expect(find.text('Unable to load doctors'), findsOneWidget);
+      expect(find.text(t.errorUnexpected), findsOneWidget);
     });
 
-    testWidgets('loads favorites for a patient after the first frame',
-        (tester) async {
+    testWidgets('loads favorites for a patient after the first frame', (
+      tester,
+    ) async {
       when(() => authCubit.state).thenReturn(
-        const AuthCubitState(
-          status: AuthStatus.success,
-          user: patient,
-        ),
+        const AuthCubitState(status: AuthStatus.success, user: patient),
       );
 
       when(() => homeCubit.state).thenReturn(const HomeLoading());
@@ -117,8 +106,9 @@ void main() {
       verify(() => favoritesCubit.loadFavorites(patient.id)).called(1);
     });
 
-    testWidgets('does not load favorites when there is no signed-in user',
-        (tester) async {
+    testWidgets('does not load favorites when there is no signed-in user', (
+      tester,
+    ) async {
       when(() => authCubit.state).thenReturn(const AuthCubitState());
       when(() => homeCubit.state).thenReturn(const HomeLoading());
 
@@ -128,13 +118,11 @@ void main() {
       verifyNever(() => favoritesCubit.loadFavorites(any()));
     });
 
-    testWidgets('does not load favorites for a non-patient user',
-        (tester) async {
+    testWidgets('does not load favorites for a non-patient user', (
+      tester,
+    ) async {
       when(() => authCubit.state).thenReturn(
-        const AuthCubitState(
-          status: AuthStatus.success,
-          user: admin,
-        ),
+        const AuthCubitState(status: AuthStatus.success, user: admin),
       );
       when(() => homeCubit.state).thenReturn(const HomeLoading());
 

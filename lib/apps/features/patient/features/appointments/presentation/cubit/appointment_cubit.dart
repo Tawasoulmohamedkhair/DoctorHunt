@@ -21,7 +21,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
       if (isClosed) return;
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Load appointments');
-      emit(AppointmentError(failure.userMessage));
+      emit(AppointmentError(failure.code.toString()));
     }
   }
 
@@ -35,7 +35,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
       if (isClosed) return;
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Cancel appointment');
-      emit(AppointmentError(failure.userMessage));
+      emit(AppointmentError(failure.code.toString()));
     }
   }
 
@@ -57,7 +57,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
       if (isClosed) return;
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Submit appointment review');
-      emit(AppointmentError(failure.userMessage));
+      emit(AppointmentError(failure.code.toString()));
     }
   }
 
@@ -82,7 +82,7 @@ class AppointmentCubit extends Cubit<AppointmentState> {
       if (isClosed) return;
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Submit appointment review');
-      emit(AppointmentError(failure.userMessage));
+      emit(AppointmentError(failure.code.toString()));
     }
   }
 }

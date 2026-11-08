@@ -167,7 +167,7 @@ class _DoctorsBody extends StatelessWidget {
                     HeaderAppBar(
                       title: context.t.doctors,
                       showBackButton: false,
-                      showAction: false, 
+                      showAction: false,
                       actionIcon: Icons.notifications_none_outlined,
                       onActionPressed: () {},
                       text: 'A',
@@ -184,6 +184,7 @@ class _DoctorsBody extends StatelessWidget {
                       onChanged: onSearchChanged,
                     ),
                     SizedBox(height: context.h(12)),
+
                     _DoctorsSection(state: state, onDoctorTap: onDoctorTap),
                   ]),
                 ),

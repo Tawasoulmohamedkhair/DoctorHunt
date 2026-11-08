@@ -32,7 +32,7 @@ import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cub
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/screen/home_screen.dart';
 import 'package:doctor_hunt/apps/features/common/onboarding/presentation/cubit/onboarding_cubit.dart';
 import 'package:doctor_hunt/apps/features/common/onboarding/presentation/screen/onboarding_screen.dart';
-import 'package:doctor_hunt/apps/features/common/splash/splash_screen.dart';
+import 'package:doctor_hunt/apps/features/common/splash/presentation/screen/splash_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/features/profile/presentation/screen/admin_profile_screen.dart';
 import 'package:doctor_hunt/apps/features/admin/features/settings/presentation/screen/admin_setting_screen.dart';
 
@@ -161,7 +161,6 @@ class FavouritesRoute extends GoRouteData with $FavouritesRoute {
   const FavouritesRoute();
 
   @override
-  @override
   Widget build(BuildContext context, GoRouterState state) {
     return const FavouritesScreen();
   }
@@ -203,7 +202,6 @@ class DetailsRoute extends GoRouteData with $DetailsRoute {
 
   final String doctorId;
 
-  @override
   @override
   Widget build(BuildContext context, GoRouterState state) {
     return BlocProvider<DoctorDetailsCubit>(

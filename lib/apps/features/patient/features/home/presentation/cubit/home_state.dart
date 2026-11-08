@@ -1,4 +1,4 @@
-
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -31,10 +31,10 @@ class HomeLoaded extends HomeState {
 }
 
 class HomeError extends HomeState {
-  final String message;
+  final AppErrorCode code;
 
-  const HomeError(this.message);
+  const HomeError(this.code);
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [code];
 }

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -30,20 +29,6 @@ class AppFailure {
     required this.cause,
     required this.stackTrace,
   });
-
-  String get userMessage {
-    final translations = t;
-    return switch (code) {
-      AppErrorCode.network => translations.errorNetwork,
-      AppErrorCode.timeout => translations.errorTimeout,
-      AppErrorCode.authentication => translations.errorAuthentication,
-      AppErrorCode.permission => translations.errorPermission,
-      AppErrorCode.validation => translations.errorValidation,
-      AppErrorCode.notFound => translations.errorNotFound,
-      AppErrorCode.database => translations.errorDatabase,
-      AppErrorCode.unexpected => translations.errorUnexpected,
-    };
-  }
 
   void logDiagnostic(String operation) {
     if (!kDebugMode) return;
