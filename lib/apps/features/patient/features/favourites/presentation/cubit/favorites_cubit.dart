@@ -6,16 +6,37 @@ import 'favorites_state.dart';
 
 class FavoritesCubit extends Cubit<FavoritesState> {
   final FavoriteRepository _repository;
+  String? _loadedPatientId;
+  String? _loadingPatientId;
+  int _loadRequestId = 0;
+  int _sessionId = 0;
 
   FavoritesCubit(this._repository) : super(const FavoritesState());
 
   Future<void> loadFavorites(String patientId) async {
+   
     if (isClosed) return;
-    emit(state.copyWith(isLoading: true, clearError: true));
+
+    if (_loadedPatientId == patientId) return;
+
+    if (_loadingPatientId == patientId) return;
+
+    final requestId = ++_loadRequestId;
+    _loadingPatientId = patientId;
+
+    if (_loadedPatientId != patientId) {
+      _loadedPatientId = null;
+
+      emit(state.copyWith(doctorIds: {}, isLoading: true, clearError: true));
+    }
 
     try {
+      
       final doctorIds = await _repository.getFavoriteDoctorIds(patientId);
-      if (isClosed) return;
+
+      if (isClosed || requestId != _loadRequestId) return;
+      _loadedPatientId = patientId;
+      _loadingPatientId = null;
 
       emit(
         state.copyWith(
@@ -24,12 +45,31 @@ class FavoritesCubit extends Cubit<FavoritesState> {
           clearError: true,
         ),
       );
+
+    
     } catch (error, stackTrace) {
-      if (isClosed) return;
+      
+      if (isClosed || requestId != _loadRequestId) return;
+
+      _loadingPatientId = null;
+
       final failure = mapAppFailure(error, stackTrace);
       failure.logDiagnostic('Load favorite doctors');
-      emit(state.copyWith(isLoading: false, errorMessage: failure.code.toString()));
+      emit(
+        state.copyWith(isLoading: false, errorCode: failure.code,),
+      );
     }
+  }
+
+  void clearFavorites() {
+    if (isClosed) return;
+
+    _sessionId++;
+    _loadRequestId++;
+    _loadedPatientId = null;
+    _loadingPatientId = null;
+
+    emit(const FavoritesState());
   }
 
   Future<void> toggleFavorite({
@@ -37,6 +77,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
     required String doctorId,
   }) async {
     if (isClosed) return;
+    final sessionId = _sessionId;
 
     final previousIds = Set<String>.from(state.doctorIds);
     final wasFavorite = previousIds.contains(doctorId);
@@ -59,7 +100,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       } else {
         await _repository.addFavorite(patientId: patientId, doctorId: doctorId);
       }
-      if (isClosed) return;
+      if (isClosed || sessionId != _sessionId) return;
     } catch (error, stackTrace) {
       if (isClosed) return;
       final failure = mapAppFailure(error, stackTrace);
@@ -67,7 +108,7 @@ class FavoritesCubit extends Cubit<FavoritesState> {
       emit(
         state.copyWith(
           doctorIds: previousIds,
-          errorMessage: failure.code.toString(),
+         errorCode: failure.code,
         ),
       );
     }

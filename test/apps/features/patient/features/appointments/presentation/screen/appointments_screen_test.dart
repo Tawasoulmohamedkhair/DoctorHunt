@@ -1,6 +1,7 @@
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/di/injection.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/data/model/appointment_model.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/cubit/appointment_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/cubit/appointment_state.dart';
@@ -70,9 +71,7 @@ void main() {
 
   Widget buildTestWidget() {
     return TranslationProvider(
-      child: const MaterialApp(
-        home: AppointmentsScreen(),
-      ),
+      child: const MaterialApp(home: AppointmentsScreen()),
     );
   }
 
@@ -85,8 +84,7 @@ void main() {
   });
 
   group('AppointmentsScreen', () {
-    testWidgets('shows loading indicator for initial state',
-        (tester) async {
+    testWidgets('shows loading indicator for initial state', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -94,8 +92,7 @@ void main() {
       verify(() => cubit.getMyAppointments()).called(1);
     });
 
-    testWidgets('shows loading indicator for loading state',
-        (tester) async {
+    testWidgets('shows loading indicator for loading state', (tester) async {
       await setupCubit(const AppointmentLoading());
 
       await tester.pumpWidget(buildTestWidget());
@@ -103,26 +100,23 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('shows error message and retry button',
-        (tester) async {
-      const errorMessage = 'Unable to load appointments';
-
-      await setupCubit(const AppointmentError(errorMessage));
+    testWidgets('shows localized error message and retry button', (
+      tester,
+    ) async {
+      await setupCubit(const AppointmentError(AppErrorCode.unexpected));
 
       await tester.pumpWidget(buildTestWidget());
 
       final context = tester.element(find.byType(AppointmentsScreen));
       final t = Translations.of(context);
+      final errorMessage = localizeAppError(context, AppErrorCode.unexpected);
 
       expect(find.text(errorMessage), findsOneWidget);
       expect(find.text(t.tryAgain), findsOneWidget);
     });
 
-    testWidgets('calls getMyAppointments when retry is tapped',
-        (tester) async {
-      await setupCubit(
-        const AppointmentError('Unable to load appointments'),
-      );
+    testWidgets('calls getMyAppointments when retry is tapped', (tester) async {
+      await setupCubit(const AppointmentError(AppErrorCode.unexpected));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -135,8 +129,7 @@ void main() {
       verify(() => cubit.getMyAppointments()).called(2);
     });
 
-    testWidgets('shows upcoming appointments by default',
-        (tester) async {
+    testWidgets('shows upcoming appointments by default', (tester) async {
       await setupCubit(
         const AppointmentLoaded([
           upcomingAppointment,
@@ -153,8 +146,9 @@ void main() {
       expect(find.text('Dr. Mohamed'), findsNothing);
     });
 
-    testWidgets('shows completed appointments when completed tab is tapped',
-        (tester) async {
+    testWidgets('shows completed appointments when completed tab is tapped', (
+      tester,
+    ) async {
       await setupCubit(
         const AppointmentLoaded([
           upcomingAppointment,
@@ -177,8 +171,9 @@ void main() {
       expect(find.text('Dr. Mohamed'), findsNothing);
     });
 
-    testWidgets('shows cancelled appointments when cancelled tab is tapped',
-        (tester) async {
+    testWidgets('shows cancelled appointments when cancelled tab is tapped', (
+      tester,
+    ) async {
       await setupCubit(
         const AppointmentLoaded([
           upcomingAppointment,
@@ -201,11 +196,10 @@ void main() {
       expect(find.text('Dr. Sara'), findsNothing);
     });
 
-    testWidgets('shows empty message when there are no upcoming appointments',
-        (tester) async {
-      await setupCubit(
-        const AppointmentLoaded([completedAppointment]),
-      );
+    testWidgets('shows empty message when there are no upcoming appointments', (
+      tester,
+    ) async {
+      await setupCubit(const AppointmentLoaded([completedAppointment]));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -216,44 +210,45 @@ void main() {
       expect(find.byType(AppointmentCard), findsNothing);
     });
 
-    testWidgets('shows empty message when there are no completed appointments',
-        (tester) async {
-      await setupCubit(
-        const AppointmentLoaded([upcomingAppointment]),
-      );
+    testWidgets(
+      'shows empty message when there are no completed appointments',
+      (tester) async {
+        await setupCubit(const AppointmentLoaded([upcomingAppointment]));
 
-      await tester.pumpWidget(buildTestWidget());
+        await tester.pumpWidget(buildTestWidget());
 
-      final context = tester.element(find.byType(AppointmentsScreen));
-      final t = Translations.of(context);
+        final context = tester.element(find.byType(AppointmentsScreen));
+        final t = Translations.of(context);
 
-      await tester.tap(find.text(t.completed));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text(t.completed));
+        await tester.pumpAndSettle();
 
-      expect(find.text(t.noCompletedAppointments), findsOneWidget);
-      expect(find.byType(AppointmentCard), findsNothing);
-    });
+        expect(find.text(t.noCompletedAppointments), findsOneWidget);
+        expect(find.byType(AppointmentCard), findsNothing);
+      },
+    );
 
-    testWidgets('shows empty message when there are no cancelled appointments',
-        (tester) async {
-      await setupCubit(
-        const AppointmentLoaded([upcomingAppointment]),
-      );
+    testWidgets(
+      'shows empty message when there are no cancelled appointments',
+      (tester) async {
+        await setupCubit(const AppointmentLoaded([upcomingAppointment]));
 
-      await tester.pumpWidget(buildTestWidget());
+        await tester.pumpWidget(buildTestWidget());
 
-      final context = tester.element(find.byType(AppointmentsScreen));
-      final t = Translations.of(context);
+        final context = tester.element(find.byType(AppointmentsScreen));
+        final t = Translations.of(context);
 
-      await tester.tap(find.text(t.cancelled));
-      await tester.pumpAndSettle();
+        await tester.tap(find.text(t.cancelled));
+        await tester.pumpAndSettle();
 
-      expect(find.text(t.noCancelledAppointments), findsOneWidget);
-      expect(find.byType(AppointmentCard), findsNothing);
-    });
+        expect(find.text(t.noCancelledAppointments), findsOneWidget);
+        expect(find.byType(AppointmentCard), findsNothing);
+      },
+    );
 
-    testWidgets('shows empty message when appointments list is empty',
-        (tester) async {
+    testWidgets('shows empty message when appointments list is empty', (
+      tester,
+    ) async {
       await setupCubit(const AppointmentLoaded([]));
 
       await tester.pumpWidget(buildTestWidget());

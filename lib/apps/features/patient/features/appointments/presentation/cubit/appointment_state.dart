@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/data/model/appointment_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -17,19 +18,20 @@ class AppointmentLoading extends AppointmentState {
 }
 
 class AppointmentLoaded extends AppointmentState {
-  const AppointmentLoaded(this.appointments);
+  const AppointmentLoaded(this.appointments, {this.refreshErrorCode});
 
   final List<AppointmentModel> appointments;
+  final AppErrorCode? refreshErrorCode;
 
   @override
-  List<Object?> get props => [appointments];
+  List<Object?> get props => [appointments, refreshErrorCode];
 }
 
 class AppointmentError extends AppointmentState {
-  const AppointmentError(this.message);
+  const AppointmentError(this.errorCode);
 
-  final String message;
+  final AppErrorCode errorCode;
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [errorCode];
 }

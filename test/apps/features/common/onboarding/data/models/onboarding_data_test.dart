@@ -10,7 +10,7 @@ void main() {
 
     test('should contain the correct images', () {
       expect(onboardingData[0].image, Assets.images.onboarding1.path);
-      expect(onboardingData[1].image, Assets.images.onboarding3.path);
+      expect(onboardingData[1].image, Assets.images.onboarding2.path);
       expect(onboardingData[2].image, Assets.images.onboarding3.path);
     });
 

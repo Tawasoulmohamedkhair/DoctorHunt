@@ -1,14 +1,15 @@
 import 'package:doctor_hunt/apps/core/di/injection.dart';
+import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/models/user_model.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/settings/presentation/screens/profile_screen.dart';
-import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockAuthRepository extends Mock implements AuthRepository {}
 
@@ -30,7 +31,10 @@ void main() {
 
     repository = MockAuthRepository();
 
-    getIt.registerSingleton<AuthRepository>(repository);
+    // AuthCubit subscribes to this stream during construction.
+    when(
+      () => repository.authStateChanges,
+    ).thenAnswer((_) => const Stream<AuthState>.empty());
 
     user = const UserModel(
       id: 'patient-123',
@@ -42,10 +46,12 @@ void main() {
       isActive: true,
     );
 
-    authCubit = TestAuthCubit(repository)..setUser(user);
-
     when(() => repository.hasCurrentUser).thenReturn(true);
     when(() => repository.currentUserId).thenReturn(user.id);
+
+    getIt.registerSingleton<AuthRepository>(repository);
+
+    authCubit = TestAuthCubit(repository)..setUser(user);
   });
 
   tearDown(() async {
@@ -203,7 +209,7 @@ void main() {
           currentAvatarUrl: null,
           newAvatar: null,
         ),
-      ).thenThrow(Exception('Database error'));
+      ).thenAnswer((_) async => throw Exception('Database error'));
 
       await openProfile(tester);
 

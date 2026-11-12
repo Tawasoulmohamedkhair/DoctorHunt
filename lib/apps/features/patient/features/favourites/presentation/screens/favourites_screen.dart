@@ -1,5 +1,6 @@
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_search_field.dart';
@@ -71,8 +72,10 @@ class _FavouritesScreenState extends State<FavouritesScreen> {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state.errorMessage != null) {
-            return Center(child: Text(state.errorMessage!));
+          if (state.errorCode != null) {
+            return Center(
+              child: Text(localizeAppError(context, state.errorCode!)),
+            );
           }
 
           return FutureBuilder<List<DoctorModel>>(

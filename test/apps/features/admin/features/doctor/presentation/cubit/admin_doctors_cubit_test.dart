@@ -1,5 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctors_cubit.dart';
@@ -10,8 +12,16 @@ import 'package:mocktail/mocktail.dart';
 
 class MockDoctorRepository extends Mock implements DoctorRepository {}
 
+class MockDoctorMedicalServiceRepository extends Mock
+    implements DoctorMedicalServiceRepository {}
+
+class MockDoctorManagementRepository extends Mock
+    implements DoctorManagementRepository {}
+
 void main() {
-  late MockDoctorRepository repository;
+  late MockDoctorRepository doctorRepository;
+  late MockDoctorMedicalServiceRepository medicalServiceRepository;
+  late MockDoctorManagementRepository managementRepository;
 
   const doctor1 = DoctorModel(
     id: 'doctor-1',
@@ -41,8 +51,28 @@ void main() {
 
   const specialty2 = SpecialtyModel(id: 'specialty-2', name: 'Dermatology');
 
+  void stubDefaultRepositories() {
+    when(
+      () => doctorRepository.getDoctors(),
+    ).thenAnswer((_) async => [doctor1, doctor2]);
+
+    when(
+      () => medicalServiceRepository.getSpecialties(),
+    ).thenAnswer((_) async => [specialty1, specialty2]);
+  }
+
+  AdminDoctorsCubit createCubit() {
+    return AdminDoctorsCubit(
+      doctorRepository,
+      managementRepository,
+      medicalServiceRepository,
+    );
+  }
+
   setUp(() {
-    repository = MockDoctorRepository();
+    doctorRepository = MockDoctorRepository();
+    medicalServiceRepository = MockDoctorMedicalServiceRepository();
+    managementRepository = MockDoctorManagementRepository();
   });
 
   group('AdminDoctorsCubit', () {
@@ -50,15 +80,8 @@ void main() {
       blocTest<AdminDoctorsCubit, AdminDoctorsState>(
         'emits loading then success when doctors and specialties load successfully',
         build: () {
-          when(
-            () => repository.getDoctors(),
-          ).thenAnswer((_) async => [doctor1, doctor2]);
-
-          when(
-            () => repository.getSpecialties(),
-          ).thenAnswer((_) async => [specialty1, specialty2]);
-
-          return AdminDoctorsCubit(repository);
+          stubDefaultRepositories();
+          return createCubit();
         },
         act: (cubit) => cubit.loadDoctors(),
         expect: () => [
@@ -70,8 +93,8 @@ void main() {
           ),
         ],
         verify: (_) {
-          verify(() => repository.getDoctors()).called(1);
-          verify(() => repository.getSpecialties()).called(1);
+          verify(() => doctorRepository.getDoctors()).called(1);
+          verify(() => medicalServiceRepository.getSpecialties()).called(1);
         },
       );
 
@@ -79,14 +102,14 @@ void main() {
         'emits failure when loading doctors fails',
         build: () {
           when(
-            () => repository.getDoctors(),
+            () => doctorRepository.getDoctors(),
           ).thenThrow(Exception('Database error'));
 
           when(
-            () => repository.getSpecialties(),
+            () => medicalServiceRepository.getSpecialties(),
           ).thenAnswer((_) async => [specialty1, specialty2]);
 
-          return AdminDoctorsCubit(repository);
+          return createCubit();
         },
         act: (cubit) => cubit.loadDoctors(),
         expect: () => [
@@ -109,14 +132,14 @@ void main() {
         'keeps existing doctors when refreshing fails',
         build: () {
           when(
-            () => repository.getDoctors(),
+            () => doctorRepository.getDoctors(),
           ).thenThrow(Exception('Database error'));
 
           when(
-            () => repository.getSpecialties(),
+            () => medicalServiceRepository.getSpecialties(),
           ).thenAnswer((_) async => [specialty1, specialty2]);
 
-          return AdminDoctorsCubit(repository);
+          return createCubit();
         },
         seed: () => const AdminDoctorsState(
           status: AdminDoctorsStatus.success,
@@ -149,9 +172,7 @@ void main() {
     group('searchDoctors', () {
       blocTest<AdminDoctorsCubit, AdminDoctorsState>(
         'updates the search query after the debounce duration',
-        build: () {
-          return AdminDoctorsCubit(repository);
-        },
+        build: createCubit,
         act: (cubit) async {
           cubit.searchDoctors('Mohamed');
           await Future<void>.delayed(const Duration(milliseconds: 600));
@@ -161,14 +182,14 @@ void main() {
 
       blocTest<AdminDoctorsCubit, AdminDoctorsState>(
         'uses only the latest query when searches happen rapidly',
-        build: () {
-          return AdminDoctorsCubit(repository);
-        },
+        build: createCubit,
         act: (cubit) async {
           cubit.searchDoctors('Mo');
+
           await Future<void>.delayed(const Duration(milliseconds: 100));
 
           cubit.searchDoctors('Mohamed');
+
           await Future<void>.delayed(const Duration(milliseconds: 600));
         },
         expect: () => [const AdminDoctorsState(searchQuery: 'mohamed')],
@@ -178,7 +199,7 @@ void main() {
     group('selectSpecialty', () {
       blocTest<AdminDoctorsCubit, AdminDoctorsState>(
         'selects a specialty',
-        build: () => AdminDoctorsCubit(repository),
+        build: createCubit,
         act: (cubit) => cubit.selectSpecialty('specialty-1'),
         expect: () => [
           const AdminDoctorsState(selectedSpecialtyId: 'specialty-1'),
@@ -187,7 +208,7 @@ void main() {
 
       blocTest<AdminDoctorsCubit, AdminDoctorsState>(
         'clears the selected specialty when null is selected',
-        build: () => AdminDoctorsCubit(repository),
+        build: createCubit,
         seed: () => const AdminDoctorsState(selectedSpecialtyId: 'specialty-1'),
         act: (cubit) => cubit.selectSpecialty(null),
         expect: () => [const AdminDoctorsState()],
@@ -199,13 +220,13 @@ void main() {
         'updates doctor status successfully',
         build: () {
           when(
-            () => repository.updateDoctorStatus(
+            () => managementRepository.updateDoctorStatus(
               doctorId: 'doctor-1',
               isActive: false,
             ),
           ).thenAnswer((_) async {});
 
-          return AdminDoctorsCubit(repository);
+          return createCubit();
         },
         seed: () => const AdminDoctorsState(
           status: AdminDoctorsStatus.success,
@@ -236,7 +257,7 @@ void main() {
         ],
         verify: (_) {
           verify(
-            () => repository.updateDoctorStatus(
+            () => managementRepository.updateDoctorStatus(
               doctorId: 'doctor-1',
               isActive: false,
             ),
@@ -248,13 +269,13 @@ void main() {
         'preserves doctors when updating status fails',
         build: () {
           when(
-            () => repository.updateDoctorStatus(
+            () => managementRepository.updateDoctorStatus(
               doctorId: 'doctor-1',
               isActive: false,
             ),
           ).thenThrow(Exception('Database error'));
 
-          return AdminDoctorsCubit(repository);
+          return createCubit();
         },
         seed: () => const AdminDoctorsState(
           status: AdminDoctorsStatus.success,
@@ -285,10 +306,10 @@ void main() {
         'removes doctor successfully',
         build: () {
           when(
-            () => repository.deleteDoctor('doctor-1'),
+            () => managementRepository.deleteDoctor('doctor-1'),
           ).thenAnswer((_) async {});
 
-          return AdminDoctorsCubit(repository);
+          return createCubit();
         },
         seed: () => const AdminDoctorsState(
           status: AdminDoctorsStatus.success,
@@ -304,7 +325,7 @@ void main() {
           ),
         ],
         verify: (_) {
-          verify(() => repository.deleteDoctor('doctor-1')).called(1);
+          verify(() => managementRepository.deleteDoctor('doctor-1')).called(1);
         },
       );
 
@@ -312,10 +333,10 @@ void main() {
         'preserves doctors when deletion fails',
         build: () {
           when(
-            () => repository.deleteDoctor('doctor-1'),
+            () => managementRepository.deleteDoctor('doctor-1'),
           ).thenThrow(Exception('Database error'));
 
-          return AdminDoctorsCubit(repository);
+          return createCubit();
         },
         seed: () => const AdminDoctorsState(
           status: AdminDoctorsStatus.success,

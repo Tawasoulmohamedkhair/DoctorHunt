@@ -1,9 +1,9 @@
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_outlined_action_button.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/helper/specialty_localization.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/data/model/appointment_model.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/cubit/appointment_cubit.dart';
-import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/cubit/appointment_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/widgets/appointment_doctor_header.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/widgets/appointment_info.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/widgets/rate_doctor_dialog.dart';
@@ -14,17 +14,17 @@ import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 
 class AppointmentCard extends StatelessWidget {
- const AppointmentCard({super.key, required this.appointment});
+  const AppointmentCard({super.key, required this.appointment});
 
- final AppointmentModel appointment;
+  final AppointmentModel appointment;
   static const _green = AppColors.primary;
   static const _lightGreen = AppColors.surfaceMint;
   static const _red = Color(0xFFF15B5D);
 
   @override
   Widget build(BuildContext context) {
-   final t = Translations.of(context);
-   final doctorName = appointment.doctorName;
+    final t = Translations.of(context);
+    final doctorName = appointment.doctorName;
     final specialtyName = localizeSpecialty(context, appointment.specialtyName);
     final imageUrl = appointment.imageUrl;
     final doctorId = appointment.doctorId;
@@ -165,6 +165,7 @@ class AppointmentCard extends StatelessWidget {
     required String? doctorId,
   }) async {
     final t = Translations.of(context);
+
     final reviewData = await showDialog<Map<String, dynamic>>(
       context: context,
       builder: (_) => const RateDoctorDialog(),
@@ -187,27 +188,26 @@ class AppointmentCard extends StatelessWidget {
 
     final cubit = context.read<AppointmentCubit>();
 
-    await cubit.rateAppointment(
-appointmentId: appointment.id,
-      doctorId: doctorId,     
+    final errorCode = await cubit.rateAppointment(
+      appointmentId: appointment.id,
+      doctorId: doctorId,
       rating: rating,
       comment: comment,
     );
 
     if (!context.mounted) return;
 
-    final state = cubit.state;
-
-    _showMessage(
-      context,
-      state is AppointmentError
-          ? state.message
-          : t.reviewSubmittedSuccessfully,
-    );
+    if (errorCode != null) {
+      _showMessage(context, localizeAppError(context, errorCode));
+    } else {
+      _showMessage(context, t.reviewSubmittedSuccessfully);
+    }
   }
 
-  Future<void> _cancelAppointment(BuildContext context) async {
+ 
+Future<void> _cancelAppointment(BuildContext context) async {
     final t = Translations.of(context);
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -233,19 +233,17 @@ appointmentId: appointment.id,
 
     final cubit = context.read<AppointmentCubit>();
 
-    await cubit.cancelAppointment(appointment.id);
+    final errorCode = await cubit.cancelAppointment(appointment.id);
 
     if (!context.mounted) return;
 
-    final state = cubit.state;
-
-    _showMessage(
-      context,
-      state is AppointmentError
-          ? state.message
-          : t.appointmentCancelledSuccessfully,
-    );
+    if (errorCode != null) {
+      _showMessage(context, localizeAppError(context, errorCode));
+    } else {
+      _showMessage(context, t.appointmentCancelledSuccessfully);
+    }
   }
+
 
   void _showDetails(
     BuildContext context, {
@@ -290,8 +288,6 @@ appointmentId: appointment.id,
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
   }
-
-  
 
   String _formatDate(String? value) {
     if (value == null || value.isEmpty) return '—';

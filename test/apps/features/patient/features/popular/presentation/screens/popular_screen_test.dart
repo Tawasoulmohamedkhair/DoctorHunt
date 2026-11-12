@@ -1,6 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
@@ -19,11 +21,14 @@ class MockHomeCubit extends MockCubit<HomeState> implements HomeCubit {}
 class MockFavoritesCubit extends MockCubit<FavoritesState>
     implements FavoritesCubit {}
 
+class MockAuthRepository extends Mock implements AuthRepository {}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late MockHomeCubit homeCubit;
   late MockFavoritesCubit favoritesCubit;
+  late MockAuthRepository authRepository;
 
   setUpAll(() async {
     SharedPreferences.setMockInitialValues({});
@@ -37,9 +42,24 @@ void main() {
   setUp(() {
     homeCubit = MockHomeCubit();
     favoritesCubit = MockFavoritesCubit();
+    authRepository = MockAuthRepository();
 
     when(() => homeCubit.state).thenReturn(const HomeInitial());
     when(() => favoritesCubit.state).thenReturn(const FavoritesState());
+
+    when(() => authRepository.currentUserId).thenReturn(null);
+
+    if (getIt.isRegistered<AuthRepository>()) {
+      getIt.unregister<AuthRepository>();
+    }
+
+    getIt.registerSingleton<AuthRepository>(authRepository);
+  });
+
+  tearDown(() async {
+    if (getIt.isRegistered<AuthRepository>()) {
+      await getIt.unregister<AuthRepository>();
+    }
   });
 
   Widget createWidget() {

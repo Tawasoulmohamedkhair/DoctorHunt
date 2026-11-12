@@ -150,6 +150,7 @@ void main() {
       expect(find.byType(CalendarDatePicker), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
     testWidgets('calls onDateSelected when an available date is selected', (
       tester,
     ) async {
@@ -174,7 +175,7 @@ void main() {
 
       expect(find.byType(CalendarDatePicker), findsOneWidget);
 
-      await tester.tap(find.text('${availableDate.day}'));
+      await tester.tap(find.text('${availableDate.day}').last);
       await tester.pump();
 
       expect(selectedDate, isNotNull);
@@ -217,10 +218,15 @@ void main() {
         },
       );
 
-      // Verify the state data before rendering the widget.
       expect(testState.selectedDateSlots, [firstSlot, secondSlot]);
 
       await pumpSchedule(tester, state: testState);
+
+      await tester.scrollUntilVisible(
+        find.text('09:00 AM'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
 
       expect(find.byType(AvailableTimeSlots), findsOneWidget);
       expect(find.text('09:00 AM'), findsOneWidget);
@@ -249,6 +255,12 @@ void main() {
 
       final timeFinder = find.text('10:00 AM');
 
+      await tester.scrollUntilVisible(
+        timeFinder,
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+
       expect(timeFinder, findsOneWidget);
 
       await tester.tap(timeFinder);
@@ -256,7 +268,6 @@ void main() {
 
       expect(selectedSlot, secondSlot);
     });
-
     testWidgets('calls the month navigation callbacks', (tester) async {
       var previousCalled = false;
       var nextCalled = false;
@@ -287,12 +298,6 @@ void main() {
 
       expect(previousCalled, isTrue);
       expect(nextCalled, isTrue);
-    });
-
-    testWidgets('does not throw when rendered', (tester) async {
-      await pumpSchedule(tester, state: createState());
-
-      expect(tester.takeException(), isNull);
     });
 
     testWidgets('does not throw when rendered', (tester) async {

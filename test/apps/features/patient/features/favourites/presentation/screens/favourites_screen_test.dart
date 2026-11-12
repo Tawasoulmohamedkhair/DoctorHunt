@@ -1,7 +1,12 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/di/injection.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/models/user_model.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/screens/favourites_screen.dart';
@@ -14,13 +19,23 @@ import 'package:mocktail/mocktail.dart';
 class MockFavoritesCubit extends MockCubit<FavoritesState>
     implements FavoritesCubit {}
 
+class MockAuthCubit extends MockCubit<AuthCubitState> implements AuthCubit {}
+
 class MockDoctorRepository extends Mock implements DoctorRepository {}
 
 void main() {
-  late MockFavoritesCubit cubit;
-  late MockDoctorRepository repository;
+  late MockFavoritesCubit favoritesCubit;
+  late MockAuthCubit authCubit;
+  late MockDoctorRepository doctorRepository;
 
   const patientId = 'patient-1';
+
+  final patient = UserModel(
+    id: patientId,
+    fullName: 'Test Patient',
+    role: 'patient',
+    isActive: true,
+  );
 
   const doctor1 = DoctorModel(
     id: 'doctor-1',
@@ -47,16 +62,17 @@ void main() {
   );
 
   setUp(() async {
-    cubit = MockFavoritesCubit();
-    repository = MockDoctorRepository();
+    favoritesCubit = MockFavoritesCubit();
+    authCubit = MockAuthCubit();
+    doctorRepository = MockDoctorRepository();
 
     if (getIt.isRegistered<DoctorRepository>()) {
       await getIt.unregister<DoctorRepository>();
     }
 
-    getIt.registerSingleton<DoctorRepository>(repository);
+    getIt.registerSingleton<DoctorRepository>(doctorRepository);
 
-    when(() => cubit.loadFavorites(any())).thenAnswer((_) async {});
+    when(() => favoritesCubit.loadFavorites(any())).thenAnswer((_) async {});
   });
 
   tearDown(() async {
@@ -71,17 +87,32 @@ void main() {
     required List<DoctorModel> doctors,
   }) async {
     whenListen(
-      cubit,
+      favoritesCubit,
       const Stream<FavoritesState>.empty(),
       initialState: state,
     );
 
-    when(() => repository.getActiveDoctors()).thenAnswer((_) async => doctors);
+    whenListen(
+      authCubit,
+      const Stream<AuthCubitState>.empty(),
+      initialState: AuthCubitState(
+        status: AuthStatus.success,
+        user: patient,
+        isSessionChecked: true,
+      ),
+    );
+
+    when(
+      () => doctorRepository.getActiveDoctors(),
+    ).thenAnswer((_) async => doctors);
 
     await tester.pumpWidget(
       TranslationProvider(
-        child: BlocProvider<FavoritesCubit>.value(
-          value: cubit,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<FavoritesCubit>.value(value: favoritesCubit),
+            BlocProvider<AuthCubit>.value(value: authCubit),
+          ],
           child: const MaterialApp(
             home: FavouritesScreen(patientId: patientId),
           ),
@@ -105,16 +136,23 @@ void main() {
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
 
-    testWidgets('shows error message when favorites loading fails', (
+    testWidgets('shows localized error message when favorites loading fails', (
       tester,
     ) async {
       await pumpScreen(
         tester,
-        state: const FavoritesState(errorMessage: 'Unable to load favorites'),
+        state: const FavoritesState(errorCode: AppErrorCode.unexpected),
         doctors: const [],
       );
 
-      expect(find.text('Unable to load favorites'), findsOneWidget);
+      final context = tester.element(find.byType(FavouritesScreen));
+
+      final expectedMessage = localizeAppError(
+        context,
+        AppErrorCode.unexpected,
+      );
+
+      expect(find.text(expectedMessage), findsOneWidget);
     });
 
     testWidgets('shows empty favorites message when no doctors are favorite', (
@@ -128,7 +166,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.text('No favorite doctors yet.'), findsOneWidget);
+      expect(find.text(t.noFavoriteDoctorsYet), findsOneWidget);
     });
 
     testWidgets('shows only doctors included in favorite IDs', (tester) async {
@@ -154,6 +192,7 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'sara');
+
       await tester.pumpAndSettle();
 
       expect(find.text('Sara Ali'), findsOneWidget);
@@ -172,9 +211,10 @@ void main() {
       await tester.pumpAndSettle();
 
       await tester.enterText(find.byType(TextField), 'Doctor Not Found');
+
       await tester.pumpAndSettle();
 
-      expect(find.text('No matching favorite doctors.'), findsOneWidget);
+      expect(find.text(t.noMatchingFavoriteDoctors), findsOneWidget);
     });
   });
 }

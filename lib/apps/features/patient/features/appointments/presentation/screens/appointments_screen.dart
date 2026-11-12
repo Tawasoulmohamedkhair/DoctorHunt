@@ -1,4 +1,5 @@
 ﻿import 'package:doctor_hunt/apps/core/di/injection.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/cubit/appointment_cubit.dart';
@@ -63,7 +64,24 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
                 ),
                 _buildTabs(),
                 Expanded(
-                  child: BlocBuilder<AppointmentCubit, AppointmentState>(
+                  child: BlocConsumer<AppointmentCubit, AppointmentState>(
+                    listener: (context, state) {
+                      if (state is AppointmentLoaded &&
+                          state.refreshErrorCode != null) {
+                        ScaffoldMessenger.of(context)
+                          ..hideCurrentSnackBar()
+                          ..showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                localizeAppError(
+                                  context,
+                                  state.refreshErrorCode!,
+                                ),
+                              ),
+                            ),
+                          );
+                      }
+                    },
                     builder: (context, state) {
                       if (state is AppointmentLoading ||
                           state is AppointmentInitial) {
@@ -76,7 +94,7 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
 
                       if (state is AppointmentError) {
                         return MessageView(
-                          message: state.message,
+                          message: localizeAppError(context, state.errorCode),
                           actionLabel: t.tryAgain,
                           onAction: () {
                             context

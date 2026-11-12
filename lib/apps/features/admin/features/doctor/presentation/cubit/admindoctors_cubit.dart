@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctors_state.dart';
@@ -9,9 +11,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
   final DoctorRepository _repository;
+  final DoctorManagementRepository _managementRepository;
+  final DoctorMedicalServiceRepository _medicalServiceRepository;
+
   Timer? _debounceTimer;
 
-  AdminDoctorsCubit(this._repository) : super(const AdminDoctorsState());
+  AdminDoctorsCubit(this._repository, this._managementRepository,
+    this._medicalServiceRepository,
+  )
+    : super(const AdminDoctorsState());
+
   Future<void> loadDoctors({bool isRefresh = false}) async {
     emit(
       state.copyWith(
@@ -26,7 +35,8 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
     try {
       final results = await Future.wait<Object>([
         _repository.getDoctors(),
-        _repository.getSpecialties(),
+        _medicalServiceRepository.getSpecialties(),
+      
       ]);
 
       final doctors = results[0] as List<DoctorModel>;
@@ -42,8 +52,6 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
         ),
       );
     } catch (e) {
-
-
       if (isRefresh && state.doctors.isNotEmpty) {
         // Keep the existing data visible when refresh fails.
         emit(
@@ -97,11 +105,10 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
     emit(state.copyWith(clearOperationError: true));
 
     try {
-      await _repository.updateDoctorStatus(
+      await _managementRepository.updateDoctorStatus(
         doctorId: doctorId,
         isActive: isActive,
       );
-
       final updatedDoctors = state.doctors.map((doctor) {
         if (doctor.id != doctorId) return doctor;
 
@@ -117,7 +124,6 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
         ),
       );
     } catch (e) {
-     
       // Preserve the list and the current screen status.
       emit(state.copyWith(operationErrorMessage: t.unableToUpdateDoctorStatus));
     }
@@ -127,7 +133,7 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
     emit(state.copyWith(clearOperationError: true));
 
     try {
-      await _repository.deleteDoctor(doctorId);
+      await _managementRepository.deleteDoctor(doctorId);
 
       final updatedDoctors = state.doctors
           .where((doctor) => doctor.id != doctorId)
@@ -142,7 +148,6 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
         ),
       );
     } catch (e) {
-
       // Keep the doctor in the list if deletion fails.
       emit(
         state.copyWith(operationErrorMessage: t.unableToDeleteDoctorFromList),

@@ -116,8 +116,11 @@ class ScheduleCubit extends Cubit<ScheduleState> {
     try {
       final monthStart = DateTime(month.year, month.month, 1);
 
+      // final models = availabilityRows
+      //     .map(ScheduleAvailabilityModel.fromJson)
+      //     .toList();
       final models = availabilityRows
-          .map(ScheduleAvailabilityModel.fromJson)
+          .map(ScheduleAvailabilityModel.fromDraftJson)
           .toList();
 
       await _repository.saveDraft(

@@ -23,7 +23,7 @@ class MonthlyScheduleScreen extends StatelessWidget {
                 state.status == MonthlyScheduleStatus.initial ||
                 state.status == MonthlyScheduleStatus.loading,
             hasError: state.status == MonthlyScheduleStatus.failure,
-            errorMessage: state.errorMessage,
+            errorCode: state.errorCode,
             onPreviousMonth: cubit.previousMonth,
             onNextMonth: cubit.nextMonth,
             onRetry: cubit.retry,

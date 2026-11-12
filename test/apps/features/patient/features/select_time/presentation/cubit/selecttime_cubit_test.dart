@@ -1,523 +1,704 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
-import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_schedule_repository.dart';
 import 'package:doctor_hunt/apps/features/patient/features/select_time/presentation/cubit/selecttime_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/select_time/presentation/cubit/selecttime_state.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockDoctorRepository extends Mock implements DoctorRepository {}
+class MockDoctorScheduleRepository extends Mock
+    implements DoctorScheduleRepository {}
 
-class MockAppointmentRepository extends Mock
-    implements AppointmentRepository {}
+class MockAppointmentRepository extends Mock implements AppointmentRepository {}
 
 void main() {
-  late MockDoctorRepository doctorRepository;
+  late MockDoctorScheduleRepository scheduleRepository;
   late MockAppointmentRepository appointmentRepository;
+  late SelectTimeCubit cubit;
+
+  final now = DateTime.now();
+
+  final tomorrow = DateTime(now.year, now.month, now.day + 1);
+
+  final month = DateTime(tomorrow.year, tomorrow.month);
+
+  final tomorrowKey = DateTime(tomorrow.year, tomorrow.month, tomorrow.day);
 
   const doctorId = 'doctor-1';
   const availabilityId = 'availability-1';
-  const bookingId = 'booking-1';
-
-  final now = DateTime.now();
-  final futureDate = DateTime(now.year, now.month, now.day + 3);
-  final month = DateTime(futureDate.year, futureDate.month);
 
   Map<String, dynamic> availability({
     String id = availabilityId,
-    DateTime? date,
-    String startTime = '09:00:00',
-    String endTime = '11:00:00',
-    int duration = 30,
+    String? workDate,
+    String start = '09:00:00',
+    String end = '12:00:00',
+    int duration = 60,
   }) {
-    final workDate = date ?? futureDate;
+    final date =
+        workDate ??
+        '${tomorrow.year.toString().padLeft(4, '0')}-'
+            '${tomorrow.month.toString().padLeft(2, '0')}-'
+            '${tomorrow.day.toString().padLeft(2, '0')}';
 
     return {
       'id': id,
       'doctor_id': doctorId,
-      'work_date':
-          '${workDate.year.toString().padLeft(4, '0')}-'
-          '${workDate.month.toString().padLeft(2, '0')}-'
-          '${workDate.day.toString().padLeft(2, '0')}',
+      'work_date': date,
       'shift': 'morning',
-      'start_time': startTime,
-      'end_time': endTime,
+      'start_time': start,
+      'end_time': end,
       'slot_duration_minutes': duration,
     };
   }
 
+  const firstSlot = BookingTimeSlot(
+    availabilityId: availabilityId,
+    time: '09:00',
+    label: '9:00 AM',
+  );
+
+  const secondSlot = BookingTimeSlot(
+    availabilityId: availabilityId,
+    time: '10:00',
+    label: '10:00 AM',
+  );
+
+  const thirdSlot = BookingTimeSlot(
+    availabilityId: availabilityId,
+    time: '11:00',
+    label: '11:00 AM',
+  );
+
+  void stubAvailability({
+    List<Map<String, dynamic>>? rows,
+    List<Map<String, dynamic>> booked = const [],
+  }) {
+    final data = rows ?? [availability()];
+
+    when(
+      () => scheduleRepository.getDoctorAvailabilityForMonth(
+        doctorId: doctorId,
+        month: month,
+      ),
+    ).thenAnswer((_) async => data);
+
+    if (data.isNotEmpty) {
+      final ids = data.map((row) => row['id'] as String).toList();
+
+      when(
+        () => scheduleRepository.getBookedSlots(ids),
+      ).thenAnswer((_) async => booked);
+    }
+  }
+
   setUp(() {
-    doctorRepository = MockDoctorRepository();
+    scheduleRepository = MockDoctorScheduleRepository();
     appointmentRepository = MockAppointmentRepository();
+
+    cubit = SelectTimeCubit(scheduleRepository, appointmentRepository);
   });
 
-  group('SelectTimeCubit', () {
-    group('loadMonth', () {
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'emits loading then available time slots',
-        build: () {
-          when(
-            () => doctorRepository.getDoctorAvailabilityForMonth(
-              doctorId: doctorId,
-              month: month,
-            ),
-          ).thenAnswer(
-            (_) async => [
-              availability(),
-            ],
-          );
+  tearDown(() async {
+    await cubit.close();
+  });
 
-          when(
-            () => doctorRepository.getBookedSlots([availabilityId]),
-          ).thenAnswer((_) async => []);
+  group('Initial State', () {
+    test('has the current month and default values', () {
+      expect(cubit.state.displayedMonth, DateTime(now.year, now.month));
 
-          return SelectTimeCubit(
-            doctorRepository,
-            appointmentRepository,
-          );
-        },
-        act: (cubit) => cubit.loadMonth(doctorId, month),
-        expect: () => [
-          SelectTimeState(
-            displayedMonth: month,
-            isLoading: true,
-          ),
-          isA<SelectTimeState>()
-              .having(
-                (state) => state.displayedMonth,
-                'displayedMonth',
-                month,
-              )
-              .having(
-                (state) => state.isLoading,
-                'isLoading',
-                false,
-              )
-              .having(
-                (state) => state.errorMessage,
-                'errorMessage',
-                isNull,
-              )
-              .having(
-                (state) => state.slotsByDate[futureDate]?.length,
-                'number of available slots',
-                4,
-              ),
-        ],
-        verify: (_) {
-          verify(
-            () => doctorRepository.getDoctorAvailabilityForMonth(
-              doctorId: doctorId,
-              month: month,
-            ),
-          ).called(1);
-
-          verify(
-            () => doctorRepository.getBookedSlots([availabilityId]),
-          ).called(1);
-        },
-      );
-
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'does not request booked slots when availability is empty',
-        build: () {
-          when(
-            () => doctorRepository.getDoctorAvailabilityForMonth(
-              doctorId: doctorId,
-              month: month,
-            ),
-          ).thenAnswer((_) async => []);
-
-          return SelectTimeCubit(
-            doctorRepository,
-            appointmentRepository,
-          );
-        },
-        act: (cubit) => cubit.loadMonth(doctorId, month),
-        expect: () => [
-          SelectTimeState(
-            displayedMonth: month,
-            isLoading: true,
-          ),
-          SelectTimeState(displayedMonth: month),
-        ],
-        verify: (_) {
-          verifyNever(
-            () => doctorRepository.getBookedSlots(any()),
-          );
-        },
-      );
-
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'excludes booked time slots',
-        build: () {
-          when(
-            () => doctorRepository.getDoctorAvailabilityForMonth(
-              doctorId: doctorId,
-              month: month,
-            ),
-          ).thenAnswer(
-            (_) async => [
-              availability(),
-            ],
-          );
-
-          when(
-            () => doctorRepository.getBookedSlots([availabilityId]),
-          ).thenAnswer(
-            (_) async => [
-              {
-                'availability_id': availabilityId,
-                'appointment_time': '09:30:00',
-              },
-            ],
-          );
-
-          return SelectTimeCubit(
-            doctorRepository,
-            appointmentRepository,
-          );
-        },
-        act: (cubit) => cubit.loadMonth(doctorId, month),
-        expect: () => [
-          SelectTimeState(
-            displayedMonth: month,
-            isLoading: true,
-          ),
-          isA<SelectTimeState>().having(
-            (state) => state.slotsByDate[futureDate]!
-                .map((slot) => slot.time)
-                .toList(),
-            'available times',
-            ['09:00', '10:00', '10:30'],
-          ),
-        ],
-      );
-
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'ignores availability with an invalid slot duration',
-        build: () {
-          when(
-            () => doctorRepository.getDoctorAvailabilityForMonth(
-              doctorId: doctorId,
-              month: month,
-            ),
-          ).thenAnswer(
-            (_) async => [
-              availability(duration: 0),
-            ],
-          );
-
-          when(
-            () => doctorRepository.getBookedSlots([availabilityId]),
-          ).thenAnswer((_) async => []);
-
-          return SelectTimeCubit(
-            doctorRepository,
-            appointmentRepository,
-          );
-        },
-        act: (cubit) => cubit.loadMonth(doctorId, month),
-        expect: () => [
-          SelectTimeState(
-            displayedMonth: month,
-            isLoading: true,
-          ),
-          isA<SelectTimeState>().having(
-            (state) => state.slotsByDate,
-            'slotsByDate',
-            isEmpty,
-          ),
-        ],
-      );
-
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'emits an error state when loading availability fails',
-        build: () {
-          when(
-            () => doctorRepository.getDoctorAvailabilityForMonth(
-              doctorId: doctorId,
-              month: month,
-            ),
-          ).thenThrow(Exception('Database error'));
-
-          return SelectTimeCubit(
-            doctorRepository,
-            appointmentRepository,
-          );
-        },
-        act: (cubit) => cubit.loadMonth(doctorId, month),
-        expect: () => [
-          SelectTimeState(
-            displayedMonth: month,
-            isLoading: true,
-          ),
-          isA<SelectTimeState>()
-              .having(
-                (state) => state.isLoading,
-                'isLoading',
-                false,
-              )
-              .having(
-                (state) => state.errorMessage,
-                'errorMessage',
-                isNotNull,
-              ),
-        ],
-      );
+      expect(cubit.state.selectedDate, isNull);
+      expect(cubit.state.selectedSlot, isNull);
+      expect(cubit.state.slotsByDate, isEmpty);
+      expect(cubit.state.isLoading, isFalse);
+      expect(cubit.state.isBooking, isFalse);
+      expect(cubit.state.errorMessage, isNull);
+      expect(cubit.state.bookingError, isNull);
+      expect(cubit.state.bookingId, isNull);
     });
+  });
 
-    group('selectDate', () {
-      final slot = BookingTimeSlot(
-        availabilityId: availabilityId,
-        time: '09:00',
-        label: '9:00 AM',
-      );
-
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'selects an available date',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
+  group('loadMonth', () {
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'emits loading and then all future available slots',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      expect: () => [
+        SelectTimeState(displayedMonth: month, isLoading: true),
+        SelectTimeState(
           displayedMonth: month,
           slotsByDate: {
-            futureDate: [slot],
+            tomorrowKey: [firstSlot, secondSlot, thirdSlot],
           },
         ),
-        act: (cubit) => cubit.selectDate(
-          DateTime(
-            futureDate.year,
-            futureDate.month,
-            futureDate.day,
-            15,
+      ],
+      verify: (_) {
+        verify(
+          () => scheduleRepository.getDoctorAvailabilityForMonth(
+            doctorId: doctorId,
+            month: month,
           ),
-        ),
-        expect: () => [
-          isA<SelectTimeState>()
-              .having(
-                (state) => state.selectedDate,
-                'selectedDate',
-                futureDate,
-              )
-              .having(
-                (state) => state.selectedSlot,
-                'selectedSlot',
-                isNull,
-              ),
-        ],
-      );
+        ).called(1);
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'does not select a date without available slots',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          slotsByDate: {
-            futureDate: [slot],
-          },
-        ),
-        act: (cubit) => cubit.selectDate(
-          DateTime(futureDate.year, futureDate.month, futureDate.day + 1),
-        ),
-        expect: () => <SelectTimeState>[],
-      );
-    });
+        verify(
+          () => scheduleRepository.getBookedSlots([availabilityId]),
+        ).called(1);
+      },
+    );
 
-    group('selectTime', () {
-      final slot = BookingTimeSlot(
-        availabilityId: availabilityId,
-        time: '09:00',
-        label: '9:00 AM',
-      );
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'normalizes the requested month to its first day',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) =>
+          cubit.loadMonth(doctorId, DateTime(month.year, month.month, 20)),
+      verify: (cubit) {
+        expect(cubit.state.displayedMonth, month);
+      },
+    );
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'selects a time belonging to the selected date',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          selectedDate: futureDate,
-          slotsByDate: {
-            futureDate: [slot],
-          },
-        ),
-        act: (cubit) => cubit.selectTime(slot),
-        expect: () => [
-          isA<SelectTimeState>().having(
-            (state) => state.selectedSlot,
-            'selectedSlot',
-            slot,
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'excludes booked slots',
+      build: () {
+        stubAvailability(
+          booked: [
+            {'availability_id': availabilityId, 'appointment_time': '10:00:00'},
+          ],
+        );
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        final slots = cubit.state.slotsByDate[tomorrowKey]!;
+
+        expect(slots.map((slot) => slot.time).toList(), ['09:00', '11:00']);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'normalizes booked time before comparing it',
+      build: () {
+        stubAvailability(
+          booked: [
+            {'availability_id': availabilityId, 'appointment_time': '9:00:00'},
+          ],
+        );
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        final slots = cubit.state.slotsByDate[tomorrowKey]!;
+
+        expect(slots.map((slot) => slot.time).toList(), ['10:00', '11:00']);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not request booked slots when availability is empty',
+      build: () {
+        stubAvailability(rows: []);
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      expect: () => [
+        SelectTimeState(displayedMonth: month, isLoading: true),
+        SelectTimeState(displayedMonth: month),
+      ],
+      verify: (_) {
+        verifyNever(() => scheduleRepository.getBookedSlots(any()));
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'excludes slots from past dates',
+      build: () {
+        final yesterday = now.subtract(const Duration(days: 1));
+
+        final pastDate =
+            '${yesterday.year.toString().padLeft(4, '0')}-'
+            '${yesterday.month.toString().padLeft(2, '0')}-'
+            '${yesterday.day.toString().padLeft(2, '0')}';
+
+        stubAvailability(rows: [availability(workDate: pastDate)]);
+
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        expect(cubit.state.slotsByDate, isEmpty);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'ignores availability with zero or negative duration',
+      build: () {
+        stubAvailability(
+          rows: [
+            availability(duration: 0),
+            availability(id: 'availability-2', duration: -30),
+          ],
+        );
+
+        when(
+          () => scheduleRepository.getBookedSlots([
+            availabilityId,
+            'availability-2',
+          ]),
+        ).thenAnswer((_) async => []);
+
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        expect(cubit.state.slotsByDate, isEmpty);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not generate incomplete slots beyond the end time',
+      build: () {
+        stubAvailability(
+          rows: [
+            availability(start: '09:00:00', end: '10:30:00', duration: 60),
+          ],
+        );
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        final slots = cubit.state.slotsByDate[tomorrowKey]!;
+
+        expect(slots.map((slot) => slot.time).toList(), ['09:00']);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'sorts slots by time',
+      build: () {
+        final rows = [
+          availability(
+            id: 'availability-2',
+            start: '13:00:00',
+            end: '15:00:00',
           ),
-        ],
-      );
+          availability(
+            id: 'availability-1',
+            start: '09:00:00',
+            end: '11:00:00',
+          ),
+        ];
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'ignores time selection when no date is selected',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          slotsByDate: {
-            futureDate: [slot],
-          },
-        ),
-        act: (cubit) => cubit.selectTime(slot),
-        expect: () => <SelectTimeState>[],
-      );
+        stubAvailability(rows: rows);
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'ignores a time that does not belong to the selected date',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          selectedDate: futureDate,
-          slotsByDate: {
-            futureDate: [
-              slot,
-            ],
-          },
-        ),
-        act: (cubit) => cubit.selectTime(
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        final slots = cubit.state.slotsByDate[tomorrowKey]!;
+
+        expect(slots.map((slot) => slot.time).toList(), [
+          '09:00',
+          '10:00',
+          '13:00',
+          '14:00',
+        ]);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'supports afternoon labels',
+      build: () {
+        stubAvailability(
+          rows: [availability(start: '13:00:00', end: '15:00:00')],
+        );
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        final slots = cubit.state.slotsByDate[tomorrowKey]!;
+
+        expect(slots.first.label, '1:00 PM');
+        expect(slots.last.label, '2:00 PM');
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'supports midnight and noon labels',
+      build: () {
+        stubAvailability(
+          rows: [
+            availability(start: '00:00:00', end: '13:00:00', duration: 60),
+          ],
+        );
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        final slots = cubit.state.slotsByDate[tomorrowKey]!;
+
+        expect(slots.first.label, '12:00 AM');
+        expect(slots[12].label, '12:00 PM');
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'emits error when loading availability fails',
+      build: () {
+        when(
+          () => scheduleRepository.getDoctorAvailabilityForMonth(
+            doctorId: doctorId,
+            month: month,
+          ),
+        ).thenThrow(Exception('Network error'));
+
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        expect(cubit.state.isLoading, isFalse);
+        expect(cubit.state.errorMessage, isNotNull);
+        expect(cubit.state.slotsByDate, isEmpty);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'emits error when loading booked slots fails',
+      build: () {
+        stubAvailability();
+
+        when(
+          () => scheduleRepository.getBookedSlots([availabilityId]),
+        ).thenThrow(Exception('Failed to load booked slots'));
+
+        return cubit;
+      },
+      act: (cubit) => cubit.loadMonth(doctorId, month),
+      verify: (cubit) {
+        expect(cubit.state.errorMessage, isNotNull);
+        expect(cubit.state.slotsByDate, isEmpty);
+      },
+    );
+  });
+
+  group('selectDate', () {
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'selects an available date',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+
+        cubit.selectDate(
+          DateTime(tomorrow.year, tomorrow.month, tomorrow.day, 15),
+        );
+      },
+      verify: (cubit) {
+        expect(cubit.state.selectedDate, tomorrowKey);
+        expect(cubit.state.selectedDateSlots, hasLength(3));
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not select an unavailable date',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow.add(const Duration(days: 1)));
+      },
+      verify: (cubit) {
+        expect(cubit.state.selectedDate, isNull);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'clears previously selected slot when selecting another date',
+      build: () {
+        stubAvailability(
+          rows: [
+            availability(),
+            availability(
+              id: 'availability-2',
+              workDate:
+                  '${DateTime(tomorrow.year, tomorrow.month, tomorrow.day + 1).year}-'
+                  '${DateTime(tomorrow.year, tomorrow.month, tomorrow.day + 1).month.toString().padLeft(2, '0')}-'
+                  '${DateTime(tomorrow.year, tomorrow.month, tomorrow.day + 1).day.toString().padLeft(2, '0')}',
+            ),
+          ],
+        );
+
+        when(
+          () => scheduleRepository.getBookedSlots([
+            availabilityId,
+            'availability-2',
+          ]),
+        ).thenAnswer((_) async => []);
+
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+
+        cubit.selectDate(tomorrow.add(const Duration(days: 1)));
+      },
+      verify: (cubit) {
+        expect(cubit.state.selectedSlot, isNull);
+        expect(
+          cubit.state.selectedDate,
+          DateUtils.dateOnly(tomorrow.add(const Duration(days: 1))),
+        );
+      },
+    );
+  });
+
+  group('selectTime', () {
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'selects a valid slot for the selected date',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+      },
+      verify: (cubit) {
+        expect(cubit.state.selectedSlot, firstSlot);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not select a slot when no date is selected',
+      build: () => cubit,
+      act: (cubit) => cubit.selectTime(firstSlot),
+      verify: (cubit) {
+        expect(cubit.state.selectedSlot, isNull);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not select a slot that is not available',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
+
+        cubit.selectTime(
           const BookingTimeSlot(
-            availabilityId: 'other-availability',
-            time: '10:00',
-            label: '10:00 AM',
+            availabilityId: 'invalid-id',
+            time: '15:00',
+            label: '3:00 PM',
           ),
-        ),
-        expect: () => <SelectTimeState>[],
-      );
-    });
+        );
+      },
+      verify: (cubit) {
+        expect(cubit.state.selectedSlot, isNull);
+      },
+    );
+  });
 
-    group('confirmBooking', () {
-      final slot = BookingTimeSlot(
-        availabilityId: availabilityId,
-        time: '09:00',
-        label: '9:00 AM',
-      );
+  group('confirmBooking', () {
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not book when no date is selected',
+      build: () => cubit,
+      act: (cubit) => cubit.confirmBooking(doctorId: doctorId),
+      verify: (_) {
+        verifyNever(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: any(named: 'availabilityId'),
+            appointmentTime: any(named: 'appointmentTime'),
+          ),
+        );
+      },
+    );
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'books an appointment successfully',
-        build: () {
-          when(
-            () => appointmentRepository.bookAppointment(
-              availabilityId: availabilityId,
-              appointmentTime: '09:00:00',
-            ),
-          ).thenAnswer((_) async => bookingId);
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not book when no slot is selected',
+      build: () {
+        stubAvailability();
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
 
-          return SelectTimeCubit(
-            doctorRepository,
-            appointmentRepository,
-          );
-        },
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          selectedDate: futureDate,
-          selectedSlot: slot,
-          slotsByDate: {
-            futureDate: [slot],
-          },
-        ),
-        act: (cubit) => cubit.confirmBooking(doctorId: doctorId),
-        expect: () => [
-          isA<SelectTimeState>()
-              .having(
-                (state) => state.isBooking,
-                'isBooking',
-                true,
-              )
-              .having(
-                (state) => state.bookingId,
-                'bookingId',
-                isNull,
-              ),
-          isA<SelectTimeState>()
-              .having(
-                (state) => state.isBooking,
-                'isBooking',
-                false,
-              )
-              .having(
-                (state) => state.bookingId,
-                'bookingId',
-                bookingId,
-              )
-              .having(
-                (state) => state.bookingError,
-                'bookingError',
-                isNull,
-              ),
-        ],
-        verify: (_) {
-          verify(
-            () => appointmentRepository.bookAppointment(
-              availabilityId: availabilityId,
-              appointmentTime: '09:00:00',
-            ),
-          ).called(1);
-        },
-      );
+        await cubit.confirmBooking(doctorId: doctorId);
+      },
+      verify: (_) {
+        verifyNever(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: any(named: 'availabilityId'),
+            appointmentTime: any(named: 'appointmentTime'),
+          ),
+        );
+      },
+    );
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'does not book when no time slot is selected',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          selectedDate: futureDate,
-        ),
-        act: (cubit) => cubit.confirmBooking(doctorId: doctorId),
-        expect: () => <SelectTimeState>[],
-        verify: (_) {
-          verifyNever(
-            () => appointmentRepository.bookAppointment(
-              availabilityId: any(named: 'availabilityId'),
-              appointmentTime: any(named: 'appointmentTime'),
-            ),
-          );
-        },
-      );
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'books appointment successfully',
+      build: () {
+        stubAvailability();
 
-      blocTest<SelectTimeCubit, SelectTimeState>(
-        'does not book while loading',
-        build: () => SelectTimeCubit(
-          doctorRepository,
-          appointmentRepository,
-        ),
-        seed: () => SelectTimeState(
-          displayedMonth: month,
-          selectedDate: futureDate,
-          selectedSlot: slot,
-          isLoading: true,
-          slotsByDate: {
-            futureDate: [slot],
-          },
-        ),
-        act: (cubit) => cubit.confirmBooking(doctorId: doctorId),
-        expect: () => <SelectTimeState>[],
-        verify: (_) {
-          verifyNever(
-            () => appointmentRepository.bookAppointment(
-              availabilityId: any(named: 'availabilityId'),
-              appointmentTime: any(named: 'appointmentTime'),
-            ),
-          );
-        },
-      );
-    });
+        when(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: '09:00:00',
+          ),
+        ).thenAnswer((_) async => 'booking-1');
+
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+
+        await cubit.confirmBooking(doctorId: doctorId);
+      },
+      verify: (cubit) {
+        expect(cubit.state.isBooking, isFalse);
+        expect(cubit.state.bookingId, 'booking-1');
+        expect(cubit.state.bookingError, isNull);
+
+        verify(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: '09:00:00',
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'does not submit duplicate booking requests',
+      build: () {
+        stubAvailability();
+
+        when(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: '09:00:00',
+          ),
+        ).thenAnswer(
+          (_) => Future.delayed(
+            const Duration(milliseconds: 100),
+            () => 'booking-1',
+          ),
+        );
+
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+
+        final firstRequest = cubit.confirmBooking(doctorId: doctorId);
+
+        await cubit.confirmBooking(doctorId: doctorId);
+
+        await firstRequest;
+      },
+      verify: (_) {
+        verify(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: '09:00:00',
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'clears previous booking error before retrying',
+      build: () {
+        stubAvailability();
+
+        var attempts = 0;
+
+        when(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: '09:00:00',
+          ),
+        ).thenAnswer((_) async {
+          attempts++;
+
+          if (attempts == 1) {
+            throw Exception('Booking failed');
+          }
+
+          return 'booking-2';
+        });
+
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+
+        await cubit.confirmBooking(doctorId: doctorId);
+
+        // loadMonth after the failed booking clears the selection.
+        // Select the date and slot again before retrying.
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+
+        await cubit.confirmBooking(doctorId: doctorId);
+      },
+      verify: (cubit) {
+        expect(cubit.state.bookingId, 'booking-2');
+        expect(cubit.state.bookingError, isNull);
+        expect(cubit.state.isBooking, isFalse);
+      },
+    );
+
+    blocTest<SelectTimeCubit, SelectTimeState>(
+      'refreshes availability after booking fails',
+      build: () {
+        stubAvailability();
+
+        when(
+          () => appointmentRepository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: '09:00:00',
+          ),
+        ).thenThrow(Exception('Booking failed'));
+
+        return cubit;
+      },
+      act: (cubit) async {
+        await cubit.loadMonth(doctorId, month);
+        cubit.selectDate(tomorrow);
+        cubit.selectTime(firstSlot);
+
+        await cubit.confirmBooking(doctorId: doctorId);
+      },
+      verify: (_) {
+        verify(
+          () => scheduleRepository.getDoctorAvailabilityForMonth(
+            doctorId: doctorId,
+            month: month,
+          ),
+        ).called(2);
+      },
+    );
   });
 }

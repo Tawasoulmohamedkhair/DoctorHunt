@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctors_cubit.dart';
@@ -17,8 +19,16 @@ import 'package:mocktail/mocktail.dart';
 
 class MockDoctorRepository extends Mock implements DoctorRepository {}
 
+class MockDoctorMedicalServiceRepository extends Mock
+    implements DoctorMedicalServiceRepository {}
+
+class MockDoctorManagementRepository extends Mock
+    implements DoctorManagementRepository {}
+
 void main() {
-  late MockDoctorRepository repository;
+  late MockDoctorRepository doctorRepository;
+  late MockDoctorMedicalServiceRepository medicalServiceRepository;
+  late MockDoctorManagementRepository managementRepository;
   late AdminDoctorsCubit cubit;
 
   const cardiology = SpecialtyModel(id: 'specialty-1', name: 'Cardiology');
@@ -51,8 +61,15 @@ void main() {
   final specialties = [cardiology, dermatology];
 
   setUp(() {
-    repository = MockDoctorRepository();
-    cubit = AdminDoctorsCubit(repository);
+    doctorRepository = MockDoctorRepository();
+    medicalServiceRepository = MockDoctorMedicalServiceRepository();
+    managementRepository = MockDoctorManagementRepository();
+
+    cubit = AdminDoctorsCubit(
+      doctorRepository,
+      managementRepository,
+      medicalServiceRepository,
+    );
 
     if (getIt.isRegistered<AdminDoctorsCubit>()) {
       getIt.unregister<AdminDoctorsCubit>();
@@ -60,10 +77,10 @@ void main() {
 
     getIt.registerFactory<AdminDoctorsCubit>(() => cubit);
 
-    when(() => repository.getDoctors()).thenAnswer((_) async => doctors);
+    when(() => doctorRepository.getDoctors()).thenAnswer((_) async => doctors);
 
     when(
-      () => repository.getSpecialties(),
+      () => medicalServiceRepository.getSpecialties(),
     ).thenAnswer((_) async => specialties);
   });
 
@@ -79,7 +96,7 @@ void main() {
 
   Widget buildTestWidget() {
     return TranslationProvider(
-      child: MaterialApp(home: const AdminDoctorsScreen()),
+      child: const MaterialApp(home: AdminDoctorsScreen()),
     );
   }
 
@@ -117,11 +134,11 @@ void main() {
         final specialtiesCompleter = Completer<List<SpecialtyModel>>();
 
         when(
-          () => repository.getDoctors(),
+          () => doctorRepository.getDoctors(),
         ).thenAnswer((_) => doctorsCompleter.future);
 
         when(
-          () => repository.getSpecialties(),
+          () => medicalServiceRepository.getSpecialties(),
         ).thenAnswer((_) => specialtiesCompleter.future);
 
         await tester.pumpWidget(buildTestWidget());
@@ -182,7 +199,7 @@ void main() {
         tester,
       ) async {
         when(
-          () => repository.getDoctors(),
+          () => doctorRepository.getDoctors(),
         ).thenThrow(Exception('Network error'));
 
         await tester.pumpWidget(buildTestWidget());
@@ -204,26 +221,25 @@ void main() {
         tester,
       ) async {
         when(
-          () => repository.getDoctors(),
+          () => doctorRepository.getDoctors(),
         ).thenThrow(Exception('Network error'));
 
         await tester.pumpWidget(buildTestWidget());
         await tester.pumpAndSettle();
 
-        when(() => repository.getDoctors()).thenAnswer((_) async => doctors);
+        when(
+          () => doctorRepository.getDoctors(),
+        ).thenAnswer((_) async => doctors);
 
-        await tester.tap(
-          find.text(
-            Translations.of(
-              tester.element(find.byType(AdminDoctorsScreen)),
-            ).retry,
-          ),
+        final t = Translations.of(
+          tester.element(find.byType(AdminDoctorsScreen)),
         );
 
+        await tester.tap(find.text(t.retry));
         await tester.pumpAndSettle();
 
         expect(find.byType(AdminDoctorCard), findsNWidgets(2));
-        verify(() => repository.getDoctors()).called(2);
+        verify(() => doctorRepository.getDoctors()).called(2);
       });
     });
 
@@ -231,7 +247,7 @@ void main() {
       testWidgets('displays empty state when no doctors are available', (
         tester,
       ) async {
-        when(() => repository.getDoctors()).thenAnswer((_) async => []);
+        when(() => doctorRepository.getDoctors()).thenAnswer((_) async => []);
 
         await tester.pumpWidget(buildTestWidget());
         await tester.pumpAndSettle();
@@ -249,7 +265,7 @@ void main() {
       testWidgets('does not display specialty tabs when doctors are empty', (
         tester,
       ) async {
-        when(() => repository.getDoctors()).thenAnswer((_) async => []);
+        when(() => doctorRepository.getDoctors()).thenAnswer((_) async => []);
 
         await tester.pumpWidget(buildTestWidget());
         await tester.pumpAndSettle();
@@ -338,60 +354,55 @@ void main() {
     });
 
     group('Refresh', () {
-  
-testWidgets('shows refreshing indicator while refreshing', (
-  tester,
-) async {
-  await tester.pumpWidget(buildTestWidget());
-  await tester.pumpAndSettle();
+      testWidgets('shows refreshing indicator while refreshing', (
+        tester,
+      ) async {
+        await tester.pumpWidget(buildTestWidget());
+        await tester.pumpAndSettle();
 
-  // Verify that the screen and the test use the same Cubit instance.
-  final screenCubit = tester
-      .element(find.byType(AdminDoctorCard).first)
-      .read<AdminDoctorsCubit>();
+        final screenCubit = tester
+            .element(find.byType(AdminDoctorCard).first)
+            .read<AdminDoctorsCubit>();
 
-  expect(identical(screenCubit, cubit), isTrue);
+        expect(identical(screenCubit, cubit), isTrue);
 
-  final doctorsCompleter = Completer<List<DoctorModel>>();
-  final specialtiesCompleter = Completer<List<SpecialtyModel>>();
+        final doctorsCompleter = Completer<List<DoctorModel>>();
+        final specialtiesCompleter = Completer<List<SpecialtyModel>>();
 
-  when(
-    () => repository.getDoctors(),
-  ).thenAnswer((_) => doctorsCompleter.future);
+        when(
+          () => doctorRepository.getDoctors(),
+        ).thenAnswer((_) => doctorsCompleter.future);
 
-  when(
-    () => repository.getSpecialties(),
-  ).thenAnswer((_) => specialtiesCompleter.future);
+        when(
+          () => medicalServiceRepository.getSpecialties(),
+        ).thenAnswer((_) => specialtiesCompleter.future);
 
-  final refreshFuture = screenCubit.loadDoctors(isRefresh: true);
+        final refreshFuture = screenCubit.loadDoctors(isRefresh: true);
 
-  // Verify that the Cubit entered the refreshing state.
-  expect(screenCubit.state.status, AdminDoctorsStatus.refreshing);
+        expect(screenCubit.state.status, AdminDoctorsStatus.refreshing);
 
-  // Allow BlocSelector to receive the state and rebuild the UI.
-  await tester.pump();
-  await tester.pump();
+        await tester.pump();
+        await tester.pump();
 
-  expect(find.byType(LinearProgressIndicator), findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsOneWidget);
 
-  doctorsCompleter.complete(doctors);
-  specialtiesCompleter.complete(specialties);
+        doctorsCompleter.complete(doctors);
+        specialtiesCompleter.complete(specialties);
 
-  await refreshFuture;
-  await tester.pumpAndSettle();
+        await refreshFuture;
+        await tester.pumpAndSettle();
 
-  expect(screenCubit.state.status, AdminDoctorsStatus.success);
-  expect(find.byType(LinearProgressIndicator), findsNothing);
-  expect(find.byType(AdminDoctorCard), findsNWidgets(2));
-});
-
+        expect(screenCubit.state.status, AdminDoctorsStatus.success);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(find.byType(AdminDoctorCard), findsNWidgets(2));
+      });
 
       testWidgets('keeps existing doctors when refresh fails', (tester) async {
         await tester.pumpWidget(buildTestWidget());
         await tester.pumpAndSettle();
 
         when(
-          () => repository.getDoctors(),
+          () => doctorRepository.getDoctors(),
         ).thenThrow(Exception('Network error'));
 
         await cubit.loadDoctors(isRefresh: true);

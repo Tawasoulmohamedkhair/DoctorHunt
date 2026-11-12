@@ -1,5 +1,6 @@
 import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
+import 'package:doctor_hunt/apps/features/patient/features/appointments/data/model/appointment_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'appointment_state.dart';
@@ -8,35 +9,59 @@ class AppointmentCubit extends Cubit<AppointmentState> {
   AppointmentCubit(this._repository) : super(const AppointmentInitial());
 
   final AppointmentRepository _repository;
+  List<AppointmentModel> _cachedAppointments = [];
 
   Future<void> getMyAppointments() async {
     if (isClosed) return;
+
     emit(const AppointmentLoading());
 
     try {
       final appointments = await _repository.getMyAppointments();
+
       if (isClosed) return;
+
+      _cachedAppointments = appointments;
+
       emit(AppointmentLoaded(appointments));
     } catch (e, stackTrace) {
       if (isClosed) return;
+
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Load appointments');
-      emit(AppointmentError(failure.code.toString()));
+
+      if (_cachedAppointments.isNotEmpty) {
+        emit(
+          AppointmentLoaded(
+            _cachedAppointments,
+            refreshErrorCode: failure.code,
+          ),
+        );
+      } else {
+        emit(AppointmentError(failure.code));
+      }
     }
   }
 
-  Future<void> cancelAppointment(String appointmentId) async {
-    if (isClosed) return;
+  Future<AppErrorCode?> cancelAppointment(String appointmentId) async {
+    if (isClosed) return null;
+
     try {
       await _repository.cancelPatientAppointment(appointmentId);
-      if (isClosed) return;
-      await getMyAppointments();
     } catch (e, stackTrace) {
-      if (isClosed) return;
+      if (isClosed) return null;
+
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Cancel appointment');
-      emit(AppointmentError(failure.code.toString()));
+
+      return failure.code;
     }
+
+    if (isClosed) return null;
+
+    await getMyAppointments();
+
+    return null;
   }
 
   Future<void> submitReview({
@@ -57,17 +82,18 @@ class AppointmentCubit extends Cubit<AppointmentState> {
       if (isClosed) return;
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Submit appointment review');
-      emit(AppointmentError(failure.code.toString()));
+      emit(AppointmentError(failure.code));
     }
   }
 
-  Future<void> rateAppointment({
+  Future<AppErrorCode?> rateAppointment({
     required String appointmentId,
     required String doctorId,
     required int rating,
     String? comment,
   }) async {
-    if (isClosed) return;
+    if (isClosed) return null;
+
     try {
       await _repository.submitReview(
         appointmentId: appointmentId,
@@ -75,14 +101,19 @@ class AppointmentCubit extends Cubit<AppointmentState> {
         rating: rating,
         comment: comment,
       );
-
-      if (isClosed) return;
-      await getMyAppointments();
     } catch (e, stackTrace) {
-      if (isClosed) return;
+      if (isClosed) return null;
+
       final failure = mapAppFailure(e, stackTrace);
       failure.logDiagnostic('Submit appointment review');
-      emit(AppointmentError(failure.code.toString()));
+
+      return failure.code;
     }
+
+    if (isClosed) return null;
+
+    await getMyAppointments();
+
+    return null;
   }
 }

@@ -1,3 +1,6 @@
+import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_schedule_repository.dart';
 import 'package:doctor_hunt/apps/core/service/avatar_storage_service.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointments_cubit.dart';
@@ -55,6 +58,12 @@ Future<void> setupDependencies() async {
   getIt.registerLazySingleton<DoctorRepository>(
     () => DoctorRepository(getIt<SupabaseClient>()),
   );
+  getIt.registerLazySingleton<DoctorManagementRepository>(
+    () => DoctorManagementRepository(
+      getIt<SupabaseClient>(),
+      getIt<AvatarStorageService>(),
+    ),
+  );
   getIt.registerLazySingleton<AppointmentRepository>(
     () => AppointmentRepository(getIt<SupabaseClient>()),
   );
@@ -67,6 +76,12 @@ Future<void> setupDependencies() async {
   );
   getIt.registerLazySingleton<MonthlyScheduleRepository>(
     () => MonthlyScheduleRepository(getIt<SupabaseClient>()),
+  );
+  getIt.registerLazySingleton<DoctorMedicalServiceRepository>(
+    () => DoctorMedicalServiceRepository(getIt<SupabaseClient>()),
+  );
+  getIt.registerLazySingleton<DoctorScheduleRepository>(
+    () => DoctorScheduleRepository(getIt<SupabaseClient>()),
   );
 
   // Cubits
@@ -88,13 +103,22 @@ Future<void> setupDependencies() async {
     () => AdminProfileCubit(getIt<AdminRepository>()),
   );
   getIt.registerFactory<AdminDoctorsCubit>(
-    () => AdminDoctorsCubit(getIt<DoctorRepository>()),
+    () => AdminDoctorsCubit(
+      getIt<DoctorRepository>(),
+      getIt<DoctorManagementRepository>(),
+      getIt<DoctorMedicalServiceRepository>(),
+    ),
   );
   getIt.registerFactory<AdminDoctorDetailsCubit>(
     () => AdminDoctorDetailsCubit(getIt<DoctorRepository>()),
   );
+
   getIt.registerFactory<DoctorFormCubit>(
-    () => DoctorFormCubit(getIt<DoctorRepository>()),
+    () => DoctorFormCubit(
+      getIt<DoctorRepository>(),
+      getIt<DoctorMedicalServiceRepository>(),
+      getIt<DoctorManagementRepository>(),
+    ),
   );
   getIt.registerFactory<DoctorDetailsCubit>(
     () => DoctorDetailsCubit(getIt<DoctorRepository>()),
@@ -108,7 +132,7 @@ Future<void> setupDependencies() async {
 
   getIt.registerFactory<SelectTimeCubit>(
     () => SelectTimeCubit(
-      getIt<DoctorRepository>(),
+      getIt<DoctorScheduleRepository>(),
       getIt<AppointmentRepository>(),
     ),
   );

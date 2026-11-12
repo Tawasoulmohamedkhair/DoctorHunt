@@ -1,8 +1,9 @@
+import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_search_field.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_state.dart';
@@ -36,8 +37,7 @@ class _FindDoctorsScreenState extends State<FindDoctorsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      final patientId = Supabase.instance.client.auth.currentUser?.id;
-
+      final patientId = getIt<AuthRepository>().currentUserId;
       if (patientId != null) {
         context.read<FavoritesCubit>().loadFavorites(patientId);
       }
@@ -107,7 +107,7 @@ class _FindDoctorsScreenState extends State<FindDoctorsScreen> {
                             },
                             onFavoriteTap: (doctor) {
                               final patientId =
-                                  Supabase.instance.client.auth.currentUser?.id;
+                                  getIt<AuthRepository>().currentUserId;
 
                               if (patientId == null) return;
 

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/screen/doctor_details_screen.dart';
@@ -20,9 +21,13 @@ class MockDoctorRepository extends Mock implements DoctorRepository {}
 
 class MockFavoriteRepository extends Mock implements FavoriteRepository {}
 
+class MockAuthRepository extends Mock implements AuthRepository {}
+
 void main() {
   late MockDoctorRepository doctorRepository;
   late MockFavoriteRepository favoriteRepository;
+  late MockAuthRepository authRepository;
+
   late DoctorDetailsCubit doctorDetailsCubit;
   late FavoritesCubit favoritesCubit;
 
@@ -44,6 +49,7 @@ void main() {
     TestWidgetsFlutterBinding.ensureInitialized();
 
     SharedPreferences.setMockInitialValues({});
+
     // Initialize Supabase locally for tests.
     // No real backend request is made by this initialization.
     await Supabase.initialize(
@@ -57,8 +63,13 @@ void main() {
 
     doctorRepository = MockDoctorRepository();
     favoriteRepository = MockFavoriteRepository();
+    authRepository = MockAuthRepository();
+
+    // DoctorDetailsScreen reads AuthRepository from GetIt.
+    when(() => authRepository.currentUserId).thenReturn(null);
 
     getIt.registerSingleton<DoctorRepository>(doctorRepository);
+    getIt.registerSingleton<AuthRepository>(authRepository);
 
     doctorDetailsCubit = DoctorDetailsCubit(doctorRepository);
     favoritesCubit = FavoritesCubit(favoriteRepository);
@@ -138,7 +149,6 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Dr. Mohamed Ahmed'), findsOneWidget);
-
       expect(find.text('Cardiology'), findsOneWidget);
 
       verify(() => doctorRepository.getDoctorById(doctorId)).called(1);
@@ -153,7 +163,7 @@ void main() {
     ) async {
       when(
         () => doctorRepository.getDoctorById(doctorId),
-      ).thenThrow(Exception('Database error'));
+      ).thenAnswer((_) async => throw Exception('Database error'));
 
       when(
         () => doctorRepository.getDoctorServices(doctorId),
@@ -168,14 +178,11 @@ void main() {
 
       expect(doctorDetailsCubit.state, isA<DoctorDetailsError>());
 
-      expect(
-        find.text(
-          Translations.of(
-            tester.element(find.byType(DoctorDetailsScreen)),
-          ).unableToLoadDoctorDetails,
-        ),
-        findsOneWidget,
+      final translations = Translations.of(
+        tester.element(find.byType(DoctorDetailsScreen)),
       );
+
+      expect(find.text(translations.unableToLoadDoctorDetails), findsOneWidget);
     });
 
     testWidgets('shows doctor services when services are available', (
@@ -218,12 +225,12 @@ void main() {
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
 
+      final translations = Translations.of(
+        tester.element(find.byType(DoctorDetailsScreen)),
+      );
+
       expect(
-        find.text(
-          Translations.of(
-            tester.element(find.byType(DoctorDetailsScreen)),
-          ).noServicesAvailableForDoctor,
-        ),
+        find.text(translations.noServicesAvailableForDoctor),
         findsOneWidget,
       );
     });
@@ -246,14 +253,11 @@ void main() {
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
 
-      expect(
-        find.text(
-          Translations.of(
-            tester.element(find.byType(DoctorDetailsScreen)),
-          ).noReviewsYet,
-        ),
-        findsOneWidget,
+      final translations = Translations.of(
+        tester.element(find.byType(DoctorDetailsScreen)),
       );
+
+      expect(find.text(translations.noReviewsYet), findsOneWidget);
     });
 
     testWidgets('shows review content when doctor has reviews', (tester) async {
@@ -304,6 +308,7 @@ void main() {
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
+
       final translations = Translations.of(
         tester.element(find.byType(DoctorDetailsScreen)),
       );

@@ -1,15 +1,16 @@
 
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:equatable/equatable.dart';
 
 class FavoritesState extends Equatable {
   final Set<String> doctorIds;
   final bool isLoading;
-  final String? errorMessage;
+  final AppErrorCode? errorCode;
 
   const FavoritesState({
     this.doctorIds = const {},
     this.isLoading = false,
-    this.errorMessage,
+    this.errorCode,
   });
 
   bool isFavorite(String doctorId) => doctorIds.contains(doctorId);
@@ -17,16 +18,16 @@ class FavoritesState extends Equatable {
   FavoritesState copyWith({
     Set<String>? doctorIds,
     bool? isLoading,
-    String? errorMessage,
+    AppErrorCode? errorCode,
     bool clearError = false,
   }) {
     return FavoritesState(
       doctorIds: doctorIds ?? this.doctorIds,
       isLoading: isLoading ?? this.isLoading,
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      errorCode: clearError ? null : errorCode ?? this.errorCode,
     );
   }
 
   @override
-  List<Object?> get props => [doctorIds, isLoading, errorMessage];
+  List<Object?> get props => [doctorIds, isLoading, errorCode];
 }

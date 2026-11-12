@@ -1,3 +1,5 @@
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/features/admin/features/monthly_schedule/presentation/widgets/monthly_calendar_builder.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -14,7 +16,7 @@ class MonthlyScheduleContent extends StatelessWidget {
     required this.doctors,
     required this.isLoading,
     required this.hasError,
-    required this.errorMessage,
+    required this.errorCode,
     required this.onPreviousMonth,
     required this.onNextMonth,
     required this.onRetry,
@@ -25,7 +27,7 @@ class MonthlyScheduleContent extends StatelessWidget {
   final List<MonthlyDoctorSchedule> doctors;
   final bool isLoading;
   final bool hasError;
-  final String? errorMessage;
+  final AppErrorCode? errorCode;
 
   final VoidCallback onPreviousMonth;
   final VoidCallback onNextMonth;
@@ -57,7 +59,7 @@ class MonthlyScheduleContent extends StatelessWidget {
         if (isLoading) const LinearProgressIndicator(),
         if (hasError && doctors.isNotEmpty)
           _MonthlyScheduleErrorBanner(
-            message: errorMessage ?? t.unableToLoadMonthlySchedule,
+            message: _resolveErrorMessage(context, errorCode),
           ),
         const Padding(
           padding: EdgeInsets.symmetric(vertical: 12),
@@ -75,6 +77,14 @@ class MonthlyScheduleContent extends StatelessWidget {
         ),
       ],
     );
+  }
+
+  String _resolveErrorMessage(BuildContext context, AppErrorCode? code) {
+    if (code == null) {
+      return t.unableToLoadMonthlySchedule;
+    }
+
+    return localizeAppError(context, code);
   }
 }
 

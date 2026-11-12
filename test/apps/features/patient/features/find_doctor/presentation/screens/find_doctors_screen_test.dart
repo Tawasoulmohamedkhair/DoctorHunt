@@ -1,5 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/find_doctor/presentation/cubit/finddoctor_cubit.dart';
@@ -10,8 +12,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class MockFindDoctorsCubit extends MockCubit<FindDoctorsState>
     implements FindDoctorsCubit {}
@@ -19,19 +19,14 @@ class MockFindDoctorsCubit extends MockCubit<FindDoctorsState>
 class MockFavoritesCubit extends MockCubit<FavoritesState>
     implements FavoritesCubit {}
 
+class MockAuthRepository extends Mock implements AuthRepository {}
+
 void main() {
-    TestWidgetsFlutterBinding.ensureInitialized();
+  TestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(() async {
-        SharedPreferences.setMockInitialValues({});
-
-    await Supabase.initialize(
-      url: 'https://example.supabase.co',
-      publishableKey: 'test-publishable-key',
-    );
-  });
   late MockFindDoctorsCubit findDoctorsCubit;
   late MockFavoritesCubit favoritesCubit;
+  late MockAuthRepository authRepository;
 
   const doctor = DoctorModel(
     id: 'doctor-1',
@@ -44,12 +39,25 @@ void main() {
     isActive: true,
   );
 
-  setUp(() {
+  setUp(() async {
+    await getIt.reset();
+
+    // Create mocks first.
     findDoctorsCubit = MockFindDoctorsCubit();
     favoritesCubit = MockFavoritesCubit();
+    authRepository = MockAuthRepository();
 
+    // Configure mock states.
     when(() => findDoctorsCubit.state).thenReturn(FindDoctorsInitial());
     when(() => favoritesCubit.state).thenReturn(const FavoritesState());
+
+    // Register AuthRepository in GetIt.
+    when(() => authRepository.currentUserId).thenReturn(null);
+    getIt.registerSingleton<AuthRepository>(authRepository);
+  });
+
+  tearDown(() async {
+    await getIt.reset();
   });
 
   Widget createWidget({String? initialQuery}) {

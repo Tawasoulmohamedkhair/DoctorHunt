@@ -88,5 +88,13 @@ void main() {
       expect(size.width, 160);
       expect(size.height, 180);
     });
+
+    testWidgets('displays fallback icon when doctor has no image', (
+      tester,
+    ) async {
+      await tester.pumpWidget(createWidget());
+
+      expect(find.byIcon(Icons.person), findsOneWidget);
+    });
   });
 }

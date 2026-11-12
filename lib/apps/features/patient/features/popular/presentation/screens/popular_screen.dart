@@ -1,5 +1,7 @@
+import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/home/presentation/cubit/home_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
@@ -10,7 +12,6 @@ import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class PopularScreen extends StatefulWidget {
   const PopularScreen({super.key});
@@ -27,8 +28,7 @@ class _PopularScreenState extends State<PopularScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
 
-      final patientId = Supabase.instance.client.auth.currentUser?.id;
-
+      final patientId = getIt<AuthRepository>().currentUserId;
       if (patientId != null) {
         context.read<FavoritesCubit>().loadFavorites(patientId);
       }
@@ -83,8 +83,7 @@ class _PopularScreenState extends State<PopularScreen> {
                                 favoritesState.isFavorite(doctor.id),
                             onFavoriteTap: (doctor) {
                               final patientId =
-                                  Supabase.instance.client.auth.currentUser?.id;
-
+                                  getIt<AuthRepository>().currentUserId;
                               if (patientId == null) return;
 
                               context.read<FavoritesCubit>().toggleFavorite(

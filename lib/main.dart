@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:device_preview/device_preview.dart';
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
+import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/favourites/presentation/cubit/favorites_cubit.dart';
 import 'package:doctor_hunt/apps/router/app_router.dart';
 import 'package:doctor_hunt/apps/core/themes/app_theme.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
@@ -30,11 +33,14 @@ Future<void> main() async {
   final authCubit = getIt<AuthCubit>();
   final appRouter = createAppRouter(authCubit);
 
-  // Start session restoration once, using the same AuthCubit as the router.
   unawaited(authCubit.restoreSession());
+
   runApp(
-    TranslationProvider(
-      child: MyApp(authCubit: authCubit, appRouter: appRouter),
+    DevicePreview(
+      enabled: !kReleaseMode,
+      builder: (context) => TranslationProvider(
+        child: MyApp(authCubit: authCubit, appRouter: appRouter),
+      ),
     ),
   );
 }
@@ -52,15 +58,27 @@ class MyApp extends StatelessWidget {
         BlocProvider<AuthCubit>.value(value: authCubit),
         BlocProvider<FavoritesCubit>(create: (_) => getIt<FavoritesCubit>()),
       ],
-      child: MaterialApp.router(
-        debugShowCheckedModeBanner: false,
-        title: t.appName,
-        routerConfig: appRouter,
-        locale: TranslationProvider.of(context).flutterLocale,
-        supportedLocales: AppLocaleUtils.supportedLocales,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: AppTheme.lightTheme,
+
+
+child: BlocListener<AuthCubit, AuthCubitState>(
+        listenWhen: (previous, current) =>
+            previous.status != current.status &&
+            current.status == AuthStatus.unauthenticated,
+        listener: (context, state) {
+          context.read<FavoritesCubit>().clearFavorites();
+        },
+        child: MaterialApp.router(
+          debugShowCheckedModeBanner: false,
+          title: t.appName,
+          routerConfig: appRouter,
+          locale: TranslationProvider.of(context).flutterLocale,
+          builder: DevicePreview.appBuilder,
+          supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: AppTheme.lightTheme,
+        ),
       ),
+
     );
   }
 }

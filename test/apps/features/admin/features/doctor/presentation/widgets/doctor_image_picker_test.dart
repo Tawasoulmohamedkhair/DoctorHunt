@@ -1,4 +1,3 @@
-
 import 'dart:io';
 
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
@@ -23,14 +22,12 @@ void main() {
   }) {
     return MaterialApp(
       home: TranslationProvider(
-        child: Builder(
-          builder: (context) => Scaffold(
-            body: DoctorImagePicker(
-              selectedImageFile: selectedImageFile,
-              imageUrl: imageUrl,
-              onTap: onTap ?? () => onTapCalled = true,
-              isCreateMode: isCreateMode,
-            ),
+        child: Scaffold(
+          body: DoctorImagePicker(
+            selectedImageFile: selectedImageFile,
+            imageUrl: imageUrl,
+            onTap: onTap ?? () => onTapCalled = true,
+            isCreateMode: isCreateMode,
           ),
         ),
       ),
@@ -47,9 +44,7 @@ void main() {
     testWidgets('uses circular image shape', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
-      final appImage = tester.widget<AppImage>(
-        find.byType(AppImage),
-      );
+      final appImage = tester.widget<AppImage>(find.byType(AppImage));
 
       expect(appImage.shape, AppImageShape.circle);
     });
@@ -57,51 +52,35 @@ void main() {
     testWidgets('uses BoxFit.cover for the image', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
-      final appImage = tester.widget<AppImage>(
-        find.byType(AppImage),
-      );
+      final appImage = tester.widget<AppImage>(find.byType(AppImage));
 
       expect(appImage.fit, BoxFit.cover);
     });
 
     testWidgets('passes image URL to AppImage', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          imageUrl: 'https://example.com/doctor.png',
-        ),
-      );
+      const imageUrl = 'https://example.com/doctor.png';
 
-      final appImage = tester.widget<AppImage>(
-        find.byType(AppImage),
-      );
+      await tester.pumpWidget(buildTestWidget(imageUrl: imageUrl));
 
-      expect(appImage.imageUrl, 'https://example.com/doctor.png');
+      final appImage = tester.widget<AppImage>(find.byType(AppImage));
+
+      expect(appImage.imageUrl, imageUrl);
     });
 
-    testWidgets('passes selected image file to AppImage', (
-      tester,
-    ) async {
+    testWidgets('passes selected image file to AppImage', (tester) async {
       final imageFile = File('test/assets/doctor.png');
 
-      await tester.pumpWidget(
-        buildTestWidget(selectedImageFile: imageFile),
-      );
+      await tester.pumpWidget(buildTestWidget(selectedImageFile: imageFile));
 
-      final appImage = tester.widget<AppImage>(
-        find.byType(AppImage),
-      );
+      final appImage = tester.widget<AppImage>(find.byType(AppImage));
 
       expect(appImage.imageFile, imageFile);
     });
 
-    testWidgets('disables loading indicator in AppImage', (
-      tester,
-    ) async {
+    testWidgets('disables loading indicator in AppImage', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
-      final appImage = tester.widget<AppImage>(
-        find.byType(AppImage),
-      );
+      final appImage = tester.widget<AppImage>(find.byType(AppImage));
 
       expect(appImage.showLoadingIndicator, isFalse);
     });
@@ -121,83 +100,52 @@ void main() {
     testWidgets('uses success color for photo icon', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
-      final photoIcon = tester.widget<Icon>(
-        find.byIcon(Icons.photo_outlined),
-      );
+      final photoIcon = tester.widget<Icon>(find.byIcon(Icons.photo_outlined));
 
       expect(photoIcon.color, AppColors.success);
     });
 
-    testWidgets('displays create mode translated label', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(isCreateMode: true),
-      );
+    testWidgets('displays create mode translated label', (tester) async {
+      await tester.pumpWidget(buildTestWidget(isCreateMode: true));
 
-      final context = tester.element(
-        find.byType(DoctorImagePicker),
-      );
+      final context = tester.element(find.byType(DoctorImagePicker));
+
       final t = Translations.of(context);
 
       expect(find.text(t.tapPhotoToAdd), findsOneWidget);
     });
 
-    testWidgets('displays edit mode translated label', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(isCreateMode: false),
-      );
+    testWidgets('displays edit mode translated label', (tester) async {
+      await tester.pumpWidget(buildTestWidget(isCreateMode: false));
 
-      final context = tester.element(
-        find.byType(DoctorImagePicker),
-      );
+      final context = tester.element(find.byType(DoctorImagePicker));
+
       final t = Translations.of(context);
 
       expect(find.text(t.tapphoto), findsOneWidget);
     });
 
-  
-testWidgets('calls onTap when picker is tapped', (tester) async {
-  await tester.pumpWidget(buildTestWidget());
-
-  await tester.tap(find.byIcon(Icons.photo_outlined));
-  await tester.pump();
-
-  expect(onTapCalled, isTrue);
-});
-
-
-   testWidgets('does not throw when onTap is null', (tester) async {
-      await tester.pumpWidget(
-        MaterialApp(
-          home: TranslationProvider(
-            child: Scaffold(body: const DoctorImagePicker()),
-          ),
-        ),
-      );
+    testWidgets('calls onTap when photo icon is tapped', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
 
       await tester.tap(find.byIcon(Icons.photo_outlined));
+
       await tester.pump();
 
-      expect(tester.takeException(), isNull);
+      expect(onTapCalled, isTrue);
     });
 
     testWidgets('does not throw when onTap is null', (tester) async {
       await tester.pumpWidget(
         MaterialApp(
           home: TranslationProvider(
-            child: Builder(
-              builder: (context) => const Scaffold(
-                body: DoctorImagePicker(),
-              ),
-            ),
+            child: const Scaffold(body: DoctorImagePicker()),
           ),
         ),
       );
 
-      await tester.tap(find.byType(DoctorImagePicker));
+      await tester.tap(find.byIcon(Icons.photo_outlined));
+
       await tester.pump();
 
       expect(tester.takeException(), isNull);

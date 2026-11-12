@@ -1,9 +1,11 @@
-﻿import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
+﻿import 'package:doctor_hunt/apps/core/di/injection.dart';
+import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/helper/medical_service_localization.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/doctor_card.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
+import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/widget/clinic_location_section.dart';
@@ -15,7 +17,6 @@ import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DoctorDetailsScreen extends StatefulWidget {
   final String doctorId;
@@ -33,8 +34,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
 
     context.read<DoctorDetailsCubit>().loadDoctorDetails(widget.doctorId);
 
-    final patientId = Supabase.instance.client.auth.currentUser?.id;
-
+    final patientId = getIt<AuthRepository>().currentUserId;
     if (patientId != null) {
       context.read<FavoritesCubit>().loadFavorites(patientId);
     }
@@ -104,12 +104,8 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                                 ).push(context);
                               },
                               onFavoriteTap: () {
-                                final patientId = Supabase
-                                    .instance
-                                    .client
-                                    .auth
-                                    .currentUser
-                                    ?.id;
+                                final patientId =
+                                    getIt<AuthRepository>().currentUserId;
 
                                 if (patientId == null) return;
 
@@ -319,7 +315,9 @@ class _ReviewCard extends StatelessWidget {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: context.mediumPx13.copyWith(color: AppColors.textSecondary),
+                      style: context.mediumPx13.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     ),
                     if (dateLabel.isNotEmpty) ...[
                       const SizedBox(height: 3),
@@ -361,5 +359,3 @@ class _ReviewCard extends StatelessWidget {
     );
   }
 }
-
-

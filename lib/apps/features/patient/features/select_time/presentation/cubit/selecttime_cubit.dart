@@ -1,5 +1,5 @@
-import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_schedule_repository.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,10 +7,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'selecttime_state.dart';
 
 class SelectTimeCubit extends Cubit<SelectTimeState> {
-  final DoctorRepository _repository;
-  final AppointmentRepository _appointmentRepository;
+final DoctorScheduleRepository _scheduleRepository;  
+final AppointmentRepository _appointmentRepository;
 
-  SelectTimeCubit(this._repository, this._appointmentRepository)
+  SelectTimeCubit(this._scheduleRepository, this._appointmentRepository)
     : super(
         SelectTimeState(
           displayedMonth: DateTime(DateTime.now().year, DateTime.now().month),
@@ -23,10 +23,11 @@ class SelectTimeCubit extends Cubit<SelectTimeState> {
     emit(SelectTimeState(displayedMonth: normalizedMonth, isLoading: true));
 
     try {
-      final availability = await _repository.getDoctorAvailabilityForMonth(
-        doctorId: doctorId,
-        month: normalizedMonth,
-      );
+      final availability = await _scheduleRepository
+          .getDoctorAvailabilityForMonth(
+            doctorId: doctorId,
+            month: normalizedMonth,
+          );
       final ids = availability
           .map((row) => row['id'] as String)
           .toSet()
@@ -34,7 +35,7 @@ class SelectTimeCubit extends Cubit<SelectTimeState> {
 
       final bookedRows = ids.isEmpty
           ? <Map<String, dynamic>>[]
-          : await _repository.getBookedSlots(ids);
+          : await _scheduleRepository.getBookedSlots(ids);
 
       final bookedKeys = bookedRows.map((row) {
         final id = row['availability_id'] as String;

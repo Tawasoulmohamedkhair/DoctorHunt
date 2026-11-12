@@ -1,6 +1,7 @@
-
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screens/doctor_form_screen.dart';
@@ -13,8 +14,16 @@ import 'package:mocktail/mocktail.dart';
 
 class MockDoctorRepository extends Mock implements DoctorRepository {}
 
+class MockDoctorMedicalServiceRepository extends Mock
+    implements DoctorMedicalServiceRepository {}
+
+class MockDoctorManagementRepository extends Mock
+    implements DoctorManagementRepository {}
+
 void main() {
-  late MockDoctorRepository repository;
+  late MockDoctorRepository doctorRepository;
+  late MockDoctorMedicalServiceRepository medicalServiceRepository;
+  late MockDoctorManagementRepository managementRepository;
 
   const specialties = [
     SpecialtyModel(id: 'specialty-1', name: 'Cardiology'),
@@ -33,32 +42,43 @@ void main() {
     isActive: true,
   );
 
+  DoctorFormCubit createCubit() {
+    return DoctorFormCubit(
+      doctorRepository,
+      medicalServiceRepository,
+      managementRepository,
+    );
+  }
+
   setUp(() {
-    repository = MockDoctorRepository();
+    doctorRepository = MockDoctorRepository();
+    medicalServiceRepository = MockDoctorMedicalServiceRepository();
+    managementRepository = MockDoctorManagementRepository();
   });
 
-  Future<void> stubCreateMode() async {
+  void stubCreateMode() {
     when(
-      () => repository.getSpecialties(),
+      () => medicalServiceRepository.getSpecialties(),
     ).thenAnswer((_) async => specialties);
   }
 
-  Future<void> stubEditMode() async {
+  void stubEditMode() {
     when(
-      () => repository.getSpecialties(),
+      () => medicalServiceRepository.getSpecialties(),
     ).thenAnswer((_) async => specialties);
 
     when(
-      () => repository.getDoctorById('doctor-1'),
+      () => doctorRepository.getDoctorById('doctor-1'),
     ).thenAnswer((_) async => doctor);
 
     when(
-      () => repository.getMedicalServicesBySpecialty('specialty-1'),
+      () =>
+          medicalServiceRepository.getMedicalServicesBySpecialty('specialty-1'),
     ).thenAnswer((_) async => []);
 
     when(
-      () => repository.getDoctorMedicalServiceIds('doctor-1'),
-    ).thenAnswer((_) async => []);
+      () => medicalServiceRepository.getDoctorMedicalServiceIds('doctor-1'),
+    ).thenAnswer((_) async => <String>[]);
   }
 
   Future<void> pumpScreen(
@@ -80,7 +100,7 @@ void main() {
 
   group('DoctorFormScreen', () {
     testWidgets('displays loading indicator initially', (tester) async {
-      final cubit = DoctorFormCubit(repository);
+      final cubit = createCubit();
 
       await pumpScreen(tester, cubit: cubit);
 
@@ -92,43 +112,33 @@ void main() {
     testWidgets('displays create form after successful initialization', (
       tester,
     ) async {
-      await stubCreateMode();
+      stubCreateMode();
 
-      final cubit = DoctorFormCubit(repository);
+      final cubit = createCubit();
       await cubit.initialize();
 
       await pumpScreen(tester, cubit: cubit);
 
-      final t = Translations.of(
-        tester.element(find.byType(DoctorFormScreen)),
-      );
+      final t = Translations.of(tester.element(find.byType(DoctorFormScreen)));
 
       expect(find.text(t.createDoctor), findsWidgets);
       expect(find.text(t.doctorName), findsOneWidget);
       expect(find.text(t.consultationFee.toUpperCase()), findsOneWidget);
-      expect(find.text('Cardiology'), findsOneWidget);
+      expect(find.text(t.selectSpecialty), findsOneWidget);
       expect(find.byType(DoctorsErrorState), findsNothing);
 
       await cubit.close();
     });
 
-    testWidgets('displays edit form with doctor information', (
-      tester,
-    ) async {
-      await stubEditMode();
+    testWidgets('displays edit form with doctor information', (tester) async {
+      stubEditMode();
 
-      final cubit = DoctorFormCubit(repository);
+      final cubit = createCubit();
       await cubit.initialize(doctorId: 'doctor-1');
 
-      await pumpScreen(
-        tester,
-        cubit: cubit,
-        doctorId: 'doctor-1',
-      );
+      await pumpScreen(tester, cubit: cubit, doctorId: 'doctor-1');
 
-      final t = Translations.of(
-        tester.element(find.byType(DoctorFormScreen)),
-      );
+      final t = Translations.of(tester.element(find.byType(DoctorFormScreen)));
 
       expect(find.text(t.editDoctor), findsOneWidget);
       expect(find.text(t.doctorName), findsOneWidget);
@@ -136,9 +146,7 @@ void main() {
       expect(find.text(t.deleteDoctor), findsOneWidget);
       expect(find.text(t.savechange), findsOneWidget);
 
-      verify(
-        () => repository.getDoctorById('doctor-1'),
-      ).called(1);
+      verify(() => doctorRepository.getDoctorById('doctor-1')).called(1);
 
       await cubit.close();
     });
@@ -147,31 +155,29 @@ void main() {
       tester,
     ) async {
       when(
-        () => repository.getSpecialties(),
-      ).thenThrow(Exception('Failed to load specialties'));
+        () => medicalServiceRepository.getSpecialties(),
+      ).thenAnswer((_) async => throw Exception('Failed to load specialties'));
 
-      final cubit = DoctorFormCubit(repository);
+      final cubit = createCubit();
       await cubit.initialize();
 
       await pumpScreen(tester, cubit: cubit);
 
       expect(find.byType(DoctorsErrorState), findsOneWidget);
 
-      final t = Translations.of(
-        tester.element(find.byType(DoctorFormScreen)),
-      );
+      final t = Translations.of(tester.element(find.byType(DoctorFormScreen)));
 
       expect(find.text(t.retry), findsOneWidget);
 
       await cubit.close();
     });
 
-    testWidgets('retries initialization when retry is tapped', (
-      tester,
-    ) async {
+    testWidgets('retries initialization when retry is tapped', (tester) async {
       var attempts = 0;
 
-      when(() => repository.getSpecialties()).thenAnswer((_) async {
+      when(() => medicalServiceRepository.getSpecialties()).thenAnswer((
+        _,
+      ) async {
         attempts++;
 
         if (attempts == 1) {
@@ -181,16 +187,14 @@ void main() {
         return specialties;
       });
 
-      final cubit = DoctorFormCubit(repository);
+      final cubit = createCubit();
       await cubit.initialize();
 
       await pumpScreen(tester, cubit: cubit);
 
       expect(find.byType(DoctorsErrorState), findsOneWidget);
 
-      final t = Translations.of(
-        tester.element(find.byType(DoctorFormScreen)),
-      );
+      final t = Translations.of(tester.element(find.byType(DoctorFormScreen)));
 
       await tester.tap(find.text(t.retry));
       await tester.pumpAndSettle();
@@ -205,37 +209,34 @@ void main() {
     testWidgets('does not display delete action in create mode', (
       tester,
     ) async {
-      await stubCreateMode();
+      stubCreateMode();
 
-      final cubit = DoctorFormCubit(repository);
+      final cubit = createCubit();
       await cubit.initialize();
 
       await pumpScreen(tester, cubit: cubit);
 
-      final t = Translations.of(
-        tester.element(find.byType(DoctorFormScreen)),
-      );
+      final t = Translations.of(tester.element(find.byType(DoctorFormScreen)));
 
       expect(find.text(t.deleteDoctor), findsNothing);
 
       await cubit.close();
     });
 
-    testWidgets('displays medical services empty message when no specialty '
-        'is selected', (tester) async {
-      await stubCreateMode();
+    testWidgets(
+      'displays medical services empty message when no specialty is selected',
+      (tester) async {
+        stubCreateMode();
 
-      final cubit = DoctorFormCubit(repository);
-      await cubit.initialize();
+        final cubit = createCubit();
+        await cubit.initialize();
 
-      await pumpScreen(tester, cubit: cubit);
+        await pumpScreen(tester, cubit: cubit);
 
-      expect(
-        find.text('Please select a specialty first.'),
-        findsOneWidget,
-      );
+        expect(find.text('Please select a specialty first.'), findsOneWidget);
 
-      await cubit.close();
-    });
+        await cubit.close();
+      },
+    );
   });
 }

@@ -1,4 +1,3 @@
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/data/model/appointment_model.dart';
@@ -7,8 +6,7 @@ import 'package:doctor_hunt/apps/features/patient/features/appointments/presenta
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAppointmentRepository extends Mock
-    implements AppointmentRepository {}
+class MockAppointmentRepository extends Mock implements AppointmentRepository {}
 
 void main() {
   late MockAppointmentRepository repository;
@@ -41,8 +39,9 @@ void main() {
       blocTest<AppointmentCubit, AppointmentState>(
         'emits Loading then Loaded when fetching succeeds',
         setUp: () {
-          when(() => repository.getMyAppointments())
-              .thenAnswer((_) async => appointments);
+          when(
+            () => repository.getMyAppointments(),
+          ).thenAnswer((_) async => appointments);
         },
         build: () => AppointmentCubit(repository),
         act: (cubit) => cubit.getMyAppointments(),
@@ -58,16 +57,13 @@ void main() {
       blocTest<AppointmentCubit, AppointmentState>(
         'emits Loading then Error when fetching fails',
         setUp: () {
-          when(() => repository.getMyAppointments()).thenThrow(
-            Exception('Failed to load appointments'),
-          );
+          when(
+            () => repository.getMyAppointments(),
+          ).thenThrow(Exception('Failed to load appointments'));
         },
         build: () => AppointmentCubit(repository),
         act: (cubit) => cubit.getMyAppointments(),
-        expect: () => [
-          const AppointmentLoading(),
-          isA<AppointmentError>(),
-        ],
+        expect: () => [const AppointmentLoading(), isA<AppointmentError>()],
         verify: (_) {
           verify(() => repository.getMyAppointments()).called(1);
         },
@@ -76,8 +72,9 @@ void main() {
       blocTest<AppointmentCubit, AppointmentState>(
         'emits Loaded with an empty list when no appointments exist',
         setUp: () {
-          when(() => repository.getMyAppointments())
-              .thenAnswer((_) async => <AppointmentModel>[]);
+          when(
+            () => repository.getMyAppointments(),
+          ).thenAnswer((_) async => <AppointmentModel>[]);
         },
         build: () => AppointmentCubit(repository),
         act: (cubit) => cubit.getMyAppointments(),
@@ -96,11 +93,14 @@ void main() {
             () => repository.cancelPatientAppointment('appointment-1'),
           ).thenAnswer((_) async {});
 
-          when(() => repository.getMyAppointments())
-              .thenAnswer((_) async => appointments);
+          when(
+            () => repository.getMyAppointments(),
+          ).thenAnswer((_) async => appointments);
         },
         build: () => AppointmentCubit(repository),
-        act: (cubit) => cubit.cancelAppointment('appointment-1'),
+        act: (cubit) async {
+          await cubit.cancelAppointment('appointment-1');
+        },
         expect: () => [
           const AppointmentLoading(),
           const AppointmentLoaded(appointments),
@@ -115,23 +115,66 @@ void main() {
       );
 
       blocTest<AppointmentCubit, AppointmentState>(
-        'emits Error when cancellation fails',
+        'does not emit a new state when cancellation fails',
         setUp: () {
           when(
             () => repository.cancelPatientAppointment('appointment-1'),
           ).thenThrow(Exception('Cancellation failed'));
         },
         build: () => AppointmentCubit(repository),
-        act: (cubit) => cubit.cancelAppointment('appointment-1'),
-        expect: () => [
-          isA<AppointmentError>(),
-        ],
+        act: (cubit) async {
+          await cubit.cancelAppointment('appointment-1');
+        },
+        expect: () => <AppointmentState>[],
         verify: (_) {
           verify(
             () => repository.cancelPatientAppointment('appointment-1'),
           ).called(1);
 
           verifyNever(() => repository.getMyAppointments());
+        },
+      );
+
+      blocTest<AppointmentCubit, AppointmentState>(
+        'keeps previous appointments when reloading after cancellation fails',
+        setUp: () {
+          var callCount = 0;
+
+          when(() => repository.getMyAppointments()).thenAnswer((_) async {
+            callCount++;
+
+            if (callCount == 1) {
+              return appointments;
+            }
+
+            throw Exception('Reload failed');
+          });
+
+          when(
+            () => repository.cancelPatientAppointment('appointment-1'),
+          ).thenAnswer((_) async {});
+        },
+        build: () => AppointmentCubit(repository),
+        act: (cubit) async {
+          await cubit.getMyAppointments();
+          await cubit.cancelAppointment('appointment-1');
+        },
+        expect: () => [
+          const AppointmentLoading(),
+          const AppointmentLoaded(appointments),
+          const AppointmentLoading(),
+          isA<AppointmentLoaded>().having(
+            (state) => state.refreshErrorCode,
+            'refreshErrorCode',
+            isNotNull,
+          ),
+        ],
+        verify: (_) {
+          verify(
+            () => repository.cancelPatientAppointment('appointment-1'),
+          ).called(1);
+
+          verify(() => repository.getMyAppointments()).called(2);
         },
       );
     });
@@ -189,9 +232,7 @@ void main() {
           doctorId: 'doctor-1',
           rating: 5,
         ),
-        expect: () => [
-          isA<AppointmentError>(),
-        ],
+        expect: () => [isA<AppointmentError>()],
       );
     });
 
@@ -208,16 +249,19 @@ void main() {
             ),
           ).thenAnswer((_) async {});
 
-          when(() => repository.getMyAppointments())
-              .thenAnswer((_) async => appointments);
+          when(
+            () => repository.getMyAppointments(),
+          ).thenAnswer((_) async => appointments);
         },
         build: () => AppointmentCubit(repository),
-        act: (cubit) => cubit.rateAppointment(
-          appointmentId: 'appointment-1',
-          doctorId: 'doctor-1',
-          rating: 4,
-          comment: 'Good experience',
-        ),
+        act: (cubit) async {
+          await cubit.rateAppointment(
+            appointmentId: 'appointment-1',
+            doctorId: 'doctor-1',
+            rating: 4,
+            comment: 'Good experience',
+          );
+        },
         expect: () => [
           const AppointmentLoading(),
           const AppointmentLoaded(appointments),
@@ -237,7 +281,7 @@ void main() {
       );
 
       blocTest<AppointmentCubit, AppointmentState>(
-        'emits Error when submitting rating fails',
+        'does not emit a new state when submitting rating fails',
         setUp: () {
           when(
             () => repository.submitReview(
@@ -249,21 +293,21 @@ void main() {
           ).thenThrow(Exception('Rating failed'));
         },
         build: () => AppointmentCubit(repository),
-        act: (cubit) => cubit.rateAppointment(
-          appointmentId: 'appointment-1',
-          doctorId: 'doctor-1',
-          rating: 4,
-        ),
-        expect: () => [
-          isA<AppointmentError>(),
-        ],
+        act: (cubit) async {
+          await cubit.rateAppointment(
+            appointmentId: 'appointment-1',
+            doctorId: 'doctor-1',
+            rating: 4,
+          );
+        },
+        expect: () => <AppointmentState>[],
         verify: (_) {
           verifyNever(() => repository.getMyAppointments());
         },
       );
 
       blocTest<AppointmentCubit, AppointmentState>(
-        'emits Error when reloading appointments after rating fails',
+        'emits Error when reloading appointments fails without cached data',
         setUp: () {
           when(
             () => repository.submitReview(
@@ -274,20 +318,77 @@ void main() {
             ),
           ).thenAnswer((_) async {});
 
-          when(() => repository.getMyAppointments()).thenThrow(
-            Exception('Reload failed'),
-          );
+          when(
+            () => repository.getMyAppointments(),
+          ).thenThrow(Exception('Reload failed'));
         },
         build: () => AppointmentCubit(repository),
-        act: (cubit) => cubit.rateAppointment(
-          appointmentId: 'appointment-1',
-          doctorId: 'doctor-1',
-          rating: 4,
-        ),
+        act: (cubit) async {
+          await cubit.rateAppointment(
+            appointmentId: 'appointment-1',
+            doctorId: 'doctor-1',
+            rating: 4,
+          );
+        },
+        expect: () => [const AppointmentLoading(), isA<AppointmentError>()],
+      );
+
+      blocTest<AppointmentCubit, AppointmentState>(
+        'keeps previous appointments when reloading after rating fails',
+        setUp: () {
+          var callCount = 0;
+
+          when(() => repository.getMyAppointments()).thenAnswer((_) async {
+            callCount++;
+
+            if (callCount == 1) {
+              return appointments;
+            }
+
+            throw Exception('Reload failed');
+          });
+
+          when(
+            () => repository.submitReview(
+              appointmentId: 'appointment-1',
+              doctorId: 'doctor-1',
+              rating: 4,
+              comment: null,
+            ),
+          ).thenAnswer((_) async {});
+        },
+        build: () => AppointmentCubit(repository),
+        act: (cubit) async {
+          await cubit.getMyAppointments();
+
+          await cubit.rateAppointment(
+            appointmentId: 'appointment-1',
+            doctorId: 'doctor-1',
+            rating: 4,
+          );
+        },
         expect: () => [
           const AppointmentLoading(),
-          isA<AppointmentError>(),
+          const AppointmentLoaded(appointments),
+          const AppointmentLoading(),
+          isA<AppointmentLoaded>().having(
+            (state) => state.refreshErrorCode,
+            'refreshErrorCode',
+            isNotNull,
+          ),
         ],
+        verify: (_) {
+          verify(
+            () => repository.submitReview(
+              appointmentId: 'appointment-1',
+              doctorId: 'doctor-1',
+              rating: 4,
+              comment: null,
+            ),
+          ).called(1);
+
+          verify(() => repository.getMyAppointments()).called(2);
+        },
       );
     });
   });

@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
+import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_state.dart';
@@ -7,10 +9,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DoctorFormCubit extends Cubit<DoctorFormState> {
   final DoctorRepository _repository;
+  final DoctorMedicalServiceRepository _medicalServiceRepository;
+  final DoctorManagementRepository _managementRepository;
+
+
 
   int _medicalServicesRequestId = 0;
 
-  DoctorFormCubit(this._repository) : super(const DoctorFormState());
+ DoctorFormCubit(
+  this._repository,
+  this._medicalServiceRepository,
+  this._managementRepository,
+) : super(const DoctorFormState());
 
   bool get isEditMode => state.doctor != null;
 
@@ -33,7 +43,8 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     );
 
     try {
-      final specialtiesFuture = _repository.getSpecialties();
+      final specialtiesFuture = _medicalServiceRepository.getSpecialties();
+
       final doctorFuture = doctorId != null
           ? _repository.getDoctorById(doctorId)
           : null;
@@ -46,8 +57,10 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
 
       if (doctor != null) {
         final results = await Future.wait([
-          _repository.getMedicalServicesBySpecialty(doctor.specialtyId),
-          _repository.getDoctorMedicalServiceIds(doctor.id),
+          _medicalServiceRepository.getMedicalServicesBySpecialty(
+            doctor.specialtyId,
+          ),
+          _medicalServiceRepository.getDoctorMedicalServiceIds(doctor.id),
         ]);
 
         services = results[0] as List;
@@ -79,8 +92,6 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     } catch (e) {
       if (isClosed || requestId != _medicalServicesRequestId) return;
 
-      
-
       emit(
         state.copyWith(
           status: DoctorFormStatus.failure,
@@ -108,9 +119,8 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     );
 
     try {
-      final services = await _repository.getMedicalServicesBySpecialty(
-        specialtyId,
-      );
+      final services = await _medicalServiceRepository
+          .getMedicalServicesBySpecialty(specialtyId);
 
       // Ignore outdated results if another specialty was selected meanwhile.
       if (isClosed ||
@@ -127,8 +137,6 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
       );
     } catch (e) {
       if (isClosed || requestId != _medicalServicesRequestId) return;
-
-      
 
       emit(
         state.copyWith(
@@ -217,7 +225,6 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     } catch (e) {
       if (isClosed) return;
 
-
       emit(
         state.copyWith(
           status: DoctorFormStatus.failure,
@@ -231,7 +238,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     required String fullName,
     required double fee,
   }) async {
-    final doctor = await _repository.createDoctor(
+    final doctor = await  _managementRepository.createDoctor(
       fullName: fullName,
       specialtyId: state.selectedSpecialtyId!,
       fee: fee,
@@ -241,7 +248,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     // Keep the created record if a subsequent operation fails.
     emit(state.copyWith(doctor: doctor));
 
-    await _repository.saveDoctorMedicalServices(
+    await _medicalServiceRepository.saveDoctorMedicalServices(
       doctorId: doctor.id,
       medicalServiceIds: state.selectedMedicalServiceIds,
     );
@@ -249,7 +256,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     final imageFile = state.selectedImageFile;
 
     if (imageFile != null) {
-      await _repository.uploadDoctorImage(
+      await _managementRepository.uploadDoctorImage(
         doctorId: doctor.id,
         file: imageFile,
         extension: state.imageExtension ?? 'jpg',
@@ -263,14 +270,14 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
   }) async {
     final doctor = state.doctor!;
 
-    await _repository.updateDoctor(
+    await _managementRepository.updateDoctor(
       doctorId: doctor.id,
       fullName: fullName,
       specialtyId: state.selectedSpecialtyId!,
       fee: fee,
     );
 
-    await _repository.saveDoctorMedicalServices(
+    await _medicalServiceRepository.saveDoctorMedicalServices(
       doctorId: doctor.id,
       medicalServiceIds: state.selectedMedicalServiceIds,
     );
@@ -279,7 +286,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     String? updatedImageUrl;
 
     if (imageFile != null) {
-      updatedImageUrl = await _repository.uploadDoctorImage(
+      updatedImageUrl = await _managementRepository.uploadDoctorImage(
         doctorId: doctor.id,
         file: imageFile,
         extension: state.imageExtension ?? 'jpg',
@@ -287,7 +294,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     }
 
     if (state.isActive != doctor.isActive) {
-      await _repository.updateDoctorStatus(
+      await _managementRepository.updateDoctorStatus(
         doctorId: doctor.id,
         isActive: state.isActive,
       );
@@ -322,7 +329,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     );
 
     try {
-      await _repository.deleteDoctor(doctor.id);
+      await _managementRepository.deleteDoctor(doctor.id);
 
       if (isClosed) return;
 
@@ -334,8 +341,6 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
       );
     } catch (e) {
       if (isClosed) return;
-
-     
 
       emit(
         state.copyWith(
