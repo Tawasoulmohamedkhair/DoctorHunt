@@ -1,0 +1,10 @@
+{
+    "configurations": [
+        {
+            "name": "Flutter (test\\apps\\features\\admin\\features\\appointments\\presentation\\screens\\admin_appointment_details_screen_test.dart)",
+            "type": "dart",
+            "request": "launch",
+            "program": "test\\apps\\features\\admin\\features\\appointments\\presentation\\screens\\admin_appointment_details_screen_test.dart"
+        }
+    ]
+}
