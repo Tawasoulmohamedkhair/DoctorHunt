@@ -1,7 +1,7 @@
 
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_status_badge.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_status_badge.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -81,10 +81,7 @@ void main() {
         ),
       );
 
-      expect(
-        textWidget.style?.color,
-        const Color(0xFFEF4444),
-      );
+      expect(textWidget.style?.color, AppColors.redaura);
     });
 
     testWidgets('uses expected active background color', (tester) async {
@@ -110,32 +107,21 @@ void main() {
       expect(decoration.color, AppColors.surfaceMint);
     });
 
-    testWidgets('uses expected inactive background color', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(isActive: false),
-      );
+testWidgets('uses expected inactive background color', (tester) async {
+      await tester.pumpWidget(buildTestWidget(isActive: false));
 
       final badgeContainer = tester.widget<Container>(
-        find.descendant(
-          of: find.byType(DoctorStatusBadge),
-          matching: find.byWidgetPredicate(
-            (widget) =>
-                widget is Container &&
-                widget.decoration is BoxDecoration &&
-                (widget.decoration as BoxDecoration).color ==
-                    const Color(0xFFFEECEC),
-          ),
-        ),
+        find
+            .descendant(
+              of: find.byType(DoctorStatusBadge),
+              matching: find.byType(Container),
+            )
+            .first,
       );
 
       final decoration = badgeContainer.decoration! as BoxDecoration;
 
-      expect(
-        decoration.color,
-        const Color(0xFFFEECEC),
-      );
+      expect(decoration.color, AppColors.surfaceSlate);
     });
 
     testWidgets('uses success color for active status dot', (
@@ -185,10 +171,7 @@ void main() {
 
       final decoration = dot.decoration! as BoxDecoration;
 
-      expect(
-        decoration.color,
-        const Color(0xFFEF4444),
-      );
+      expect(decoration.color, AppColors.redaura);
     });
 
   

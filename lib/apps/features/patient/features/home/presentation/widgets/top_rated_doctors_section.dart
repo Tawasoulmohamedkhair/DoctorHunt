@@ -38,9 +38,14 @@ class TopRatedDoctorsSection extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(t.topRatedDoctors, style: context.medium18textSecondary),
-              TextButton(
-                onPressed: onSeeAllTap,
-                child: Text(t.seeAll, style: context.light12textSub),
+              Row(
+                children: [
+                  TextButton(
+                    onPressed: onSeeAllTap,
+                    child: Text(t.seeall, style: context.regular12textSub),
+                  ),
+                  Icon(Icons.arrow_forward_ios, size: context.sp(16)),
+                ],
               ),
             ],
           ),
@@ -48,7 +53,7 @@ class TopRatedDoctorsSection extends StatelessWidget {
         SizedBox(
           height: context.height < 500 ? 175 : context.h(195),
           child: doctors.isEmpty
-              ? const Center(child: Text('Ù„Ø§ ÙŠÙˆØ¬Ø¯ Ø£Ø·Ø¨Ø§Ø¡ Ù„Ø¹Ø±Ø¶Ù‡Ù… Ø­Ø§Ù„ÙŠÙ‹Ø§'))
+              ? Center(child: Text(t.noTopRatedDoctors))
               : ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: context.w(16)),
@@ -87,7 +92,9 @@ class TopRatedDoctorsSection extends StatelessWidget {
                                         ? Icons.favorite
                                         : Icons.favorite_border,
                                     size: context.sp(17),
-                                    color: favorite ? AppColors.red : AppColors.borderMuted,
+                                    color: favorite
+                                        ? AppColors.red
+                                        : AppColors.borderMuted,
                                   ),
                                 ),
                                 Flexible(
@@ -149,5 +156,3 @@ class TopRatedDoctorsSection extends StatelessWidget {
     );
   }
 }
-
-

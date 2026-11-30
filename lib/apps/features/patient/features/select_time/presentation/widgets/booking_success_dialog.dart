@@ -4,6 +4,7 @@ import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class BookingSuccessDialog extends StatelessWidget {
   const BookingSuccessDialog({
@@ -18,12 +19,19 @@ class BookingSuccessDialog extends StatelessWidget {
   final DoctorModel doctor;
   final DateTime date;
   final String time;
-  final Object fee;
+  final num fee;
   final VoidCallback onDone;
 
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context);
+    final locale = TranslationProvider.of(context).flutterLocale.languageCode;
+
+    final formattedDate = DateFormat('dd MMM yyyy', locale).format(date);
+
+    final formattedFee = locale == 'ar'
+        ? '${fee.toStringAsFixed(3)} ر.ع.'
+        : 'OMR ${fee.toStringAsFixed(3)}';
 
     return AlertDialog(
       backgroundColor: AppColors.white,
@@ -39,12 +47,7 @@ class BookingSuccessDialog extends StatelessWidget {
             color: AppColors.primary,
             size: context.r(64),
           ),
-          SizedBox(height: context.h(16)),
-          // Text(
-          //   t.bookingSuccessful,
-          //   textAlign: TextAlign.center,
-          //   style: context.semiBoldPx20,
-          // ),
+
           SizedBox(height: context.h(20)),
           Text(
             doctor.fullName,
@@ -52,14 +55,11 @@ class BookingSuccessDialog extends StatelessWidget {
             style: context.semiBoldPx16,
           ),
           SizedBox(height: context.h(12)),
-          _DetailRow(
-            label: t.date,
-            value: '${date.day}/${date.month}/${date.year}',
-          ),
+          _DetailRow(label: t.date, value: formattedDate),
           SizedBox(height: context.h(10)),
           _DetailRow(label: t.time, value: time),
           SizedBox(height: context.h(10)),
-          _DetailRow(label: t.fee, value: fee.toString()),
+          _DetailRow(label: t.fee, value: formattedFee),
           SizedBox(height: context.h(24)),
           SizedBox(
             width: double.infinity,

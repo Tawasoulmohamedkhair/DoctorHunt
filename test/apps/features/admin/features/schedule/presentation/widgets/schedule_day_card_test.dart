@@ -1,6 +1,7 @@
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/clinic_operating_hours_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_state.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_day_card.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
@@ -8,17 +9,20 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final testDate = DateTime(2026, 10, 5); // Monday
+  final today = DateUtils.dateOnly(DateTime.now());
+  final yesterday = today.subtract(const Duration(days: 1));
+  final tomorrow = today.add(const Duration(days: 1));
 
-  final workingHours = [
-    const ClinicOperatingHoursModel(
-      dayOfWeek: 1,
+  final workingHours = List.generate(
+    7,
+    (index) => ClinicOperatingHoursModel(
+      dayOfWeek: index,
       shift: 'morning',
       startTime: '08:00',
       endTime: '14:00',
       isOpen: true,
     ),
-  ];
+  );
 
   final services = [
     const DoctorServiceModel(
@@ -28,41 +32,40 @@ void main() {
     ),
   ];
 
-  final availabilityRow = {
-    'work_date': '2026-10-05',
-    'shift': 'morning',
-    'start_time': '08:00:00',
-    'end_time': '14:30:00',
-    'medical_service_id': 'service-1',
-  };
+  final availabilityRow = ScheduleAvailabilityModel(
+    medicalServiceId: 'service-1',
+    workDate: today,
+    shift: 'morning',
+    startTime: '08:00:00',
+    endTime: '14:30:00',
+    slotDurationMinutes: 30,
+  );
 
   Widget buildTestWidget({
     DateTime? date,
     ScheduleState? state,
-    List<Map<String, dynamic>> sourceRows = const [],
+    List<ScheduleAvailabilityModel> sourceRows = const [],
     bool isPublished = false,
     bool isBusy = false,
     String weekdayLabel = 'Monday',
     VoidCallback? onAddWorkingDay,
-    ValueChanged<Map<String, dynamic>>? onRemoveDraftDay,
-    ValueChanged<Map<String, dynamic>>? onEditPublishedAvailability,
+    ValueChanged<ScheduleAvailabilityModel>? onRemoveDraftDay,
+    ValueChanged<ScheduleAvailabilityModel>? onEditPublishedAvailability,
   }) {
     return MaterialApp(
       home: TranslationProvider(
-        child: Builder(
-          builder: (context) => Scaffold(
-            body: ScheduleDayCard(
-              date: date ?? testDate,
-              state: state ?? const ScheduleState(),
-              sourceRows: sourceRows,
-              isPublished: isPublished,
-              isBusy: isBusy,
-              weekdayLabel: weekdayLabel,
-              onAddWorkingDay: onAddWorkingDay ?? () {},
-              onRemoveDraftDay: onRemoveDraftDay ?? (_) {},
-              onEditPublishedAvailability:
-                  onEditPublishedAvailability ?? (_) {},
-            ),
+        child: Scaffold(
+          body: ScheduleDayCard(
+            date: date ?? today,
+            state: state ?? const ScheduleState(),
+            sourceRows: sourceRows,
+            isPublished: isPublished,
+            isBusy: isBusy,
+            weekdayLabel: weekdayLabel,
+            onAddWorkingDay: onAddWorkingDay ?? () {},
+            onRemoveDraftDay: onRemoveDraftDay ?? (_) {},
+            onEditPublishedAvailability: onEditPublishedAvailability ?? (_) {},
+            onDeletePublishedAvailability: (_) {},
           ),
         ),
       ),
@@ -75,10 +78,12 @@ void main() {
 
   group('ScheduleDayCard', () {
     testWidgets('displays day number and weekday label', (tester) async {
-      await tester.pumpWidget(buildTestWidget(state: buildOpenState()));
+      await tester.pumpWidget(
+        buildTestWidget(state: buildOpenState(), weekdayLabel: 'Today'),
+      );
 
-      expect(find.text('5'), findsOneWidget);
-      expect(find.text('Monday'), findsOneWidget);
+      expect(find.text('${today.day}'), findsOneWidget);
+      expect(find.text('Today'), findsOneWidget);
     });
 
     testWidgets('displays closed label when clinic is closed', (tester) async {
@@ -90,14 +95,38 @@ void main() {
       expect(find.text(t.clinicClosed), findsOneWidget);
     });
 
-    testWidgets('displays add working day button when day is open and empty', (
+    testWidgets('displays add button when today is open and empty', (
       tester,
     ) async {
-      await tester.pumpWidget(buildTestWidget(state: buildOpenState()));
+      await tester.pumpWidget(
+        buildTestWidget(date: today, state: buildOpenState()),
+      );
 
       final t = Translations.of(tester.element(find.byType(ScheduleDayCard)));
 
       expect(find.text(t.addWorkingDay), findsOneWidget);
+    });
+
+    testWidgets('displays add button when future date is open and empty', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestWidget(date: tomorrow, state: buildOpenState()),
+      );
+
+      final t = Translations.of(tester.element(find.byType(ScheduleDayCard)));
+
+      expect(find.text(t.addWorkingDay), findsOneWidget);
+    });
+
+    testWidgets('hides add button when date is in the past', (tester) async {
+      await tester.pumpWidget(
+        buildTestWidget(date: yesterday, state: buildOpenState()),
+      );
+
+      final t = Translations.of(tester.element(find.byType(ScheduleDayCard)));
+
+      expect(find.text(t.addWorkingDay), findsNothing);
     });
 
     testWidgets('calls onAddWorkingDay when add button is tapped', (
@@ -107,6 +136,7 @@ void main() {
 
       await tester.pumpWidget(
         buildTestWidget(
+          date: today,
           state: buildOpenState(),
           onAddWorkingDay: () => called = true,
         ),
@@ -141,12 +171,69 @@ void main() {
       expect(find.text('Cardiology'), findsOneWidget);
     });
 
+    testWidgets('keeps existing availability visible for past dates', (
+      tester,
+    ) async {
+      final historicalRow = ScheduleAvailabilityModel(
+        medicalServiceId: 'service-1',
+        workDate: yesterday,
+        shift: 'morning',
+        startTime: '08:00:00',
+        endTime: '14:30:00',
+        slotDurationMinutes: 30,
+      );
+
+      await tester.pumpWidget(
+        buildTestWidget(
+          date: yesterday,
+          state: buildOpenState(),
+          sourceRows: [historicalRow],
+        ),
+      );
+
+      final t = Translations.of(tester.element(find.byType(ScheduleDayCard)));
+
+      expect(find.text(t.addWorkingDay), findsNothing);
+      expect(find.text('08:00 – 14:30'), findsOneWidget);
+      expect(find.text('Cardiology'), findsOneWidget);
+    });
+
+    testWidgets('keeps edit button visible for published past availability', (
+      tester,
+    ) async {
+      final historicalRow = ScheduleAvailabilityModel(
+        medicalServiceId: 'service-1',
+        workDate: yesterday,
+        shift: 'morning',
+        startTime: '08:00:00',
+        endTime: '14:30:00',
+        slotDurationMinutes: 30,
+      );
+
+      await tester.pumpWidget(
+        buildTestWidget(
+          date: yesterday,
+          state: buildOpenState(),
+          sourceRows: [historicalRow],
+          isPublished: true,
+        ),
+      );
+
+      final t = Translations.of(tester.element(find.byType(ScheduleDayCard)));
+
+      expect(find.text(t.addWorkingDay), findsNothing);
+      expect(find.byTooltip(t.editPublishedAvailability), findsOneWidget);
+    });
+
     testWidgets('formats availability time without seconds', (tester) async {
-      final row = {
-        ...availabilityRow,
-        'start_time': '09:05:00',
-        'end_time': '16:45:00',
-      };
+      final row = ScheduleAvailabilityModel(
+        medicalServiceId: 'service-1',
+        workDate: today,
+        shift: 'morning',
+        startTime: '09:05:00',
+        endTime: '16:45:00',
+        slotDurationMinutes: 30,
+      );
 
       await tester.pumpWidget(
         buildTestWidget(state: buildOpenState(), sourceRows: [row]),
@@ -158,7 +245,14 @@ void main() {
     testWidgets('displays fallback service name when service is missing', (
       tester,
     ) async {
-      final row = {...availabilityRow, 'medical_service_id': 'unknown-service'};
+      final row = ScheduleAvailabilityModel(
+        medicalServiceId: 'unknown-service',
+        workDate: today,
+        shift: 'morning',
+        startTime: '08:00:00',
+        endTime: '14:30:00',
+        slotDurationMinutes: 30,
+      );
 
       await tester.pumpWidget(
         buildTestWidget(state: buildOpenState(), sourceRows: [row]),
@@ -187,14 +281,16 @@ void main() {
     testWidgets('calls onEditPublishedAvailability with correct row', (
       tester,
     ) async {
-      Map<String, dynamic>? receivedRow;
+      ScheduleAvailabilityModel? receivedRow;
 
       await tester.pumpWidget(
         buildTestWidget(
           state: buildOpenState(),
           sourceRows: [availabilityRow],
           isPublished: true,
-          onEditPublishedAvailability: (row) => receivedRow = row,
+          onEditPublishedAvailability: (row) {
+            receivedRow = row;
+          },
         ),
       );
 
@@ -223,13 +319,15 @@ void main() {
     });
 
     testWidgets('calls onRemoveDraftDay with correct row', (tester) async {
-      Map<String, dynamic>? receivedRow;
+      ScheduleAvailabilityModel? receivedRow;
 
       await tester.pumpWidget(
         buildTestWidget(
           state: buildOpenState(),
           sourceRows: [availabilityRow],
-          onRemoveDraftDay: (row) => receivedRow = row,
+          onRemoveDraftDay: (row) {
+            receivedRow = row;
+          },
         ),
       );
 
@@ -238,30 +336,6 @@ void main() {
       await tester.tap(find.byTooltip(t.removeFromDraft));
 
       expect(receivedRow, availabilityRow);
-    });
-
-    testWidgets('disables edit button when busy', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          state: buildOpenState(),
-          sourceRows: [availabilityRow],
-          isPublished: true,
-          isBusy: true,
-        ),
-      );
-
-      final tooltip = Translations.of(
-        tester.element(find.byType(ScheduleDayCard)),
-      ).editPublishedAvailability;
-
-      final editButton = tester.widget<IconButton>(
-        find.ancestor(
-          of: find.byTooltip(tooltip),
-          matching: find.byType(IconButton),
-        ),
-      );
-
-      expect(editButton.onPressed, isNull);
     });
 
     testWidgets('disables edit button when busy', (tester) async {
@@ -314,13 +388,17 @@ void main() {
     testWidgets('does not display availability for another date', (
       tester,
     ) async {
+      final otherDateRow = ScheduleAvailabilityModel(
+        medicalServiceId: 'service-1',
+        workDate: tomorrow,
+        shift: 'morning',
+        startTime: '08:00:00',
+        endTime: '14:30:00',
+        slotDurationMinutes: 30,
+      );
+
       await tester.pumpWidget(
-        buildTestWidget(
-          state: buildOpenState(),
-          sourceRows: [
-            {...availabilityRow, 'work_date': '2026-10-06'},
-          ],
-        ),
+        buildTestWidget(state: buildOpenState(), sourceRows: [otherDateRow]),
       );
 
       expect(find.text('08:00 – 14:30'), findsNothing);
@@ -345,7 +423,14 @@ void main() {
     });
 
     testWidgets('uses night icon for evening shift', (tester) async {
-      final row = {...availabilityRow, 'shift': 'evening'};
+      final row = ScheduleAvailabilityModel(
+        medicalServiceId: 'service-1',
+        workDate: today,
+        shift: 'evening',
+        startTime: '16:00:00',
+        endTime: '22:00:00',
+        slotDurationMinutes: 30,
+      );
 
       await tester.pumpWidget(
         buildTestWidget(state: buildOpenState(), sourceRows: [row]),

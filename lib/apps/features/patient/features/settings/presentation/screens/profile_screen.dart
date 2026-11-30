@@ -1,4 +1,4 @@
-﻿import 'dart:io';
+import 'dart:io';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 
 import 'package:doctor_hunt/apps/core/di/injection.dart';
@@ -34,7 +34,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   bool _isLoading = true;
   bool _isSaving = false;
   bool _hasStartedProfileLoad = false;
-
 
   @override
   void didChangeDependencies() {
@@ -83,7 +82,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       _phoneController.text = profile.phone ?? '';
       _avatarUrl = profile.avatarUrl;
     } catch (error) {
-
       if (mounted) {
         _showMessage(t.unableToLoadProfile);
       }
@@ -110,7 +108,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _selectedImage = File(image.path);
       });
     } catch (error) {
-
       if (mounted) {
         _showMessage(t.unableToSelectImage);
       }
@@ -157,14 +154,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
 
       _showMessage(t.profileUpdatedSuccessfully);
-    
+
       Navigator.of(context).pop(true);
     } catch (error) {
-
       if (mounted) {
-        _showMessage(
-          t.unableToSaveProfile,
-        );
+        _showMessage(t.unableToSaveProfile);
       }
     } finally {
       if (mounted) {
@@ -195,7 +189,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             shape: AppImageShape.circle,
             fit: BoxFit.cover,
             backgroundColor: AppColors.lightGreys,
-            fallback: Icon(Icons.person, size: context.sp(64), color: AppColors.primary,
+            fallback: Icon(
+              Icons.person,
+              size: context.sp(64),
+              color: AppColors.primary,
             ),
           ),
           Positioned(
@@ -235,7 +232,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
           HeaderAppBar(
             title: Translations.of(context).profile,
             showAction: false,
-            titleStyle: context.mediumPx20.copyWith(fontSize: context.sp(20), color: AppColors.white),
+            titleStyle: context.mediumPx20.copyWith(
+              fontSize: context.sp(20),
+              color: AppColors.white,
+            ),
             onBackPressed: () => Navigator.of(context).pop(),
           ),
           SizedBox(height: context.h(12)),
@@ -262,7 +262,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Expanded(
                   child: _isLoading
                       ? const Center(
-                          child: CircularProgressIndicator(color: AppColors.primary,
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
                           ),
                         )
                       : SingleChildScrollView(
@@ -277,7 +278,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             children: [
                               Text(
                                 t.personalInformation,
-                                style: context.mediumPx18.copyWith(fontSize: context.sp(18), color: AppColors.textSecondary),
+                                style: context.mediumPx18.copyWith(
+                                  fontSize: context.sp(18),
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                               SizedBox(height: context.h(15)),
                               CustomAppTextField(
@@ -305,7 +309,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       )
                                     : Text(
                                         t.kContinue,
-                                        style: context.mediumPx18.copyWith(fontSize: context.sp(18)),
+                                        style: context.mediumPx18.copyWith(
+                                          fontSize: context.sp(18),
+                                        ),
                                       ),
                               ),
                             ],
@@ -320,4 +326,3 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 }
-

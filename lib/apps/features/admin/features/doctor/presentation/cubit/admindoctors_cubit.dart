@@ -16,10 +16,11 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
 
   Timer? _debounceTimer;
 
-  AdminDoctorsCubit(this._repository, this._managementRepository,
+  AdminDoctorsCubit(
+    this._repository,
+    this._managementRepository,
     this._medicalServiceRepository,
-  )
-    : super(const AdminDoctorsState());
+  ) : super(const AdminDoctorsState());
 
   Future<void> loadDoctors({bool isRefresh = false}) async {
     emit(
@@ -36,7 +37,6 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
       final results = await Future.wait<Object>([
         _repository.getDoctors(),
         _medicalServiceRepository.getSpecialties(),
-      
       ]);
 
       final doctors = results[0] as List<DoctorModel>;
@@ -96,37 +96,6 @@ class AdminDoctorsCubit extends Cubit<AdminDoctorsState> {
         clearErrorMessage: true,
       ),
     );
-  }
-
-  Future<void> toggleDoctorStatus({
-    required String doctorId,
-    required bool isActive,
-  }) async {
-    emit(state.copyWith(clearOperationError: true));
-
-    try {
-      await _managementRepository.updateDoctorStatus(
-        doctorId: doctorId,
-        isActive: isActive,
-      );
-      final updatedDoctors = state.doctors.map((doctor) {
-        if (doctor.id != doctorId) return doctor;
-
-        return doctor.copyWith(isActive: isActive);
-      }).toList();
-
-      emit(
-        state.copyWith(
-          doctors: updatedDoctors,
-          status: AdminDoctorsStatus.success,
-          clearErrorMessage: true,
-          clearOperationError: true,
-        ),
-      );
-    } catch (e) {
-      // Preserve the list and the current screen status.
-      emit(state.copyWith(operationErrorMessage: t.unableToUpdateDoctorStatus));
-    }
   }
 
   Future<void> deleteDoctor(String doctorId) async {

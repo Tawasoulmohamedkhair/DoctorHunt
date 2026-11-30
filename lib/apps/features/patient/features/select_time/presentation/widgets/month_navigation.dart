@@ -22,6 +22,8 @@ class MonthNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
 
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
     final monthNames = [
       t.january,
       t.february,
@@ -42,7 +44,7 @@ class MonthNavigation extends StatelessWidget {
       children: [
         IconButton(
           onPressed: canGoPrevious ? onPrevious : null,
-          icon: const Icon(Icons.chevron_left),
+          icon: Icon(isRtl ? Icons.chevron_right : Icons.chevron_left),
         ),
         Text(
           '${monthNames[month.month - 1]} ${month.year}',
@@ -50,7 +52,7 @@ class MonthNavigation extends StatelessWidget {
         ),
         IconButton(
           onPressed: canGoNext ? onNext : null,
-          icon: const Icon(Icons.chevron_right),
+          icon: Icon(isRtl ? Icons.chevron_left : Icons.chevron_right),
         ),
       ],
     );

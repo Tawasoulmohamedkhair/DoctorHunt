@@ -14,7 +14,7 @@ class AdminRepository {
     final user = _supabase.auth.currentUser;
 
     if (user == null) {
-      throw Exception('Admin is not authenticated');
+      throw const AuthException('Admin is not authenticated');
     }
 
     final profile = await _supabase
@@ -44,7 +44,7 @@ class AdminRepository {
     final user = _supabase.auth.currentUser;
 
     if (user == null) {
-      throw Exception('Admin is not authenticated');
+      throw const AuthException('Admin is not authenticated');
     }
 
     final timestamp = DateTime.now().millisecondsSinceEpoch;
@@ -72,8 +72,8 @@ class AdminRepository {
   }) async {
     final user = _supabase.auth.currentUser;
 
-    if (user == null) {
-      throw Exception('Admin is not authenticated');
+   if (user == null) {
+      throw const AuthException('Admin is not authenticated');
     }
 
     await _supabase

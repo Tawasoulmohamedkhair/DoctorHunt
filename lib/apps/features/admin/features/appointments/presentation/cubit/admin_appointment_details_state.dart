@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/model/admin_appointment_details_model.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class AdminAppointmentDetailsState extends Equatable {
@@ -7,18 +8,21 @@ abstract class AdminAppointmentDetailsState extends Equatable {
   List<Object?> get props => [];
 }
 
-class AdminAppointmentDetailsInitial extends AdminAppointmentDetailsState {
+class AdminAppointmentDetailsInitial
+    extends AdminAppointmentDetailsState {
   const AdminAppointmentDetailsInitial();
 }
 
-class AdminAppointmentDetailsLoading extends AdminAppointmentDetailsState {
+class AdminAppointmentDetailsLoading
+    extends AdminAppointmentDetailsState {
   const AdminAppointmentDetailsLoading();
 }
 
-class AdminAppointmentDetailsLoaded extends AdminAppointmentDetailsState {
-  const AdminAppointmentDetailsLoaded(this.appointment);
+class AdminAppointmentDetailsLoaded
+    extends AdminAppointmentDetailsState {
+  final AdminAppointmentDetailsModel appointment;
 
-  final Map<String, dynamic> appointment;
+  const AdminAppointmentDetailsLoaded(this.appointment);
 
   @override
   List<Object?> get props => [appointment];
@@ -26,18 +30,19 @@ class AdminAppointmentDetailsLoaded extends AdminAppointmentDetailsState {
 
 class AdminAppointmentDetailsActionLoading
     extends AdminAppointmentDetailsState {
-  const AdminAppointmentDetailsActionLoading(this.appointment);
+  final AdminAppointmentDetailsModel appointment;
 
-  final Map<String, dynamic> appointment;
+  const AdminAppointmentDetailsActionLoading(this.appointment);
 
   @override
   List<Object?> get props => [appointment];
 }
 
-class AdminAppointmentDetailsError extends AdminAppointmentDetailsState {
-  const AdminAppointmentDetailsError(this.message);
-
+class AdminAppointmentDetailsError
+    extends AdminAppointmentDetailsState {
   final String message;
+
+  const AdminAppointmentDetailsError(this.message);
 
   @override
   List<Object?> get props => [message];

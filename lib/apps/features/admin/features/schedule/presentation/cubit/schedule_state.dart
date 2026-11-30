@@ -11,6 +11,7 @@ enum ScheduleStatus {
   loaded,
   saving,
   publishing,
+  deleting,
   success,
   failure,
 }
@@ -21,6 +22,8 @@ class ScheduleState extends Equatable {
     this.selectedMonth,
     this.schedule,
     this.availability = const [],
+    this.draftRows = const [],
+    this.hasUnsavedChanges = false,
     this.services = const [],
     this.errorMessage,
     this.operatingHours = const [],
@@ -29,13 +32,20 @@ class ScheduleState extends Equatable {
   final ScheduleStatus status;
   final DateTime? selectedMonth;
   final DoctorScheduleModel? schedule;
+
+  // Availability loaded from the database.
   final List<ScheduleAvailabilityModel> availability;
+
+  // Editable draft rows managed by ScheduleCubit.
+  final List<ScheduleAvailabilityModel> draftRows;
+
+  final bool hasUnsavedChanges;
+
   final List<DoctorServiceModel> services;
   final String? errorMessage;
   final List<ClinicOperatingHoursModel> operatingHours;
 
   bool get isPublished => schedule?.isPublished ?? false;
-
   bool get isDraft => schedule?.isDraft ?? false;
 
   ScheduleState copyWith({
@@ -43,6 +53,8 @@ class ScheduleState extends Equatable {
     DateTime? selectedMonth,
     DoctorScheduleModel? schedule,
     List<ScheduleAvailabilityModel>? availability,
+    List<ScheduleAvailabilityModel>? draftRows,
+    bool? hasUnsavedChanges,
     List<DoctorServiceModel>? services,
     String? errorMessage,
     bool clearError = false,
@@ -54,6 +66,8 @@ class ScheduleState extends Equatable {
       selectedMonth: selectedMonth ?? this.selectedMonth,
       schedule: clearSchedule ? null : schedule ?? this.schedule,
       availability: availability ?? this.availability,
+      draftRows: draftRows ?? this.draftRows,
+      hasUnsavedChanges: hasUnsavedChanges ?? this.hasUnsavedChanges,
       services: services ?? this.services,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       operatingHours: operatingHours ?? this.operatingHours,
@@ -66,6 +80,8 @@ class ScheduleState extends Equatable {
     selectedMonth,
     schedule,
     availability,
+    draftRows,
+    hasUnsavedChanges,
     services,
     errorMessage,
     operatingHours,

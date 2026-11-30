@@ -29,10 +29,9 @@ class AuthRepository {
     required String email,
     required String password,
   }) async {
-    return await _supabase.auth.signInWithPassword(
-      email: email.trim(),
-      password: password,
-    );
+    return await _supabase.auth
+        .signInWithPassword(email: email.trim(), password: password)
+        .timeout(const Duration(seconds: 15));
   }
 
   // ---------------- SIGN UP ----------------

@@ -1,23 +1,40 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/model/admin_appointment_details_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/repository/admin_appointment_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAppointmentRepository extends Mock implements AppointmentRepository {}
+class MockAdminAppointmentRepository extends Mock
+    implements AdminAppointmentRepository {}
 
 void main() {
-  late MockAppointmentRepository repository;
+  late MockAdminAppointmentRepository repository;
 
-  final appointment = <String, dynamic>{
-    'id': 'appointment-1',
-    'status': 'upcoming',
-    'appointment_time': '2026-11-01T10:00:00',
-  };
+  const appointment = AdminAppointmentDetailsModel(
+    id: 'appointment-1',
+    status: 'upcoming',
+    appointmentTime: '2026-11-01T10:00:00',
+    patient: PatientDetailsModel(
+      fullName: 'Patient One',
+      email: 'patient@example.com',
+      phone: '123456789',
+    ),
+    doctor: DoctorDetailsModel(
+      fullName: 'Doctor One',
+      specialtyName: 'Cardiology',
+    ),
+    availability: AppointmentAvailabilityModel(
+      workDate: '2026-11-01',
+      shift: 'morning',
+      startTime: '09:00:00',
+      endTime: '12:00:00',
+    ),
+  );
 
   setUp(() {
-    repository = MockAppointmentRepository();
+    repository = MockAdminAppointmentRepository();
   });
 
   group('AdminAppointmentDetailsCubit', () {
@@ -26,7 +43,7 @@ void main() {
         'emits loading and loaded when appointment is found',
         build: () {
           when(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).thenAnswer((_) async => appointment);
 
           return AdminAppointmentDetailsCubit(repository);
@@ -42,7 +59,7 @@ void main() {
         ],
         verify: (_) {
           verify(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).called(1);
         },
       );
@@ -51,7 +68,7 @@ void main() {
         'emits error when appointment is not found',
         build: () {
           when(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).thenAnswer((_) async => null);
 
           return AdminAppointmentDetailsCubit(repository);
@@ -71,7 +88,7 @@ void main() {
         'emits error when loading appointment fails',
         build: () {
           when(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).thenThrow(Exception('Failed to load appointment'));
 
           return AdminAppointmentDetailsCubit(repository);
@@ -93,16 +110,16 @@ void main() {
         'cancels appointment and reloads its details successfully',
         build: () {
           when(
-            () => repository.cancelAdminAppointment('appointment-1'),
+            () => repository.cancelAppointment('appointment-1'),
           ).thenAnswer((_) async {});
 
           when(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).thenAnswer((_) async => appointment);
 
           return AdminAppointmentDetailsCubit(repository);
         },
-        seed: () => AdminAppointmentDetailsLoaded(appointment),
+        seed: () => const AdminAppointmentDetailsLoaded(appointment),
         act: (cubit) => cubit.cancelAppointment('appointment-1'),
         expect: () => [
           isA<AdminAppointmentDetailsActionLoading>().having(
@@ -118,12 +135,10 @@ void main() {
           ),
         ],
         verify: (_) {
-          verify(
-            () => repository.cancelAdminAppointment('appointment-1'),
-          ).called(1);
+          verify(() => repository.cancelAppointment('appointment-1')).called(1);
 
           verify(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).called(1);
         },
       );
@@ -132,12 +147,12 @@ void main() {
         'emits error when cancellation fails',
         build: () {
           when(
-            () => repository.cancelAdminAppointment('appointment-1'),
+            () => repository.cancelAppointment('appointment-1'),
           ).thenThrow(Exception('Cancellation failed'));
 
           return AdminAppointmentDetailsCubit(repository);
         },
-        seed: () => AdminAppointmentDetailsLoaded(appointment),
+        seed: () => const AdminAppointmentDetailsLoaded(appointment),
         act: (cubit) => cubit.cancelAppointment('appointment-1'),
         expect: () => [
           isA<AdminAppointmentDetailsActionLoading>(),
@@ -148,27 +163,35 @@ void main() {
           ),
         ],
         verify: (_) {
-          verify(
-            () => repository.cancelAdminAppointment('appointment-1'),
-          ).called(1);
+          verify(() => repository.cancelAppointment('appointment-1')).called(1);
 
-          verifyNever(
-            () => repository.getAdminAppointmentById('appointment-1'),
-          );
+          verifyNever(() => repository.getAppointmentById('appointment-1'));
         },
       );
 
       blocTest<AdminAppointmentDetailsCubit, AdminAppointmentDetailsState>(
         'does not cancel appointment when status is not upcoming',
         build: () => AdminAppointmentDetailsCubit(repository),
-        seed: () => AdminAppointmentDetailsLoaded({
-          ...appointment,
-          'status': 'completed',
-        }),
+        seed: () => const AdminAppointmentDetailsLoaded(
+          AdminAppointmentDetailsModel(
+            id: 'appointment-1',
+            status: 'completed',
+            patient: PatientDetailsModel(
+              fullName: 'Patient One',
+              email: 'patient@example.com',
+              phone: '123456789',
+            ),
+            doctor: DoctorDetailsModel(
+              fullName: 'Doctor One',
+              specialtyName: 'Cardiology',
+            ),
+            availability: AppointmentAvailabilityModel(),
+          ),
+        ),
         act: (cubit) => cubit.cancelAppointment('appointment-1'),
         expect: () => [],
         verify: (_) {
-          verifyNever(() => repository.cancelAdminAppointment(any()));
+          verifyNever(() => repository.cancelAppointment(any()));
         },
       );
 
@@ -178,7 +201,7 @@ void main() {
         act: (cubit) => cubit.cancelAppointment('appointment-1'),
         expect: () => [],
         verify: (_) {
-          verifyNever(() => repository.cancelAdminAppointment(any()));
+          verifyNever(() => repository.cancelAppointment(any()));
         },
       );
     });
@@ -188,16 +211,16 @@ void main() {
         'completes appointment and reloads its details successfully',
         build: () {
           when(
-            () => repository.completeAdminAppointment('appointment-1'),
+            () => repository.completeAppointment('appointment-1'),
           ).thenAnswer((_) async {});
 
           when(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).thenAnswer((_) async => appointment);
 
           return AdminAppointmentDetailsCubit(repository);
         },
-        seed: () => AdminAppointmentDetailsLoaded(appointment),
+        seed: () => const AdminAppointmentDetailsLoaded(appointment),
         act: (cubit) => cubit.completeAppointment('appointment-1'),
         expect: () => [
           isA<AdminAppointmentDetailsActionLoading>().having(
@@ -214,11 +237,11 @@ void main() {
         ],
         verify: (_) {
           verify(
-            () => repository.completeAdminAppointment('appointment-1'),
+            () => repository.completeAppointment('appointment-1'),
           ).called(1);
 
           verify(
-            () => repository.getAdminAppointmentById('appointment-1'),
+            () => repository.getAppointmentById('appointment-1'),
           ).called(1);
         },
       );
@@ -227,12 +250,12 @@ void main() {
         'emits error when completing appointment fails',
         build: () {
           when(
-            () => repository.completeAdminAppointment('appointment-1'),
+            () => repository.completeAppointment('appointment-1'),
           ).thenThrow(Exception('Completion failed'));
 
           return AdminAppointmentDetailsCubit(repository);
         },
-        seed: () => AdminAppointmentDetailsLoaded(appointment),
+        seed: () => const AdminAppointmentDetailsLoaded(appointment),
         act: (cubit) => cubit.completeAppointment('appointment-1'),
         expect: () => [
           isA<AdminAppointmentDetailsActionLoading>(),
@@ -244,26 +267,36 @@ void main() {
         ],
         verify: (_) {
           verify(
-            () => repository.completeAdminAppointment('appointment-1'),
+            () => repository.completeAppointment('appointment-1'),
           ).called(1);
 
-          verifyNever(
-            () => repository.getAdminAppointmentById('appointment-1'),
-          );
+          verifyNever(() => repository.getAppointmentById('appointment-1'));
         },
       );
 
       blocTest<AdminAppointmentDetailsCubit, AdminAppointmentDetailsState>(
         'does not complete appointment when status is not upcoming',
         build: () => AdminAppointmentDetailsCubit(repository),
-        seed: () => AdminAppointmentDetailsLoaded({
-          ...appointment,
-          'status': 'cancelled',
-        }),
+        seed: () => const AdminAppointmentDetailsLoaded(
+          AdminAppointmentDetailsModel(
+            id: 'appointment-1',
+            status: 'cancelled',
+            patient: PatientDetailsModel(
+              fullName: 'Patient One',
+              email: 'patient@example.com',
+              phone: '123456789',
+            ),
+            doctor: DoctorDetailsModel(
+              fullName: 'Doctor One',
+              specialtyName: 'Cardiology',
+            ),
+            availability: AppointmentAvailabilityModel(),
+          ),
+        ),
         act: (cubit) => cubit.completeAppointment('appointment-1'),
         expect: () => [],
         verify: (_) {
-          verifyNever(() => repository.completeAdminAppointment(any()));
+          verifyNever(() => repository.completeAppointment(any()));
         },
       );
 
@@ -273,7 +306,7 @@ void main() {
         act: (cubit) => cubit.completeAppointment('appointment-1'),
         expect: () => [],
         verify: (_) {
-          verifyNever(() => repository.completeAdminAppointment(any()));
+          verifyNever(() => repository.completeAppointment(any()));
         },
       );
     });

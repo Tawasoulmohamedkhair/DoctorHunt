@@ -18,6 +18,7 @@ import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class SettingScreen extends StatelessWidget {
   const SettingScreen({super.key});
@@ -79,7 +80,6 @@ class _SettingScreenViewState extends State<_SettingScreenView> {
 
       _showMessage(t.passwordResetInstructionsSent);
     } catch (error) {
-
       if (!mounted) return;
 
       _showMessage(t.unableToSendPasswordResetEmail);
@@ -90,6 +90,14 @@ class _SettingScreenViewState extends State<_SettingScreenView> {
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  Future<void> _changeLanguage(AppLocale locale) async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setString('app_locale', locale.languageTag);
+
+    await LocaleSettings.setLocale(locale);
   }
 
   void _showLanguageDialog() {
@@ -105,16 +113,22 @@ class _SettingScreenViewState extends State<_SettingScreenView> {
             children: [
               ListTile(
                 title: Text(t.english),
-                onTap: () {
-                  LocaleSettings.setLocale(AppLocale.en);
-                  Navigator.pop(dialogContext);
+                onTap: () async {
+                  await _changeLanguage(AppLocale.en);
+
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                  }
                 },
               ),
               ListTile(
                 title: Text(t.arabic),
-                onTap: () {
-                  LocaleSettings.setLocale(AppLocale.ar);
-                  Navigator.pop(dialogContext);
+                onTap: () async {
+                  await _changeLanguage(AppLocale.ar);
+
+                  if (dialogContext.mounted) {
+                    Navigator.pop(dialogContext);
+                  }
                 },
               ),
             ],
@@ -158,7 +172,8 @@ class _SettingScreenViewState extends State<_SettingScreenView> {
                         context.h(16),
                       ),
                       child: Align(
-                        alignment: Alignment.centerLeft,
+                        alignment: AlignmentDirectional.centerStart,
+
                         child: Text(
                           t.settings,
                           style: context.mediumPx18.copyWith(

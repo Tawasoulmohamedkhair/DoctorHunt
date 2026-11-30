@@ -122,10 +122,8 @@ class PrivacyPolicyScreen extends StatelessWidget {
           Text(
             title,
             textAlign: TextAlign.start,
-            style: context.boldPx18.copyWith(
-              fontSize: context.sp(18),
-              color: AppColors.textPlaceholder,
-            ),
+
+            style: context.boldPx16,
           ),
           SizedBox(height: context.h(10)),
           _buildParagraph(context, body),

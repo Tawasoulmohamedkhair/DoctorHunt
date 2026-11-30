@@ -100,7 +100,7 @@ class ScheduleRepository {
     );
 
     if (response is! String || response.isEmpty) {
-      throw Exception('The database did not return a valid schedule ID.');
+      throw StateError('The database did not return a valid schedule ID.');
     }
 
     return response;
@@ -113,7 +113,7 @@ class ScheduleRepository {
     );
 
     if (response != scheduleId) {
-      throw Exception('The database did not confirm schedule publication.');
+      throw StateError('The database did not confirm schedule publication.');
     }
   }
 
@@ -140,7 +140,7 @@ class ScheduleRepository {
     );
 
     if (response != availabilityId) {
-      throw Exception('The database did not confirm the availability update.');
+      throw StateError('The database did not confirm the availability update.');
     }
   }
 
@@ -169,10 +169,26 @@ class ScheduleRepository {
     );
 
     if (response is! String || response.isEmpty) {
-      throw Exception('The database did not return a valid availability ID.');
+      throw StateError('The database did not return a valid availability ID.');
     }
 
     return response;
+  }
+
+  Future<void> deletePublishedAvailability(String availabilityId) async {
+    try {
+      final response = await _client
+          .from('doctor_availability')
+          .delete()
+          .eq('id', availabilityId)
+          .select('id');
+
+      if (response.isEmpty) {
+        throw StateError('No availability was deleted.');
+      }
+    } catch (error) {
+      rethrow;
+    }
   }
 
   Future<List<ClinicOperatingHoursModel>> getClinicOperatingHours() async {

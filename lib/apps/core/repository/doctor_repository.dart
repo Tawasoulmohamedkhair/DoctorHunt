@@ -1,6 +1,7 @@
 import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/core/models/clinic_location_model.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/features/patient/features/doctor_details/data/model/review_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 class DoctorRepository {
@@ -128,7 +129,7 @@ class DoctorRepository {
     return services;
   }
 
-  Future<List<Map<String, dynamic>>> getDoctorReviews(
+  Future<List<ReviewModel>> getDoctorReviews(
     String doctorId, {
     int limit = 10,
   }) async {
@@ -154,8 +155,8 @@ class DoctorRepository {
         .order('created_at', ascending: false)
         .limit(limit);
 
-    return (response as List)
-        .map((review) => Map<String, dynamic>.from(review))
+    return response
+        .map((review) => ReviewModel.fromMap(Map<String, dynamic>.from(review)))
         .toList();
   }
 }

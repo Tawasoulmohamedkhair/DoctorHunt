@@ -1,4 +1,7 @@
+import 'package:doctor_hunt/apps/core/helper/medical_service_localization.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/clinic_operating_hours_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -20,8 +23,8 @@ class EditPublishedAvailabilityDialog extends StatefulWidget {
   });
 
   final DateTime date;
-  final List<Map<String, dynamic>> services;
-  final List<Map<String, dynamic>> availableShifts;
+  final List<DoctorServiceModel> services;
+  final List<ClinicOperatingHoursModel> availableShifts;
 
   final String initialServiceId;
   final String initialShift;
@@ -30,7 +33,7 @@ class EditPublishedAvailabilityDialog extends StatefulWidget {
 
   final String Function(int weekday) weekdayName;
   final String Function(String shift) shiftLabel;
-  final String Function(dynamic time) formatTime;
+  final String Function(String time) formatTime;
   final void Function(String message) onValidationError;
 
   @override
@@ -80,6 +83,12 @@ class _EditPublishedAvailabilityDialogState
         '${match.group(2)}';
   }
 
+  ClinicOperatingHoursModel get _selectedShiftHours {
+    return widget.availableShifts.firstWhere(
+      (item) => item.shift == selectedShift,
+    );
+  }
+
   void _save() {
     final start = _normalizeTime(startController.text);
     final end = _normalizeTime(endController.text);
@@ -89,12 +98,10 @@ class _EditPublishedAvailabilityDialogState
       return;
     }
 
-    final hours = widget.availableShifts.firstWhere(
-      (item) => item['shift'].toString() == selectedShift,
-    );
+    final hours = _selectedShiftHours;
 
-    final clinicStart = widget.formatTime(hours['start_time']);
-    final clinicEnd = widget.formatTime(hours['end_time']);
+    final clinicStart = widget.formatTime(hours.startTime);
+    final clinicEnd = widget.formatTime(hours.endTime);
 
     if (start.compareTo(clinicStart) < 0 || end.compareTo(clinicEnd) > 0) {
       widget.onValidationError(t.timesOutsideClinicHours);
@@ -111,9 +118,7 @@ class _EditPublishedAvailabilityDialogState
 
   @override
   Widget build(BuildContext context) {
-    final shiftHours = widget.availableShifts.firstWhere(
-      (item) => item['shift'].toString() == selectedShift,
-    );
+    final shiftHours = _selectedShiftHours;
 
     return AlertDialog(
       title: Text(
@@ -130,15 +135,12 @@ class _EditPublishedAvailabilityDialogState
               isExpanded: true,
               decoration: InputDecoration(labelText: t.medicalService),
               items: widget.services.map((service) {
-                final data = service['medical_services'];
-
-                final name = data is Map
-                    ? data['name']?.toString() ?? t.medicalService
-                    : t.medicalService;
-
                 return DropdownMenuItem<String>(
-                  value: service['medical_service_id'].toString(),
-                  child: Text(name, overflow: TextOverflow.ellipsis),
+                  value: service.medicalServiceId,
+                  child: Text(
+                    localizeMedicalService(context, service.name),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 );
               }).toList(),
               onChanged: (value) {
@@ -155,11 +157,9 @@ class _EditPublishedAvailabilityDialogState
               isExpanded: true,
               decoration: InputDecoration(labelText: t.shift),
               items: widget.availableShifts.map((item) {
-                final shift = item['shift'].toString();
-
                 return DropdownMenuItem<String>(
-                  value: shift,
-                  child: Text(widget.shiftLabel(shift)),
+                  value: item.shift,
+                  child: Text(widget.shiftLabel(item.shift)),
                 );
               }).toList(),
               onChanged: (value) {
@@ -173,8 +173,8 @@ class _EditPublishedAvailabilityDialogState
             const SizedBox(height: 12),
             Text(
               '${t.clinicHours}: '
-              '${widget.formatTime(shiftHours['start_time'])} – '
-              '${widget.formatTime(shiftHours['end_time'])}',
+              '${widget.formatTime(shiftHours.startTime)} – '
+              '${widget.formatTime(shiftHours.endTime)}',
               style: context.regularPx12.copyWith(color: AppColors.black),
             ),
             const SizedBox(height: 12),

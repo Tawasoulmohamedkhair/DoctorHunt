@@ -5,9 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('localizeSpecialty', () {
-    testWidgets('returns the translated name for each supported specialty', (
+    testWidgets('returns translated name for each supported specialty', (
       tester,
     ) async {
+      late BuildContext context;
       late Translations translations;
 
       await tester.pumpWidget(
@@ -15,8 +16,9 @@ void main() {
           child: Directionality(
             textDirection: TextDirection.ltr,
             child: Builder(
-              builder: (context) {
-                translations = Translations.of(context);
+              builder: (builderContext) {
+                context = builderContext;
+                translations = Translations.of(builderContext);
                 return const SizedBox.shrink();
               },
             ),
@@ -24,17 +26,12 @@ void main() {
         ),
       );
 
-      final context = tester.element(find.byType(SizedBox));
-
       final specialties = <String, String>{
-        'cardiology': translations.cardiology,
-        'dentistry': translations.dentistry,
-        'dermatology': translations.dermatology,
-        'general medicine': translations.generalMedicine,
-        'internal medicine': translations.internalMedicine,
-        'neurology': translations.neurology,
-        'ophthalmology': translations.ophthalmology,
-        'pediatrics': translations.pediatrics,
+        'General Surgery': translations.generalSurgery,
+        'Internal Medicine': translations.internalMedicine,
+        'Obstetrics and Gynecology': translations.obstetricsAndGynecology,
+        'Orthopedics and Trauma': translations.orthopedicsAndTrauma,
+        'Pediatrics': translations.pediatrics,
       };
 
       for (final entry in specialties.entries) {
@@ -47,46 +44,52 @@ void main() {
     });
 
     testWidgets('ignores leading and trailing whitespace', (tester) async {
+      late BuildContext context;
+      late Translations translations;
+
       await tester.pumpWidget(
         TranslationProvider(
           child: Directionality(
             textDirection: TextDirection.ltr,
-
             child: Builder(
-              builder: (context) =>
-                  Text(localizeSpecialty(context, '  cardiology  ')),
+              builder: (builderContext) {
+                context = builderContext;
+                translations = Translations.of(builderContext);
+                return const SizedBox.shrink();
+              },
             ),
           ),
         ),
       );
 
-      final context = tester.element(find.byType(Text));
-
       expect(
-        localizeSpecialty(context, '  cardiology  '),
-        Translations.of(context).cardiology,
+        localizeSpecialty(context, '  general surgery  '),
+        translations.generalSurgery,
       );
     });
 
     testWidgets('ignores letter case', (tester) async {
+      late BuildContext context;
+      late Translations translations;
+
       await tester.pumpWidget(
         TranslationProvider(
           child: Directionality(
             textDirection: TextDirection.ltr,
-
             child: Builder(
-              builder: (context) =>
-                  Text(localizeSpecialty(context, 'CARDIOLOGY')),
+              builder: (builderContext) {
+                context = builderContext;
+                translations = Translations.of(builderContext);
+                return const SizedBox.shrink();
+              },
             ),
           ),
         ),
       );
 
-      final context = tester.element(find.byType(Text));
-
       expect(
-        localizeSpecialty(context, 'CARDIOLOGY'),
-        Translations.of(context).cardiology,
+        localizeSpecialty(context, 'GENERAL SURGERY'),
+        translations.generalSurgery,
       );
     });
 
@@ -94,21 +97,21 @@ void main() {
       tester,
     ) async {
       const specialtyName = 'Plastic Surgery';
+      late BuildContext context;
 
       await tester.pumpWidget(
         TranslationProvider(
-          child:  Directionality(
-                        textDirection: TextDirection.ltr,
-
+          child: Directionality(
+            textDirection: TextDirection.ltr,
             child: Builder(
-              builder: (context) =>
-                  Text(localizeSpecialty(context, specialtyName)),
+              builder: (builderContext) {
+                context = builderContext;
+                return const SizedBox.shrink();
+              },
             ),
           ),
         ),
       );
-
-      final context = tester.element(find.byType(Text));
 
       expect(localizeSpecialty(context, specialtyName), specialtyName);
     });

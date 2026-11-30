@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/helper/specialty_search_localization.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
 import 'package:equatable/equatable.dart';
@@ -22,28 +23,6 @@ class AdminDoctorsState extends Equatable {
     this.errorMessage,
     this.operationErrorMessage,
   });
-  // List<DoctorModel> get filteredDoctors {
-  //   var result = doctors;
-
-  //   if (selectedSpecialtyId != null) {
-  //     result = result
-  //         .where((doctor) => doctor.specialtyId == selectedSpecialtyId)
-  //         .toList();
-  //   }
-
-  //   final query = searchQuery.trim().toLowerCase();
-
-  //   if (query.isNotEmpty) {
-  //     result = result.where((doctor) {
-  //       final name = doctor.fullName.toLowerCase();
-  //       final specialty = doctor.specialtyName.toLowerCase();
-
-  //       return name.contains(query) || specialty.contains(query);
-  //     }).toList();
-  //   }
-
-  //   return result;
-  // }
 
   List<DoctorModel> get filteredDoctors {
     var result = doctors;
@@ -62,7 +41,9 @@ class AdminDoctorsState extends Equatable {
             .first
             .toLowerCase();
 
-        final specialty = doctor.specialtyName.toLowerCase();
+        final specialty = localizeSpecialtyForSearch(
+          doctor.specialtyName,
+        ).trim().toLowerCase();
 
         return firstName.contains(searchQuery) ||
             specialty.contains(searchQuery);

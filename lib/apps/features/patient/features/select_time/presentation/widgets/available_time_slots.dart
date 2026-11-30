@@ -37,6 +37,7 @@ class AvailableTimeSlots extends StatelessWidget {
           ),
           selected: isSelected,
           onSelected: (_) => onSlotSelected(slot),
+
           selectedColor: AppColors.primary,
           backgroundColor: AppColors.white,
           side: BorderSide(

@@ -24,7 +24,7 @@ class AppointmentRepository {
     );
 
     if (result == null || result.toString().isEmpty) {
-      throw Exception('Booking was not confirmed.');
+      throw StateError('Booking was not confirmed.');
     }
 
     return result.toString();
@@ -92,62 +92,6 @@ class AppointmentRepository {
     );
   }
 
-  // ─────────────────────────────────────────────
-  // Admin
-  // ─────────────────────────────────────────────
-
-  Future<List<Map<String, dynamic>>> getAdminAppointments() async {
-    final response = await _supabase
-        .from('appointments')
-        .select('''
-          id,
-          patient_id,
-          availability_id,
-          appointment_time,
-          fee_at_booking,
-          status,
-          created_at,
-          patients!appointments_patient_id_fkey!inner (
-            user_id,
-            users!patients_user_id_fkey!inner (
-              id,
-              full_name,
-              email,
-              phone,
-              avatar_url
-            )
-          ),
-          doctor_availability!appointments_availability_id_fkey!inner (
-            work_date,
-            shift,
-            start_time,
-            end_time,
-            doctors!inner (
-              id,
-              full_name,
-              image_url,
-              specialties (
-                name
-              )
-            ),
-            medical_services (
-              id,
-              name
-            )
-          )
-        ''')
-        .order('created_at', ascending: false);
-
-    return List<Map<String, dynamic>>.from(response);
-  }
-
-  Future<void> cancelAdminAppointment(String appointmentId) async {
-    await _supabase.rpc(
-      'admin_cancel_appointment',
-      params: {'p_appointment_id': appointmentId},
-    );
-  }
-
   Future<void> submitReview({
     required String appointmentId,
     required String doctorId,
@@ -173,13 +117,6 @@ class AppointmentRepository {
           ? null
           : comment.trim(),
     });
-  }
-
-  Future<void> completeAdminAppointment(String appointmentId) async {
-    await _supabase.rpc(
-      'admin_complete_appointment',
-      params: {'p_appointment_id': appointmentId},
-    );
   }
 
   Future<Map<String, dynamic>?> getAdminAppointmentById(

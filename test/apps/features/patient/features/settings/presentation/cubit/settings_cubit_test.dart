@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/models/user_model.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
 import 'package:doctor_hunt/apps/features/patient/features/settings/presentation/cubit/settings_cubit.dart';
@@ -45,7 +46,11 @@ void main() {
               'profileStatus',
               SettingsProfileStatus.loading,
             )
-            .having((state) => state.errorMessage, 'errorMessage', isNull),
+            .having(
+              (state) => state.profileErrorCode,
+              'profileErrorCode',
+              isNull,
+            ),
         isA<SettingsState>()
             .having(
               (state) => state.profileStatus,
@@ -63,7 +68,11 @@ void main() {
               'avatarUrl',
               'https://example.com/avatar.png',
             )
-            .having((state) => state.errorMessage, 'errorMessage', isNull),
+            .having(
+              (state) => state.profileErrorCode,
+              'profileErrorCode',
+              isNull,
+            ),
       ],
       verify: (_) {
         verify(() => authRepository.getCurrentUserProfile()).called(1);
@@ -71,7 +80,7 @@ void main() {
     );
 
     blocTest<SettingsCubit, SettingsState>(
-      'emits failure when profile is null',
+      'emits failure with notFound when profile is null',
       build: () {
         when(
           () => authRepository.getCurrentUserProfile(),
@@ -93,15 +102,15 @@ void main() {
               SettingsProfileStatus.failure,
             )
             .having(
-              (state) => state.errorMessage,
-              'errorMessage',
-              'Unable to load the current user profile.',
+              (state) => state.profileErrorCode,
+              'profileErrorCode',
+              AppErrorCode.notFound,
             ),
       ],
     );
 
     blocTest<SettingsCubit, SettingsState>(
-      'emits failure when loading profile throws an exception',
+      'emits failure with unexpected when loading profile throws an exception',
       build: () {
         when(
           () => authRepository.getCurrentUserProfile(),
@@ -123,9 +132,9 @@ void main() {
               SettingsProfileStatus.failure,
             )
             .having(
-              (state) => state.errorMessage,
-              'errorMessage',
-              'Exception: Profile loading failed',
+              (state) => state.profileErrorCode,
+              'profileErrorCode',
+              AppErrorCode.unexpected,
             ),
       ],
     );
@@ -141,13 +150,11 @@ void main() {
       },
       act: (cubit) => cubit.logOut(),
       expect: () => [
-        isA<SettingsState>()
-            .having(
-              (state) => state.logoutStatus,
-              'logoutStatus',
-              SettingsLogoutStatus.loading,
-            )
-            .having((state) => state.errorMessage, 'errorMessage', isNull),
+        isA<SettingsState>().having(
+          (state) => state.logoutStatus,
+          'logoutStatus',
+          SettingsLogoutStatus.loading,
+        ),
         isA<SettingsState>().having(
           (state) => state.logoutStatus,
           'logoutStatus',
@@ -175,22 +182,16 @@ void main() {
           'logoutStatus',
           SettingsLogoutStatus.loading,
         ),
-        isA<SettingsState>()
-            .having(
-              (state) => state.logoutStatus,
-              'logoutStatus',
-              SettingsLogoutStatus.failure,
-            )
-            .having(
-              (state) => state.errorMessage,
-              'errorMessage',
-              'Exception: Logout failed',
-            ),
+        isA<SettingsState>().having(
+          (state) => state.logoutStatus,
+          'logoutStatus',
+          SettingsLogoutStatus.failure,
+        ),
       ],
     );
 
     blocTest<SettingsCubit, SettingsState>(
-      'resets logout status and clears error after failure',
+      'resets logout status after failure',
       build: () {
         when(
           () => authRepository.logOut(),
@@ -208,24 +209,16 @@ void main() {
           'logoutStatus',
           SettingsLogoutStatus.loading,
         ),
-        isA<SettingsState>()
-            .having(
-              (state) => state.logoutStatus,
-              'logoutStatus',
-              SettingsLogoutStatus.failure,
-            )
-            .having(
-              (state) => state.errorMessage,
-              'errorMessage',
-              'Exception: Logout failed',
-            ),
-        isA<SettingsState>()
-            .having(
-              (state) => state.logoutStatus,
-              'logoutStatus',
-              SettingsLogoutStatus.initial,
-            )
-            .having((state) => state.errorMessage, 'errorMessage', isNull),
+        isA<SettingsState>().having(
+          (state) => state.logoutStatus,
+          'logoutStatus',
+          SettingsLogoutStatus.failure,
+        ),
+        isA<SettingsState>().having(
+          (state) => state.logoutStatus,
+          'logoutStatus',
+          SettingsLogoutStatus.initial,
+        ),
       ],
     );
 
@@ -237,6 +230,7 @@ void main() {
       final cubit = SettingsCubit(authRepository);
 
       final firstLogout = cubit.logOut();
+
       await Future<void>.delayed(Duration.zero);
 
       await cubit.logOut();
@@ -244,6 +238,7 @@ void main() {
       verify(() => authRepository.logOut()).called(1);
 
       completer.complete();
+
       await firstLogout;
 
       expect(cubit.state.logoutStatus, SettingsLogoutStatus.success);

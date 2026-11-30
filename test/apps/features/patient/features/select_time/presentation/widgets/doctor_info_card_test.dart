@@ -1,4 +1,3 @@
-
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
 import 'package:doctor_hunt/apps/features/patient/features/select_time/presentation/widgets/doctor_info_card.dart';
@@ -23,9 +22,7 @@ void main() {
     await tester.pumpWidget(
       TranslationProvider(
         child: MaterialApp(
-          home: Scaffold(
-            body: DoctorInfoCard(doctor: doctor),
-          ),
+          home: Scaffold(body: DoctorInfoCard(doctor: doctor)),
         ),
       ),
     );
@@ -47,10 +44,7 @@ void main() {
     testWidgets('displays the consultation fee', (tester) async {
       await pumpDoctorInfoCard(tester);
 
-      final context = tester.element(find.byType(DoctorInfoCard));
-      final feeLabel = Translations.of(context).fee;
-
-      expect(find.text('$feeLabel: 15.0'), findsOneWidget);
+      expect(find.text('Fee: OMR 15.000'), findsOneWidget);
     });
 
     testWidgets('renders AppImage when the doctor has no image', (

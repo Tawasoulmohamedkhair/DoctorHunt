@@ -8,11 +8,12 @@ import 'package:doctor_hunt/apps/core/widgets/custom_outlined_action_button.dart
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_state.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_form_field_label.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_image_picker.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_status_card.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctors_error_state.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/specialty_dropdown.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_form_field_label.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_image_picker.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_medical_services_section.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_status_card.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctors_error_state.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/specialty_dropdown.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -64,7 +65,6 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         extension: extension,
       );
     } catch (error) {
-
       if (mounted) {
         _showMessage(t.unableToSelectImage);
       }
@@ -183,7 +183,7 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     _nameController.text = state.doctor?.fullName ?? '';
 
     _feeController.text = state.doctor != null
-        ? state.doctor!.fee.toStringAsFixed(2)
+        ? state.doctor!.fee.toStringAsFixed(3)
         : '';
 
     _controllersInitialized = true;
@@ -218,9 +218,9 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3FBF4),
+        backgroundColor: AppColors.white,
         appBar: AppBar(
-          backgroundColor: const Color(0xFFF3FBF4),
+          backgroundColor: AppColors.white,
           elevation: 0,
           scrolledUnderElevation: 0,
           automaticallyImplyLeading: false,
@@ -280,70 +280,6 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
     );
   }
 
-  Widget _buildMedicalServices(
-    BuildContext context,
-    DoctorFormState state, {
-    required bool isBusy,
-  }) {
-    final cubit = context.read<DoctorFormCubit>();
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DoctorFormFieldLabel(label: 'MEDICAL SERVICES'),
-        SizedBox(height: context.h(8)),
-        Container(
-          width: double.infinity,
-          padding: EdgeInsets.all(context.w(12)),
-          decoration: BoxDecoration(
-            color: AppColors.white,
-            border: Border.all(color: AppColors.borderMuted),
-            borderRadius: BorderRadius.circular(context.r(12)),
-          ),
-          child: state.isLoadingMedicalServices
-              ? const Center(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: CircularProgressIndicator(color: AppColors.success),
-                  ),
-                )
-              : state.selectedSpecialtyId == null
-              ? const Text('Please select a specialty first.')
-              : state.medicalServices.isEmpty
-              ? const Text('No medical services available for this specialty.')
-              : Column(
-                  children: state.medicalServices.map((service) {
-                    final selected = state.selectedMedicalServiceIds.contains(
-                      service.id,
-                    );
-
-                    return Material(
-                      color: Colors.transparent,
-
-                      child: CheckboxListTile(
-                        value: selected,
-                        onChanged: isBusy
-                            ? null
-                            : (_) {
-                                cubit.toggleMedicalService(service.id);
-                              },
-                        title: Text(service.name),
-                        controlAffinity: ListTileControlAffinity.leading,
-                        contentPadding: EdgeInsets.zero,
-                        dense: true,
-                        activeColor: AppColors.success,
-                        tileColor: AppColors.white,
-                        selectedTileColor: AppColors.white,
-                        selected: false,
-                      ),
-                    );
-                  }).toList(),
-                ),
-        ),
-      ],
-    );
-  }
-
   Widget _buildForm(BuildContext context, DoctorFormState state) {
     final isEditMode = state.doctor != null;
     final isSaving = state.status == DoctorFormStatus.saving;
@@ -392,7 +328,16 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
             ),
 
             SizedBox(height: context.h(20)),
-            _buildMedicalServices(context, state, isBusy: isBusy),
+            DoctorMedicalServicesSection(
+              services: state.medicalServices,
+              selectedServiceIds: state.selectedMedicalServiceIds,
+              isLoading: state.isLoadingMedicalServices,
+              hasSelectedSpecialty: state.selectedSpecialtyId != null,
+              enabled: !isBusy,
+              onServiceChanged: context
+                  .read<DoctorFormCubit>()
+                  .toggleMedicalService,
+            ),
             SizedBox(height: context.h(20)),
             DoctorFormFieldLabel(label: t.consultationFee.toUpperCase()),
 
@@ -408,9 +353,8 @@ class _DoctorFormScreenState extends State<DoctorFormScreen> {
               SizedBox(height: context.h(24)),
               DoctorStatusCard(
                 isActive: state.isActive,
-                onChanged: isBusy
-                    ? (_) {}
-                    : context.read<DoctorFormCubit>().setActive,
+                enabled: !isBusy,
+                onChanged: context.read<DoctorFormCubit>().setActive,
               ),
             ],
             SizedBox(height: context.h(32)),

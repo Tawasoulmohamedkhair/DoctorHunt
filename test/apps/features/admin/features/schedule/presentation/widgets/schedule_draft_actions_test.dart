@@ -44,10 +44,34 @@ void main() {
       expect(find.text(t.publish), findsOneWidget);
     });
 
+    testWidgets('disables save button when there are no unsaved changes', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestWidget(hasUnsavedChanges: false));
+
+      final t = Translations.of(
+        tester.element(find.byType(ScheduleDraftActions)),
+      );
+
+      final saveButton = tester.widget<OutlinedButton>(
+        find.ancestor(
+          of: find.text(t.saveDraft),
+          matching: find.byType(OutlinedButton),
+        ),
+      );
+
+      expect(saveButton.onPressed, isNull);
+    });
+
     testWidgets('calls onSave when save button is tapped', (tester) async {
       var saveCalled = false;
 
-      await tester.pumpWidget(buildTestWidget(onSave: () => saveCalled = true));
+      await tester.pumpWidget(
+        buildTestWidget(
+          hasUnsavedChanges: true,
+          onSave: () => saveCalled = true,
+        ),
+      );
 
       final t = Translations.of(
         tester.element(find.byType(ScheduleDraftActions)),
@@ -77,7 +101,9 @@ void main() {
     });
 
     testWidgets('disables save button when busy', (tester) async {
-      await tester.pumpWidget(buildTestWidget(isBusy: true));
+      await tester.pumpWidget(
+        buildTestWidget(isBusy: true, hasUnsavedChanges: true),
+      );
 
       final t = Translations.of(
         tester.element(find.byType(ScheduleDraftActions)),
@@ -97,7 +123,11 @@ void main() {
       var saveCalled = false;
 
       await tester.pumpWidget(
-        buildTestWidget(isBusy: true, onSave: () => saveCalled = true),
+        buildTestWidget(
+          isBusy: true,
+          hasUnsavedChanges: true,
+          onSave: () => saveCalled = true,
+        ),
       );
 
       final t = Translations.of(
@@ -126,12 +156,49 @@ void main() {
       expect(publishButton.onPressed, isNull);
     });
 
+    testWidgets('disables publish button when busy', (tester) async {
+      await tester.pumpWidget(buildTestWidget(isBusy: true, canPublish: true));
+
+      final t = Translations.of(
+        tester.element(find.byType(ScheduleDraftActions)),
+      );
+
+      final publishButton = tester.widget<ElevatedButton>(
+        find.ancestor(
+          of: find.text(t.publish),
+          matching: find.byType(ElevatedButton),
+        ),
+      );
+
+      expect(publishButton.onPressed, isNull);
+    });
+
     testWidgets('does not call onPublish when cannot publish', (tester) async {
       var publishCalled = false;
 
       await tester.pumpWidget(
         buildTestWidget(
           canPublish: false,
+          onPublish: () => publishCalled = true,
+        ),
+      );
+
+      final t = Translations.of(
+        tester.element(find.byType(ScheduleDraftActions)),
+      );
+
+      await tester.tap(find.text(t.publish), warnIfMissed: false);
+
+      expect(publishCalled, isFalse);
+    });
+
+    testWidgets('does not call onPublish when busy', (tester) async {
+      var publishCalled = false;
+
+      await tester.pumpWidget(
+        buildTestWidget(
+          isBusy: true,
+          canPublish: true,
           onPublish: () => publishCalled = true,
         ),
       );

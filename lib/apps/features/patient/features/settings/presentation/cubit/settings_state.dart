@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:equatable/equatable.dart';
 
 enum SettingsProfileStatus { initial, loading, success, failure }
@@ -11,7 +12,8 @@ class SettingsState extends Equatable {
   final String userName;
   final String userEmail;
   final String? avatarUrl;
-  final String? errorMessage;
+
+  final AppErrorCode? profileErrorCode;
 
   const SettingsState({
     this.profileStatus = SettingsProfileStatus.initial,
@@ -19,7 +21,7 @@ class SettingsState extends Equatable {
     this.userName = '',
     this.userEmail = '',
     this.avatarUrl,
-    this.errorMessage,
+    this.profileErrorCode,
   });
 
   bool get isLoadingProfile => profileStatus == SettingsProfileStatus.loading;
@@ -32,9 +34,9 @@ class SettingsState extends Equatable {
     String? userName,
     String? userEmail,
     String? avatarUrl,
-    String? errorMessage,
+    AppErrorCode? profileErrorCode,
     bool clearAvatarUrl = false,
-    bool clearErrorMessage = false,
+    bool clearProfileError = false,
   }) {
     return SettingsState(
       profileStatus: profileStatus ?? this.profileStatus,
@@ -42,9 +44,9 @@ class SettingsState extends Equatable {
       userName: userName ?? this.userName,
       userEmail: userEmail ?? this.userEmail,
       avatarUrl: clearAvatarUrl ? null : avatarUrl ?? this.avatarUrl,
-      errorMessage: clearErrorMessage
+      profileErrorCode: clearProfileError
           ? null
-          : errorMessage ?? this.errorMessage,
+          : profileErrorCode ?? this.profileErrorCode,
     );
   }
 
@@ -55,6 +57,6 @@ class SettingsState extends Equatable {
     userName,
     userEmail,
     avatarUrl,
-    errorMessage,
+    profileErrorCode,
   ];
 }

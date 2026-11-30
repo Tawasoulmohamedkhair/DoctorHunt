@@ -7,8 +7,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'selecttime_state.dart';
 
 class SelectTimeCubit extends Cubit<SelectTimeState> {
-final DoctorScheduleRepository _scheduleRepository;  
-final AppointmentRepository _appointmentRepository;
+  final DoctorScheduleRepository _scheduleRepository;
+  final AppointmentRepository _appointmentRepository;
 
   SelectTimeCubit(this._scheduleRepository, this._appointmentRepository)
     : super(
@@ -17,10 +17,27 @@ final AppointmentRepository _appointmentRepository;
         ),
       );
 
-  Future<void> loadMonth(String doctorId, DateTime month) async {
+  int _loadRequestId = 0;
+
+  Future<void> loadMonth(String doctorId, DateTime month) {
+    return _loadMonth(doctorId, month);
+  }
+
+  Future<void> _loadMonth(
+    String doctorId,
+    DateTime month, {
+    String? bookingError,
+  }) async {
+    final requestId = ++_loadRequestId;
     final normalizedMonth = DateTime(month.year, month.month);
 
-    emit(SelectTimeState(displayedMonth: normalizedMonth, isLoading: true));
+    emit(
+      SelectTimeState(
+        displayedMonth: normalizedMonth,
+        isLoading: true,
+        bookingError: bookingError,
+      ),
+    );
 
     try {
       final availability = await _scheduleRepository
@@ -28,6 +45,9 @@ final AppointmentRepository _appointmentRepository;
             doctorId: doctorId,
             month: normalizedMonth,
           );
+
+      if (isClosed || requestId != _loadRequestId) return;
+
       final ids = availability
           .map((row) => row['id'] as String)
           .toSet()
@@ -36,6 +56,8 @@ final AppointmentRepository _appointmentRepository;
       final bookedRows = ids.isEmpty
           ? <Map<String, dynamic>>[]
           : await _scheduleRepository.getBookedSlots(ids);
+
+      if (isClosed || requestId != _loadRequestId) return;
 
       final bookedKeys = bookedRows.map((row) {
         final id = row['availability_id'] as String;
@@ -99,19 +121,23 @@ final AppointmentRepository _appointmentRepository;
         slots.sort((a, b) => a.time.compareTo(b.time));
       }
 
+      if (isClosed || requestId != _loadRequestId) return;
+
       emit(
         SelectTimeState(
           displayedMonth: normalizedMonth,
           slotsByDate: slotsByDate,
+          bookingError: bookingError,
         ),
       );
     } catch (e) {
-
+      if (isClosed || requestId != _loadRequestId) return;
 
       emit(
         SelectTimeState(
           displayedMonth: normalizedMonth,
           errorMessage: t.unableToLoadAvailableTimes,
+          bookingError: bookingError,
         ),
       );
     }
@@ -164,12 +190,15 @@ final AppointmentRepository _appointmentRepository;
         clearBookingId: true,
       ),
     );
-   
+
     try {
       final bookingId = await _appointmentRepository.bookAppointment(
         availabilityId: slot.availabilityId,
         appointmentTime: '${slot.time}:00',
       );
+
+      if (isClosed) return;
+
       emit(
         state.copyWith(
           isBooking: false,
@@ -178,18 +207,14 @@ final AppointmentRepository _appointmentRepository;
         ),
       );
     } catch (e) {
-      
+      if (isClosed) return;
 
-      emit(
-        state.copyWith(
-          isBooking: false,
-          bookingError: t.unableToBookAppointment,
-        ),
+      // Refresh availability while preserving the booking failure message.
+      await _loadMonth(
+        doctorId,
+        state.displayedMonth,
+        bookingError: t.unableToBookAppointment,
       );
-
-      // Refresh availability after a failed attempt, since another
-      // patient may have booked the selected slot.
-      await loadMonth(doctorId, state.displayedMonth);
     }
   }
 
@@ -216,5 +241,12 @@ final AppointmentRepository _appointmentRepository;
     final displayHour = hour % 12 == 0 ? 12 : hour % 12;
 
     return '$displayHour:${minute.toString().padLeft(2, '0')} $period';
+  }
+
+  @override
+  Future<void> close() {
+    _loadRequestId++;
+
+    return super.close();
   }
 }

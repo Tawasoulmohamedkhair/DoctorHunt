@@ -98,7 +98,7 @@ void main() {
         doctorId: any(named: 'doctorId'),
         month: any(named: 'month'),
       ),
-    ).thenAnswer((_) async {});
+    ).thenAnswer((_) async => true);
   });
 
   group('AdminDoctorScheduleScreen', () {
@@ -165,6 +165,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget());
 
       final retryFinder = find.byType(ElevatedButton);
+
       expect(retryFinder, findsOneWidget);
 
       await tester.tap(retryFinder);
@@ -198,6 +199,7 @@ void main() {
 
       expect(find.byType(ListView), findsOneWidget);
     });
+
     testWidgets('shows draft actions for an unpublished schedule', (
       tester,
     ) async {
@@ -207,16 +209,9 @@ void main() {
 
       await tester.pumpWidget(buildTestWidget());
 
-      final actionsFinder = find.byType(ScheduleDraftActions);
-
-      await tester.scrollUntilVisible(
-        actionsFinder,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-      expect(actionsFinder, findsOneWidget);
+      expect(find.byType(ScheduleDraftActions), findsOneWidget);
     });
+
     testWidgets('disables month navigation while saving schedule', (
       tester,
     ) async {
@@ -237,6 +232,7 @@ void main() {
       expect(previousButton.onPressed, isNull);
       expect(nextButton.onPressed, isNull);
     });
+
     testWidgets('shows loading indicator while schedule is loading', (
       tester,
     ) async {
@@ -248,6 +244,7 @@ void main() {
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
+
     testWidgets('shows published schedule information', (tester) async {
       final publishedSchedule = DoctorScheduleModel(
         id: 'schedule-1',

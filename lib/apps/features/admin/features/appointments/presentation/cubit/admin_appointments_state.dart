@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/model/admin_appointment_details_model.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class AdminAppointmentsState extends Equatable {
@@ -16,12 +17,13 @@ class AdminAppointmentsLoading extends AdminAppointmentsState {
 }
 
 class AdminAppointmentsLoaded extends AdminAppointmentsState {
-  const AdminAppointmentsLoaded(this.appointments);
+  const AdminAppointmentsLoaded(this.appointments, {this.actionError});
 
-  final List<Map<String, dynamic>> appointments;
+  final List<AdminAppointmentDetailsModel> appointments;
+  final String? actionError;
 
   @override
-  List<Object?> get props => [appointments];
+  List<Object?> get props => [appointments, actionError];
 }
 
 class AdminAppointmentsError extends AdminAppointmentsState {

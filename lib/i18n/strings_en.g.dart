@@ -57,9 +57,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Get Started'
 	String get getStarted => 'Get Started';
 
-	/// en: 'Resend Code'
-	String get resencode => 'Resend Code';
-
 	/// en: 'LIVE'
 	String get live => 'LIVE';
 
@@ -96,9 +93,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Loading...'
 	String get loading => 'Loading...';
 
-	/// en: 'Seeall'
-	String get seeall => 'Seeall';
-
 	late final Translations$onboarding$en onboarding = Translations$onboarding$en._(_root);
 
 	/// en: 'Choose your role'
@@ -110,14 +104,14 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Patient'
 	String get patient => 'Patient';
 
-	/// en: 'Find doctors, book appointments,and manage your medical records.'
-	String get findDoctorbook => 'Find doctors, book appointments,and manage your medical records.';
+	/// en: 'Find doctors, book appointments, and manage your medical records.'
+	String get findDoctorbook => 'Find doctors, book appointments, and manage your medical records.';
 
 	/// en: 'Admin'
 	String get admin => 'Admin';
 
-	/// en: 'Manage doctors, appointments,users, and the platform.'
-	String get manageDoctors => 'Manage doctors, appointments,users, and the platform.';
+	/// en: 'Manage doctors, appointments, users, and the platform.'
+	String get manageDoctors => 'Manage doctors, appointments, users, and the platform.';
 
 	/// en: 'Join us to find the right doctor'
 	String get signUpTitle => 'Join us to find the right doctor';
@@ -130,9 +124,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Passwords do not match'
 	String get passworddonotmatch => 'Passwords do not match';
-
-	/// en: 'Confirm Password'
-	String get confirmepassword => 'Confirm Password';
 
 	/// en: 'Create a new password for your account.'
 	String get creatNewPassword => 'Create a new password for your account.';
@@ -175,9 +166,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Join us'
 	String get join => 'Join us';
-
-	/// en: 'itsmemamun1@gmail.com'
-	String get exampleEmail => 'itsmemamun1@gmail.com';
 
 	/// en: 'Enter your email for the verification process. We will send a 6-digit code to your email.'
 	String get emailVerification => 'Enter your email for the verification process. We will send a 6-digit code to your email.';
@@ -233,47 +221,11 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Search'
 	String get search => 'Search';
 
-	/// en: 'Live Doctors'
-	String get liveDoctor => 'Live Doctors';
-
 	/// en: 'Popular Doctor'
 	String get popularDoctor => 'Popular Doctor';
 
-	/// en: 'See all'
-	String get seeAll => 'See all';
-
-	/// en: 'Dr. Fillerup Grab'
-	String get drFill => 'Dr. Fillerup Grab';
-
-	/// en: 'Medicine Specialist'
-	String get medicineSpecialist => 'Medicine Specialist';
-
-	/// en: 'Dr. Blessing'
-	String get drBlessing => 'Dr. Blessing';
-
-	/// en: 'Dentist Specialist'
-	String get dentistspecialist => 'Dentist Specialist';
-
-	/// en: 'Feature Doctor'
-	String get featureDoctor => 'Feature Doctor';
-
-	/// en: 'Dr. Crick'
-	String get drCrick => 'Dr. Crick';
-
-	/// en: '$ 25.00/ hours'
-	String get k25hours => '\$ 25.00/ hours';
-
-	/// en: 'Dr. Strain'
-	String get drstrain => 'Dr. Strain';
-
-	/// en: '$ 22.00/ hours'
-	String get k22hours => '\$ 22.00/ hours';
-
-	/// en: 'Dr. Lachinet'
-	String get drlachinet => 'Dr. Lachinet';
-
-	/// en: '$ 29.00/ hours'
-	String get k29hours => '\$ 29.00/ hours';
+	/// en: 'See All'
+	String get seeall => 'See All';
 
 	/// en: 'No Doctors Found'
 	String get nodoctorfound => 'No Doctors Found';
@@ -281,23 +233,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Doctor Details'
 	String get doctorDetails => 'Doctor Details';
 
-	/// en: 'Dr. Pediatrician'
-	String get drPediatrician => 'Dr. Pediatrician';
-
-	/// en: 'Specialist Cardiologist '
-	String get specialistsCardiologist => 'Specialist Cardiologist ';
-
-	/// en: '$ 28.00/hr'
-	String get k28hr => '\$ 28.00/hr';
-
 	/// en: 'Book Now'
 	String get bookNow => 'Book Now';
-
-	/// en: 'Runing'
-	String get running => 'Runing';
-
-	/// en: 'Ongoing'
-	String get ongoing => 'Ongoing';
 
 	/// en: 'Services'
 	String get service => 'Services';
@@ -332,14 +269,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Top Rated Doctors'
 	String get topRatedDoctors => 'Top Rated Doctors';
 
-	/// en: 'Patient care should be the number one priority.'
-	String get patientCare => 'Patient care should be the number one priority.';
-
 	/// en: 'If you run your practice you know how frustrating.'
 	String get run => 'If you run your practice you know how frustrating.';
-
-	/// en: 'That’s why some of appointment reminder system.'
-	String get appointmentReminder  => 'That’s why some of appointment reminder system.';
 
 	/// en: 'Find Doctors'
 	String get find_doctors => 'Find Doctors';
@@ -347,68 +278,14 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Search for a doctor'
 	String get search_hint => 'Search for a doctor';
 
-	/// en: ' Years experience'
-	String get years_experience => ' Years experience';
-
-	/// en: ' Patient Stories'
-	String get patient_stories => ' Patient Stories';
-
-	/// en: 'Next Available'
-	String get next_available => 'Next Available';
-
-	/// en: 'Book Now'
-	String get book_now => 'Book Now';
-
 	/// en: 'AM'
 	String get am => 'AM';
 
 	/// en: 'PM'
 	String get pm => 'PM';
 
-	/// en: 'tomorrow'
-	String get tomorrow => 'tomorrow';
-
-	/// en: 'Dr. Shruti Kedia'
-	String get shruti => 'Dr. Shruti Kedia';
-
-	/// en: 'Dr. Watamaniuk'
-	String get watamaniuk => 'Dr. Watamaniuk';
-
-	/// en: 'Dr. Crownover'
-	String get crownover => 'Dr. Crownover';
-
-	/// en: 'Dr. Balestra'
-	String get balestra => 'Dr. Balestra';
-
-	/// en: 'Tooths Dentist'
-	String get dentists => 'Tooths Dentist';
-
-	/// en: 'Dr. Ahmed Hassan'
-	String get ahmedHassan => 'Dr. Ahmed Hassan';
-
-	/// en: 'Dr. Mohamed Ali'
-	String get mohamedAli => 'Dr. Mohamed Ali';
-
-	/// en: 'Dr. Khaled Omar'
-	String get khaledOmar => 'Dr. Khaled Omar';
-
-	/// en: 'Dr. Fillerup Grab'
-	String get fillerupGrab => 'Dr. Fillerup Grab';
-
-	/// en: 'Dr. Youssef Ibrahim'
-	String get youssefIbrahim => 'Dr. Youssef Ibrahim';
-
-	/// en: 'Dr. Crick'
-	String get crick => 'Dr. Crick';
-
 	/// en: 'Dr. Strain'
 	String get strain => 'Dr. Strain';
-
-	/// en: 'Dr. Lachinet'
-	String get lachinet => 'Dr. Lachinet';
-
-	/// en: 'Cardiologist'
-	String get cardiologist => 'Cardiologist';
 
 	/// en: 'Cardiology'
 	String get cardiology => 'Cardiology';
@@ -434,32 +311,89 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Pediatrics'
 	String get pediatrics => 'Pediatrics';
 
-	/// en: 'Surgeon'
-	String get surgeon => 'Surgeon';
-
 	/// en: 'Dentist'
 	String get dentist => 'Dentist';
-
-	/// en: 'Medicine Specialist'
-	String get medicinesSpecialist => 'Medicine Specialist';
-
-	/// en: 'Dentist Specialist'
-	String get dentistSpecialist => 'Dentist Specialist';
 
 	/// en: 'General'
 	String get general => 'General';
 
-	/// en: 'Neurologist'
-	String get neurologist => 'Neurologist';
-
 	/// en: 'Dental'
 	String get dental => 'Dental';
 
+	/// en: 'Obstetrics and Gynecology'
+	String get obstetricsAndGynecology => 'Obstetrics and Gynecology';
+
+	/// en: 'General Surgery'
+	String get generalSurgery => 'General Surgery';
+
+	/// en: 'Orthopedics and Trauma'
+	String get orthopedicsAndTrauma => 'Orthopedics and Trauma';
+
+	/// en: 'Acne & Skin Conditions'
+	String get acneAndSkinConditions => 'Acne & Skin Conditions';
+
+	/// en: 'Arrhythmia'
+	String get arrhythmia => 'Arrhythmia';
+
+	/// en: 'Chronic Disease Follow-up'
+	String get chronicDiseaseFollowUp => 'Chronic Disease Follow-up';
+
+	/// en: 'Cornea'
+	String get cornea => 'Cornea';
+
+	/// en: 'Endodontics'
+	String get endodontics => 'Endodontics';
+
+	/// en: 'Epilepsy'
+	String get epilepsy => 'Epilepsy';
+
+	/// en: 'General Cardiology'
+	String get generalCardiology => 'General Cardiology';
+
+	/// en: 'General Consultation'
+	String get generalConsultation => 'General Consultation';
+
+	/// en: 'General Dentistry'
+	String get generalDentistry => 'General Dentistry';
+
+	/// en: 'General Dermatology'
+	String get generalDermatology => 'General Dermatology';
+
+	/// en: 'General Internal Medicine'
+	String get generalInternalMedicine => 'General Internal Medicine';
+
+	/// en: 'General Neurology'
+	String get generalNeurology => 'General Neurology';
+
+	/// en: 'General Ophthalmology'
+	String get generalOphthalmology => 'General Ophthalmology';
+
+	/// en: 'General Pediatrics'
+	String get generalPediatrics => 'General Pediatrics';
+
+	/// en: 'Glaucoma'
+	String get glaucoma => 'Glaucoma';
+
+	/// en: 'Growth & Development'
+	String get growthAndDevelopment => 'Growth & Development';
+
+	/// en: 'Headache'
+	String get headache => 'Headache';
+
+	/// en: 'Heart Failure'
+	String get heartFailure => 'Heart Failure';
+
+	/// en: 'Orthodontics'
+	String get orthodontics => 'Orthodontics';
+
+	/// en: 'Preventive Checkup'
+	String get preventiveCheckup => 'Preventive Checkup';
+
+	/// en: 'Retina'
+	String get retina => 'Retina';
+
 	/// en: 'Heart'
 	String get heart => 'Heart';
-
-	/// en: 'Eye'
-	String get eye => 'Eye';
 
 	/// en: 'Body'
 	String get body => 'Body';
@@ -485,26 +419,11 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Select Time'
 	String get selecttime => 'Select Time';
 
-	/// en: 'Upasana Dental Clinic, salt lake'
-	String get dentalclinic => 'Upasana Dental Clinic, salt lake';
-
 	/// en: 'Today'
 	String get today => 'Today';
 
-	/// en: 'No slots available'
-	String get noslots => 'No slots available';
-
-	/// en: 'Next availability on wed, 24 Feb'
-	String get nextavailabilityon => 'Next availability on wed, 24 Feb';
-
 	/// en: 'OR'
 	String get oR => 'OR';
-
-	/// en: 'Contact Clinic'
-	String get contactclinic => 'Contact Clinic';
-
-	/// en: 'Afternoon'
-	String get afternoon => 'Afternoon';
 
 	/// en: 'slots'
 	String get slots => 'slots';
@@ -719,9 +638,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Unable to cancel the appointment. Please try again.'
 	String get unableToCancelAppointment => 'Unable to cancel the appointment. Please try again.';
 
-	/// en: 'Unable to submit your review. Please try again.'
-	String get unableToSubmitReview => 'Unable to submit your review. Please try again.';
-
 	/// en: 'Unable to load doctor details.'
 	String get unableToLoadDoctorDetails => 'Unable to load doctor details.';
 
@@ -743,20 +659,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'No reviews yet.'
 	String get noReviewsYet => 'No reviews yet.';
 
-	/// en: 'Patient Reviews'
-	String get patientReviews => 'Patient Reviews';
-
 	/// en: 'Reviews'
 	String get reviews => 'Reviews';
-
-	/// en: 'No written comment.'
-	String get noWrittenComment => 'No written comment.';
-
-	/// en: 'Thank You!'
-	String get thankYou => 'Thank You!';
-
-	/// en: 'Your appointment was booked successfully.'
-	String get appointmentBookingSuccessful => 'Your appointment was booked successfully.';
 
 	/// en: 'Doctor'
 	String get doctor => 'Doctor';
@@ -839,8 +743,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'DoctorHunt HQ Clinic'
 	String get doctorhunthq => 'DoctorHunt HQ Clinic';
 
-	/// en: 'EnterFullName'
-	String get enterfullname => 'EnterFullName';
+	/// en: 'Enter full name'
+	String get enterFullName => 'Enter full name';
 
 	/// en: 'Save Changes'
 	String get savechange => 'Save Changes';
@@ -878,9 +782,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Unable to load doctors.'
 	String get unabletoloaddoctors => 'Unable to load doctors.';
 
-	/// en: 'No Doctors Found'
-	String get nodoctorsfound => 'No Doctors Found';
-
 	/// en: 'No doctors match your search or selected specialty.'
 	String get nodoctoematch => 'No doctors match your search or selected specialty.';
 
@@ -893,8 +794,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Refreshing'
 	String get refreshing => 'Refreshing';
 
-	/// en: 'operation Failed'
-	String get operationfailed => 'operation Failed';
+	/// en: 'Operation failed'
+	String get operationFailed => 'Operation failed';
 
 	/// en: 'User profile not found.'
 	String get userProfileNotFound => 'User profile not found.';
@@ -1115,29 +1016,17 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Edit {weekday}, {day}'
 	String get editScheduleDay => 'Edit {weekday}, {day}';
 
-	/// en: 'A working shift already exists for this date.'
-	String get aShiftAlreadyExistsForDate => 'A working shift already exists for this date.';
-
 	/// en: 'No clinic operating hours found for this day.'
 	String get noClinicHoursForDay => 'No clinic operating hours found for this day.';
 
 	/// en: 'No active services are assigned to this doctor.'
 	String get noActiveServicesAssigned => 'No active services are assigned to this doctor.';
 
-	/// en: 'No valid medical service was found.'
-	String get noValidMedicalService => 'No valid medical service was found.';
-
 	/// en: 'The default clinic hours will be used for this shift.'
 	String get defaultClinicHoursForShift => 'The default clinic hours will be used for this shift.';
 
 	/// en: 'Working day added. Press Save Draft to save it.'
 	String get workingDayAddedSaveDraft => 'Working day added. Press Save Draft to save it.';
-
-	/// en: 'At least one working day is required. You cannot remove the last day.'
-	String get lastWorkingDayRequired => 'At least one working day is required. You cannot remove the last day.';
-
-	/// en: 'A published schedule cannot be saved as a draft.'
-	String get cannotSavePublishedScheduleAsDraft => 'A published schedule cannot be saved as a draft.';
 
 	/// en: 'Add at least one working day before saving.'
 	String get addWorkingDayBeforeSaving => 'Add at least one working day before saving.';
@@ -1147,9 +1036,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'No active medical services are available.'
 	String get noActiveMedicalServicesAvailable => 'No active medical services are available.';
-
-	/// en: '{weekday} ? Closed'
-	String get weekdayClosed => '{weekday} ? Closed';
 
 	/// en: 'Unable to add availability. Please try again.'
 	String get unableToAddAvailability => 'Unable to add availability. Please try again.';
@@ -1198,9 +1084,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Please wait while the address is being loaded.'
 	String get pleaseWaitForAddress => 'Please wait while the address is being loaded.';
-
-	/// en: 'Please enter the clinic address.'
-	String get enterClinicAddress => 'Please enter the clinic address.';
 
 	/// en: 'Please select the clinic location and enter its address.'
 	String get selectClinicLocation => 'Please select the clinic location and enter its address.';
@@ -1282,9 +1165,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'The selected times must be within clinic hours.'
 	String get timesOutsideClinicHours => 'The selected times must be within clinic hours.';
-
-	/// en: 'Unable to edit availability. Please try again.'
-	String get unableToEditAvailability => 'Unable to edit availability. Please try again.';
 
 	/// en: 'Complete'
 	String get complete => 'Complete';
@@ -1388,20 +1268,11 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Version'
 	String get version => 'Version';
 
-	/// en: 'No shifts for this month'
-	String get noShiftsForThisMonth => 'No shifts for this month';
-
-	/// en: 'No schedule for this month'
-	String get noScheduleForThisMonth => 'No schedule for this month';
-
 	/// en: 'Slot duration'
 	String get slotDuration => 'Slot duration';
 
 	/// en: 'minutes'
 	String get minutes => 'minutes';
-
-	/// en: 'No doctors found'
-	String get noDoctorsFound => 'No doctors found';
 
 	/// en: 'No schedule for this day'
 	String get noScheduleForThisDay => 'No schedule for this day';
@@ -1417,6 +1288,84 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'No favorite doctors match your search.'
 	String get noMatchingFavoriteDoctors => 'No favorite doctors match your search.';
+
+	/// en: 'Please select a specialty first.'
+	String get pleaseSelectSpecialtyFirst => 'Please select a specialty first.';
+
+	/// en: 'No medical services available for this specialty.'
+	String get noMedicalServicesAvailableForSpecialty => 'No medical services available for this specialty.';
+
+	/// en: 'No popular doctors available right now.'
+	String get noPopularDoctors => 'No popular doctors available right now.';
+
+	/// en: 'No top rated doctors available at the moment.'
+	String get noTopRatedDoctors => 'No top rated doctors available at the moment.';
+
+	/// en: 'No written review'
+	String get noWrittenReview => 'No written review';
+
+	/// en: 'Unable to delete availability. It may be linked to an existing appointment, or you may not have permission. Please review and try again.'
+	String get unableToDeleteAvailability => 'Unable to delete availability. It may be linked to an existing appointment, or you may not have permission. Please review and try again.';
+
+	/// en: 'Delete published availability'
+	String get deletePublishedAvailabilityTitle => 'Delete published availability';
+
+	/// en: 'Are you sure you want to delete this published availability? This action cannot be undone.'
+	String get deletePublishedAvailabilityConfirmation => 'Are you sure you want to delete this published availability? This action cannot be undone.';
+
+	/// en: 'Cancel'
+	String get cancelAction => 'Cancel';
+
+	/// en: 'Delete'
+	String get deleteAction => 'Delete';
+
+	/// en: 'Diagnosis and Treatment of Adult Internal Medicine Conditions'
+	String get diagnosisAndTreatmentOfAdultInternalMedicineConditions => 'Diagnosis and Treatment of Adult Internal Medicine Conditions';
+
+	/// en: 'Chronic Disease Management for Adults'
+	String get chronicDiseaseManagementForAdults => 'Chronic Disease Management for Adults';
+
+	/// en: 'Antenatal Care and Pregnancy Follow-up'
+	String get antenatalCareAndPregnancyFollowUp => 'Antenatal Care and Pregnancy Follow-up';
+
+	/// en: 'Diagnosis and Treatment of Obstetric and Gynecological Conditions'
+	String get diagnosisAndTreatmentOfObstetricAndGynecologicalConditions => 'Diagnosis and Treatment of Obstetric and Gynecological Conditions';
+
+	/// en: 'Obstetric and Gynecological Ultrasound'
+	String get obstetricAndGynecologicalUltrasound => 'Obstetric and Gynecological Ultrasound';
+
+	/// en: 'Postpartum Care and Follow-up'
+	String get postpartumCareAndFollowUp => 'Postpartum Care and Follow-up';
+
+	/// en: 'Laparoscopic Gynecological Procedures'
+	String get laparoscopicGynecologicalProcedures => 'Laparoscopic Gynecological Procedures';
+
+	/// en: 'Routine Childhood Vaccinations and Growth Monitoring'
+	String get routineChildhoodVaccinationsAndGrowthMonitoring => 'Routine Childhood Vaccinations and Growth Monitoring';
+
+	/// en: 'Diagnosis and Treatment of Pediatric and Neonatal Conditions'
+	String get diagnosisAndTreatmentOfPediatricAndNeonatalConditions => 'Diagnosis and Treatment of Pediatric and Neonatal Conditions';
+
+	/// en: 'Diagnosis and Treatment of General Surgical Conditions'
+	String get diagnosisAndTreatmentOfGeneralSurgicalConditions => 'Diagnosis and Treatment of General Surgical Conditions';
+
+	/// en: 'Laparoscopic Surgical Procedures'
+	String get laparoscopicSurgicalProcedures => 'Laparoscopic Surgical Procedures';
+
+	/// en: 'Diagnosis and Treatment of Bone and Joint Conditions'
+	String get diagnosisAndTreatmentOfBoneAndJointConditions => 'Diagnosis and Treatment of Bone and Joint Conditions';
+
+	/// en: 'Fracture Reduction and Casting'
+	String get fractureReductionAndCasting => 'Fracture Reduction and Casting';
+
+	/// en: 'Surgical Fracture Fixation and Correction'
+	String get surgicalFractureFixationAndCorrection => 'Surgical Fracture Fixation and Correction';
+
+	/// en: 'Arthroscopic Evaluation and Treatment of Joint Disorders'
+	String get arthroscopicEvaluationAndTreatmentOfJointDisorders => 'Arthroscopic Evaluation and Treatment of Joint Disorders';
+
+	/// en: 'Rheumatology Assessment and Follow-up'
+	String get rheumatologyAssessmentAndFollowUp => 'Rheumatology Assessment and Follow-up';
 }
 
 // Path: onboarding
@@ -1491,7 +1440,6 @@ extension on Translations {
 			'next' => 'Next',
 			'skip' => 'Skip',
 			'getStarted' => 'Get Started',
-			'resencode' => 'Resend Code',
 			'live' => 'LIVE',
 			'hours' => 'hours',
 			'error' => 'Something went wrong',
@@ -1504,7 +1452,6 @@ extension on Translations {
 			'errorDatabase' => 'We could not load the information right now. Please try again.',
 			'errorUnexpected' => 'Something went wrong. Please try again.',
 			'loading' => 'Loading...',
-			'seeall' => 'Seeall',
 			'onboarding.pages.0.title' => 'Find Trusted Doctors',
 			'onboarding.pages.0.description' => 'Discover trusted doctors and healthcare specialists near you, all in one place.',
 			'onboarding.pages.1.title' => 'Choose Best Doctors',
@@ -1514,14 +1461,13 @@ extension on Translations {
 			'chooseRole' => 'Choose your role',
 			'selectedRole' => 'The selected role determines the experience and available features.',
 			'patient' => 'Patient',
-			'findDoctorbook' => 'Find doctors, book appointments,and manage your medical records.',
+			'findDoctorbook' => 'Find doctors, book appointments, and manage your medical records.',
 			'admin' => 'Admin',
-			'manageDoctors' => 'Manage doctors, appointments,users, and the platform.',
+			'manageDoctors' => 'Manage doctors, appointments, users, and the platform.',
 			'signUpTitle' => 'Join us to find the right doctor',
 			'createAccountDescription' => 'Create an account to find trusted doctors, explore their specialties, and book appointments with ease.',
 			'loginDescription' => 'Find trusted doctors, explore specialties, and manage your appointments with ease.',
 			'passworddonotmatch' => 'Passwords do not match',
-			'confirmepassword' => 'Confirm Password',
 			'creatNewPassword' => 'Create a new password for your account.',
 			'logIn' => 'Login',
 			'signUp' => 'Sign up',
@@ -1536,7 +1482,6 @@ extension on Translations {
 			'doNotHaveAccount' => 'Don’t have an account?',
 			'welcome' => 'Welcome back',
 			'join' => 'Join us',
-			'exampleEmail' => 'itsmemamun1@gmail.com',
 			'emailVerification' => 'Enter your email for the verification process. We will send a 6-digit code to your email.',
 			'enterDigit' => 'Enter 6-Digit Code',
 			'enterReceivedDigit' => 'Enter the 6-digit code that you received in your email.',
@@ -1555,28 +1500,11 @@ extension on Translations {
 			'hi' => 'Hi',
 			'findDoctor' => 'Find Your Doctor',
 			'search' => 'Search',
-			'liveDoctor' => 'Live Doctors',
 			'popularDoctor' => 'Popular Doctor',
-			'seeAll' => 'See all',
-			'drFill' => 'Dr. Fillerup Grab',
-			'medicineSpecialist' => 'Medicine Specialist',
-			'drBlessing' => 'Dr. Blessing',
-			'dentistspecialist' => 'Dentist Specialist',
-			'featureDoctor' => 'Feature Doctor',
-			'drCrick' => 'Dr. Crick',
-			'k25hours' => '\$ 25.00/ hours',
-			'drstrain' => 'Dr. Strain',
-			'k22hours' => '\$ 22.00/ hours',
-			'drlachinet' => 'Dr. Lachinet',
-			'k29hours' => '\$ 29.00/ hours',
+			'seeall' => 'See All',
 			'nodoctorfound' => 'No Doctors Found',
 			'doctorDetails' => 'Doctor Details',
-			'drPediatrician' => 'Dr. Pediatrician',
-			'specialistsCardiologist' => 'Specialist Cardiologist ',
-			'k28hr' => '\$ 28.00/hr',
 			'bookNow' => 'Book Now',
-			'running' => 'Runing',
-			'ongoing' => 'Ongoing',
 			'service' => 'Services',
 			'views' => 'views',
 			'medicalConsultation' => 'Medical consultation',
@@ -1588,32 +1516,12 @@ extension on Translations {
 			'toothExtraction' => 'Tooth extraction',
 			'noServicesAvailableForDoctor' => 'No services available for this doctor.',
 			'topRatedDoctors' => 'Top Rated Doctors',
-			'patientCare' => 'Patient care should be the number one priority.',
 			'run' => 'If you run your practice you know how frustrating.',
-			'appointmentReminder ' => 'That’s why some of appointment reminder system.',
 			'find_doctors' => 'Find Doctors',
 			'search_hint' => 'Search for a doctor',
-			'years_experience' => ' Years experience',
-			'patient_stories' => ' Patient Stories',
-			'next_available' => 'Next Available',
-			'book_now' => 'Book Now',
 			'am' => 'AM',
 			'pm' => 'PM',
-			'tomorrow' => 'tomorrow',
-			'shruti' => 'Dr. Shruti Kedia',
-			'watamaniuk' => 'Dr. Watamaniuk',
-			'crownover' => 'Dr. Crownover',
-			'balestra' => 'Dr. Balestra',
-			'dentists' => 'Tooths Dentist',
-			'ahmedHassan' => 'Dr. Ahmed Hassan',
-			'mohamedAli' => 'Dr. Mohamed Ali',
-			'khaledOmar' => 'Dr. Khaled Omar',
-			'fillerupGrab' => 'Dr. Fillerup Grab',
-			'youssefIbrahim' => 'Dr. Youssef Ibrahim',
-			'crick' => 'Dr. Crick',
 			'strain' => 'Dr. Strain',
-			'lachinet' => 'Dr. Lachinet',
-			'cardiologist' => 'Cardiologist',
 			'cardiology' => 'Cardiology',
 			'dentistry' => 'Dentistry',
 			'dermatology' => 'Dermatology',
@@ -1622,15 +1530,34 @@ extension on Translations {
 			'neurology' => 'Neurology',
 			'ophthalmology' => 'Ophthalmology',
 			'pediatrics' => 'Pediatrics',
-			'surgeon' => 'Surgeon',
 			'dentist' => 'Dentist',
-			'medicinesSpecialist' => 'Medicine Specialist',
-			'dentistSpecialist' => 'Dentist Specialist',
 			'general' => 'General',
-			'neurologist' => 'Neurologist',
 			'dental' => 'Dental',
+			'obstetricsAndGynecology' => 'Obstetrics and Gynecology',
+			'generalSurgery' => 'General Surgery',
+			'orthopedicsAndTrauma' => 'Orthopedics and Trauma',
+			'acneAndSkinConditions' => 'Acne & Skin Conditions',
+			'arrhythmia' => 'Arrhythmia',
+			'chronicDiseaseFollowUp' => 'Chronic Disease Follow-up',
+			'cornea' => 'Cornea',
+			'endodontics' => 'Endodontics',
+			'epilepsy' => 'Epilepsy',
+			'generalCardiology' => 'General Cardiology',
+			'generalConsultation' => 'General Consultation',
+			'generalDentistry' => 'General Dentistry',
+			'generalDermatology' => 'General Dermatology',
+			'generalInternalMedicine' => 'General Internal Medicine',
+			'generalNeurology' => 'General Neurology',
+			'generalOphthalmology' => 'General Ophthalmology',
+			'generalPediatrics' => 'General Pediatrics',
+			'glaucoma' => 'Glaucoma',
+			'growthAndDevelopment' => 'Growth & Development',
+			'headache' => 'Headache',
+			'heartFailure' => 'Heart Failure',
+			'orthodontics' => 'Orthodontics',
+			'preventiveCheckup' => 'Preventive Checkup',
+			'retina' => 'Retina',
 			'heart' => 'Heart',
-			'eye' => 'Eye',
 			'body' => 'Body',
 			'home' => 'Home',
 			'book' => 'Book',
@@ -1639,13 +1566,8 @@ extension on Translations {
 			'settings' => 'Settings',
 			'favorites' => 'Favorites',
 			'selecttime' => 'Select Time',
-			'dentalclinic' => 'Upasana Dental Clinic, salt lake',
 			'today' => 'Today',
-			'noslots' => 'No slots available',
-			'nextavailabilityon' => 'Next availability on wed, 24 Feb',
 			'oR' => 'OR',
-			'contactclinic' => 'Contact Clinic',
-			'afternoon' => 'Afternoon',
 			'slots' => 'slots',
 			'evening' => 'Evening',
 			'enterValidEmail' => 'Enter a valid email',
@@ -1717,7 +1639,6 @@ extension on Translations {
 			'close' => 'Close',
 			'unableToLoadAppointments' => 'Unable to load appointments. Please try again.',
 			'unableToCancelAppointment' => 'Unable to cancel the appointment. Please try again.',
-			'unableToSubmitReview' => 'Unable to submit your review. Please try again.',
 			'unableToLoadDoctorDetails' => 'Unable to load doctor details.',
 			'unableToLoadAvailableTimes' => 'Unable to load available times. Please try again.',
 			'unableToBookAppointment' => 'Unable to book this appointment. It may no longer be available. Please try again.',
@@ -1725,11 +1646,7 @@ extension on Translations {
 			'unableToLoadClinicLocation' => 'Unable to load clinic location.',
 			'clinicLocationUnavailable' => 'Clinic location is not available.',
 			'noReviewsYet' => 'No reviews yet.',
-			'patientReviews' => 'Patient Reviews',
 			'reviews' => 'Reviews',
-			'noWrittenComment' => 'No written comment.',
-			'thankYou' => 'Thank You!',
-			'appointmentBookingSuccessful' => 'Your appointment was booked successfully.',
 			'doctor' => 'Doctor',
 			'done' => 'Done',
 			'selectDateLabel' => 'Select Date',
@@ -1757,7 +1674,7 @@ extension on Translations {
 			'cliniclocation' => 'CLINIC LOCATION',
 			'adminhintemail' => 'admin@doctorhunt.com',
 			'doctorhunthq' => 'DoctorHunt HQ Clinic',
-			'enterfullname' => 'EnterFullName',
+			'enterFullName' => 'Enter full name',
 			'savechange' => 'Save Changes',
 			'administrator' => 'Administrator',
 			'adminprofile' => 'Admin Profile',
@@ -1770,12 +1687,11 @@ extension on Translations {
 			'searchdoctor' => 'Search doctors...',
 			'adddoctor' => 'Add Doctor',
 			'unabletoloaddoctors' => 'Unable to load doctors.',
-			'nodoctorsfound' => 'No Doctors Found',
 			'nodoctoematch' => 'No doctors match your search or selected specialty.',
 			'nodoctorsyet' => 'No Doctors Yet',
 			'nodoctorsyetmessage' => 'No Doctors Yet Message',
 			'refreshing' => 'Refreshing',
-			'operationfailed' => 'operation Failed',
+			'operationFailed' => 'Operation failed',
 			'userProfileNotFound' => 'User profile not found.',
 			'accountNotRegisteredAsAdmin' => 'This account is not registered as an admin.',
 			'accountNotRegisteredAsPatient' => 'This account is not registered as a patient.',
@@ -1849,18 +1765,13 @@ extension on Translations {
 			'saveChangesBeforePublishing' => 'Save your changes before publishing.',
 			'addScheduleDay' => 'Add {weekday}, {day}',
 			'editScheduleDay' => 'Edit {weekday}, {day}',
-			'aShiftAlreadyExistsForDate' => 'A working shift already exists for this date.',
 			'noClinicHoursForDay' => 'No clinic operating hours found for this day.',
 			'noActiveServicesAssigned' => 'No active services are assigned to this doctor.',
-			'noValidMedicalService' => 'No valid medical service was found.',
 			'defaultClinicHoursForShift' => 'The default clinic hours will be used for this shift.',
 			'workingDayAddedSaveDraft' => 'Working day added. Press Save Draft to save it.',
-			'lastWorkingDayRequired' => 'At least one working day is required. You cannot remove the last day.',
-			'cannotSavePublishedScheduleAsDraft' => 'A published schedule cannot be saved as a draft.',
 			'addWorkingDayBeforeSaving' => 'Add at least one working day before saving.',
 			'availabilityIdMissing' => 'Cannot edit this record: availability ID is missing.',
 			'noActiveMedicalServicesAvailable' => 'No active medical services are available.',
-			'weekdayClosed' => '{weekday} ? Closed',
 			'unableToAddAvailability' => 'Unable to add availability. Please try again.',
 			'unableToUpdateAvailability' => 'Unable to update availability. Please try again.',
 			'loadSavedDraftBeforePublishing' => 'Load a saved draft before publishing.',
@@ -1877,7 +1788,6 @@ extension on Translations {
 			'unableToSaveAdminProfile' => 'Unable to save the admin profile. Please try again.',
 			'unableToChooseClinicLocation' => 'Unable to choose the clinic location. Please try again.',
 			'pleaseWaitForAddress' => 'Please wait while the address is being loaded.',
-			'enterClinicAddress' => 'Please enter the clinic address.',
 			'selectClinicLocation' => 'Please select the clinic location and enter its address.',
 			'selectLocationCoordinates' => 'Please select the clinic location on the map.',
 			'addressCouldNotBeRetrieved' => 'Could not retrieve the area name. Please enter the clinic address manually.',
@@ -1905,7 +1815,6 @@ extension on Translations {
 			'timeFormatHelp' => 'Use 24-hour time, for example 07:00 or 15:30.',
 			'invalidTimeRange' => 'Enter valid times. Start time must be before end time.',
 			'timesOutsideClinicHours' => 'The selected times must be within clinic hours.',
-			'unableToEditAvailability' => 'Unable to edit availability. Please try again.',
 			'complete' => 'Complete',
 			'add' => 'Add',
 			'privacyPolicyTitle' => 'Privacy Policy',
@@ -1940,16 +1849,39 @@ extension on Translations {
 			'inactive' => 'Inactive',
 			'shifts' => 'Shifts',
 			'version' => 'Version',
-			'noShiftsForThisMonth' => 'No shifts for this month',
-			'noScheduleForThisMonth' => 'No schedule for this month',
 			'slotDuration' => 'Slot duration',
 			'minutes' => 'minutes',
-			'noDoctorsFound' => 'No doctors found',
 			'noScheduleForThisDay' => 'No schedule for this day',
 			'pleaseLoginToViewFavorites' => 'Please log in to view your favorite doctors.',
 			'unableToLoadFavoriteDoctors' => 'Unable to load favorite doctors.',
 			'noFavoriteDoctorsYet' => 'You haven\'t added any doctors to your favorites yet.',
 			'noMatchingFavoriteDoctors' => 'No favorite doctors match your search.',
+			'pleaseSelectSpecialtyFirst' => 'Please select a specialty first.',
+			'noMedicalServicesAvailableForSpecialty' => 'No medical services available for this specialty.',
+			'noPopularDoctors' => 'No popular doctors available right now.',
+			'noTopRatedDoctors' => 'No top rated doctors available at the moment.',
+			'noWrittenReview' => 'No written review',
+			'unableToDeleteAvailability' => 'Unable to delete availability. It may be linked to an existing appointment, or you may not have permission. Please review and try again.',
+			'deletePublishedAvailabilityTitle' => 'Delete published availability',
+			'deletePublishedAvailabilityConfirmation' => 'Are you sure you want to delete this published availability? This action cannot be undone.',
+			'cancelAction' => 'Cancel',
+			'deleteAction' => 'Delete',
+			'diagnosisAndTreatmentOfAdultInternalMedicineConditions' => 'Diagnosis and Treatment of Adult Internal Medicine Conditions',
+			'chronicDiseaseManagementForAdults' => 'Chronic Disease Management for Adults',
+			'antenatalCareAndPregnancyFollowUp' => 'Antenatal Care and Pregnancy Follow-up',
+			'diagnosisAndTreatmentOfObstetricAndGynecologicalConditions' => 'Diagnosis and Treatment of Obstetric and Gynecological Conditions',
+			'obstetricAndGynecologicalUltrasound' => 'Obstetric and Gynecological Ultrasound',
+			'postpartumCareAndFollowUp' => 'Postpartum Care and Follow-up',
+			'laparoscopicGynecologicalProcedures' => 'Laparoscopic Gynecological Procedures',
+			'routineChildhoodVaccinationsAndGrowthMonitoring' => 'Routine Childhood Vaccinations and Growth Monitoring',
+			'diagnosisAndTreatmentOfPediatricAndNeonatalConditions' => 'Diagnosis and Treatment of Pediatric and Neonatal Conditions',
+			'diagnosisAndTreatmentOfGeneralSurgicalConditions' => 'Diagnosis and Treatment of General Surgical Conditions',
+			'laparoscopicSurgicalProcedures' => 'Laparoscopic Surgical Procedures',
+			'diagnosisAndTreatmentOfBoneAndJointConditions' => 'Diagnosis and Treatment of Bone and Joint Conditions',
+			'fractureReductionAndCasting' => 'Fracture Reduction and Casting',
+			'surgicalFractureFixationAndCorrection' => 'Surgical Fracture Fixation and Correction',
+			'arthroscopicEvaluationAndTreatmentOfJointDisorders' => 'Arthroscopic Evaluation and Treatment of Joint Disorders',
+			'rheumatologyAssessmentAndFollowUp' => 'Rheumatology Assessment and Follow-up',
 			_ => null,
 		};
 	}

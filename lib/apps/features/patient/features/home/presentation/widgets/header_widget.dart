@@ -34,7 +34,7 @@ class HeaderWidget extends StatelessWidget {
           Container(
             width: double.infinity,
             height: isShort ? 120 : context.h(156),
-            padding: EdgeInsets.fromLTRB(
+            padding: EdgeInsetsDirectional.fromSTEB(
               context.w(20),
               isShort ? 8 : context.h(16),
               context.w(20),
@@ -53,7 +53,6 @@ class HeaderWidget extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              
                 SizedBox(
                   width: 48,
                   height: 48,
@@ -73,7 +72,7 @@ class HeaderWidget extends StatelessWidget {
                 ),
                 Expanded(
                   child: Align(
-                    alignment: Alignment.topLeft,
+                    alignment: AlignmentDirectional.topStart,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -82,7 +81,7 @@ class HeaderWidget extends StatelessWidget {
                         Flexible(
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
-                            alignment: Alignment.centerLeft,
+                            alignment: AlignmentDirectional.centerStart,
                             child: Text(
                               '${t.hi} $userName',
                               maxLines: 1,
@@ -101,7 +100,6 @@ class HeaderWidget extends StatelessWidget {
                     ),
                   ),
                 ),
-
                 CircleAvatar(
                   radius: context.r(26),
                   backgroundColor: AppColors.white,
@@ -126,9 +124,9 @@ class HeaderWidget extends StatelessWidget {
               ],
             ),
           ),
-          Positioned(
-            left: context.w(20),
-            right: context.w(20),
+          PositionedDirectional(
+            start: context.w(20),
+            end: context.w(20),
             top: isShort ? context.h(80) : context.h(120),
             child: CustomSearchBar(onTap: onSearchTap),
           ),

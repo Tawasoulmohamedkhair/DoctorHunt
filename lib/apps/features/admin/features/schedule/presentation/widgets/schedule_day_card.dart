@@ -1,6 +1,7 @@
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_state.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
@@ -18,37 +19,31 @@ class ScheduleDayCard extends StatelessWidget {
     required this.onAddWorkingDay,
     required this.onRemoveDraftDay,
     required this.onEditPublishedAvailability,
+    required this.onDeletePublishedAvailability,
   });
 
   final DateTime date;
   final ScheduleState state;
-  final List<Map<String, dynamic>> sourceRows;
+  final List<ScheduleAvailabilityModel> sourceRows;
   final bool isPublished;
   final bool isBusy;
   final String weekdayLabel;
 
   final VoidCallback onAddWorkingDay;
-  final ValueChanged<Map<String, dynamic>> onRemoveDraftDay;
-  final ValueChanged<Map<String, dynamic>> onEditPublishedAvailability;
+  final ValueChanged<ScheduleAvailabilityModel> onRemoveDraftDay;
+  final ValueChanged<ScheduleAvailabilityModel> onEditPublishedAvailability;
+  final ValueChanged<ScheduleAvailabilityModel> onDeletePublishedAvailability;
 
-  String _formatDate(DateTime date) {
-    return '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-  }
+  String _formatTime(String value) {
+    final parts = value.split(':');
 
-  String _formatTime(dynamic value) {
-    if (value == null) return '';
-
-    final parts = value.toString().split(':');
-
-    if (parts.length < 2) return value.toString();
+    if (parts.length < 2) return value;
 
     return '${parts[0].padLeft(2, '0')}:'
         '${parts[1].padLeft(2, '0')}';
   }
 
-  String _shiftLabel(String shift) {
+  String _shiftLabel(String shift, Translations t) {
     switch (shift) {
       case 'morning':
         return t.morning;
@@ -61,11 +56,11 @@ class ScheduleDayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dateKey = _formatDate(date);
+    final t = Translations.of(context);
 
-    final dayRows = sourceRows.where((row) {
-      return row['work_date']?.toString().startsWith(dateKey) ?? false;
-    }).toList();
+    final dayRows = sourceRows
+        .where((row) => DateUtils.isSameDay(row.workDate, date))
+        .toList();
 
     final dayOfWeek = date.weekday % 7;
 
@@ -75,6 +70,10 @@ class ScheduleDayCard extends StatelessWidget {
 
     final isFriday = date.weekday == DateTime.friday;
     final isClosed = operatingHours.isEmpty;
+
+    final today = DateUtils.dateOnly(DateTime.now());
+    final selectedDay = DateUtils.dateOnly(date);
+    final isPastDate = selectedDay.isBefore(today);
 
     return Container(
       padding: EdgeInsets.all(context.w(12)),
@@ -93,15 +92,13 @@ class ScheduleDayCard extends StatelessWidget {
                 height: context.w(38),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: isFriday
-                      ? AppColors.surfaceRed
-                      : const Color(0xFFE5F8EF),
+                  color: isFriday ? AppColors.surfaceRed : AppColors.white,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
                   '${date.day}',
                   style: context.bold.copyWith(
-                    color: isFriday ? Colors.red : AppColors.successDark,
+                    color: isFriday ? AppColors.red : AppColors.successDark,
                   ),
                 ),
               ),
@@ -132,9 +129,10 @@ class ScheduleDayCard extends StatelessWidget {
                       context,
                       row,
                       state.services,
+                      t,
                     ),
                   ),
-                  if (isPublished)
+                  if (isPublished) ...[
                     IconButton(
                       tooltip: t.editPublishedAvailability,
                       onPressed: isBusy
@@ -144,24 +142,32 @@ class ScheduleDayCard extends StatelessWidget {
                         Icons.edit_outlined,
                         color: AppColors.successDark,
                       ),
-                    )
-                  else
+                    ),
                     IconButton(
-                      tooltip: t.removeFromDraft,
+                      tooltip: t.deletePublishedAvailabilityTitle,
                       onPressed: isBusy
                           ? null
-                          : () => onRemoveDraftDay(row),
+                          : () => onDeletePublishedAvailability(row),
                       icon: const Icon(
                         Icons.delete_outline,
-                        color: Colors.red,
+                        color: AppColors.red,
+                      ),
+                    ),
+                  ] else
+                    IconButton(
+                      tooltip: t.removeFromDraft,
+                      onPressed: isBusy ? null : () => onRemoveDraftDay(row),
+                      icon: const Icon(
+                        Icons.delete_outline,
+                        color: AppColors.red,
                       ),
                     ),
                 ],
               ),
             ),
-          if (dayRows.isEmpty && !isClosed)
+          if (dayRows.isEmpty && !isClosed && !isPastDate)
             Align(
-              alignment: Alignment.centerRight,
+              alignment: AlignmentDirectional.centerEnd,
               child: TextButton.icon(
                 onPressed: isBusy ? null : onAddWorkingDay,
                 icon: const Icon(Icons.add),
@@ -173,9 +179,7 @@ class ScheduleDayCard extends StatelessWidget {
               padding: const EdgeInsets.only(top: 8),
               child: Text(
                 t.clinicClosed,
-                style: context.regularPx12.copyWith(
-                  color: AppColors.black,
-                ),
+                style: context.regularPx12.copyWith(color: AppColors.black),
               ),
             ),
         ],
@@ -185,32 +189,28 @@ class ScheduleDayCard extends StatelessWidget {
 
   Widget _buildAvailabilityRow(
     BuildContext context,
-    Map<String, dynamic> row,
+    ScheduleAvailabilityModel row,
     List<DoctorServiceModel> services,
+    Translations t,
   ) {
-    final shift = row['shift']?.toString() ?? '';
-    final startTime = _formatTime(row['start_time']);
-    final endTime = _formatTime(row['end_time']);
-    final serviceId = row['medical_service_id']?.toString() ?? '';
-
     final matchingServices = services.where(
-      (item) => item.medicalServiceId == serviceId,
+      (item) => item.medicalServiceId == row.medicalServiceId,
     );
 
     final serviceName = matchingServices.isEmpty
-        ? 'Medical service'
+        ? t.medicalService
         : matchingServices.first.name;
 
     return Container(
       padding: EdgeInsets.all(context.w(10)),
       decoration: BoxDecoration(
-        color: const Color(0xFFF7FBF8),
+        color: AppColors.borderunselected,
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         children: [
           Icon(
-            shift == 'morning'
+            row.shift == 'morning'
                 ? Icons.wb_sunny_outlined
                 : Icons.nights_stay,
             color: AppColors.successDark,
@@ -221,12 +221,11 @@ class ScheduleDayCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(_shiftLabel(shift), style: context.semiBold),
+                Text(_shiftLabel(row.shift, t), style: context.semiBold),
                 Text(
-                  '$startTime – $endTime',
-                  style: context.regularPx12.copyWith(
-                    color: AppColors.black,
-                  ),
+                  '${_formatTime(row.startTime)} – '
+                  '${_formatTime(row.endTime)}',
+                  style: context.regularPx12.copyWith(color: AppColors.black),
                 ),
                 Text(serviceName, style: context.regularPx12),
               ],

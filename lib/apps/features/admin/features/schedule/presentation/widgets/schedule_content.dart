@@ -1,9 +1,10 @@
+
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_state.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_calendar.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_day_card.dart';
-import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_draft_actions.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_info_banner.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
@@ -20,16 +21,11 @@ class ScheduleContent extends StatelessWidget {
     required this.sourceRows,
     required this.isBusy,
     required this.isPublished,
-    required this.isSaving,
-    required this.isPublishing,
-    required this.canPublish,
-    required this.hasUnsavedChanges,
     required this.onDaySelected,
     required this.onAddWorkingDay,
     required this.onRemoveDraftDay,
     required this.onEditPublishedAvailability,
-    required this.onSave,
-    required this.onPublish,
+    required this.onDeletePublishedAvailability,
   });
 
   final DateTime selectedMonth;
@@ -38,21 +34,17 @@ class ScheduleContent extends StatelessWidget {
   final String weekdayLabel;
 
   final ScheduleState state;
-  final List<Map<String, dynamic>> sourceRows;
+  final List<ScheduleAvailabilityModel> sourceRows;
 
   final bool isBusy;
   final bool isPublished;
-  final bool isSaving;
-  final bool isPublishing;
-  final bool canPublish;
-  final bool hasUnsavedChanges;
 
   final ValueChanged<DateTime> onDaySelected;
   final VoidCallback onAddWorkingDay;
-  final ValueChanged<Map<String, dynamic>> onRemoveDraftDay;
-  final ValueChanged<Map<String, dynamic>> onEditPublishedAvailability;
-  final VoidCallback onSave;
-  final VoidCallback onPublish;
+  final ValueChanged<ScheduleAvailabilityModel> onRemoveDraftDay;
+  final ValueChanged<ScheduleAvailabilityModel> onEditPublishedAvailability;
+  final ValueChanged<ScheduleAvailabilityModel>
+      onDeletePublishedAvailability;
 
   @override
   Widget build(BuildContext context) {
@@ -93,19 +85,10 @@ class ScheduleContent extends StatelessWidget {
           onAddWorkingDay: onAddWorkingDay,
           onRemoveDraftDay: onRemoveDraftDay,
           onEditPublishedAvailability: onEditPublishedAvailability,
+          onDeletePublishedAvailability: onDeletePublishedAvailability,
         ),
-        SizedBox(height: context.h(16)),
-        if (!isPublished)
-          ScheduleDraftActions(
-            isSaving: isSaving,
-            isPublishing: isPublishing,
-            isBusy: isBusy,
-            canPublish: canPublish,
-            hasUnsavedChanges: hasUnsavedChanges,
-            onSave: onSave,
-            onPublish: onPublish,
-          )
-        else
+        if (isPublished) ...[
+          SizedBox(height: context.h(16)),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 12),
             child: Text(
@@ -114,6 +97,7 @@ class ScheduleContent extends StatelessWidget {
               style: context.regular.copyWith(color: AppColors.black),
             ),
           ),
+        ],
       ],
     );
   }

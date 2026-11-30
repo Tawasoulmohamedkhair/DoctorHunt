@@ -8,12 +8,13 @@ import 'package:doctor_hunt/apps/features/patient/features/favourites/presentati
 import 'package:doctor_hunt/apps/router/app_router.dart';
 import 'package:doctor_hunt/apps/core/themes/app_theme.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
-import 'package:flutter/foundation.dart';
+//import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -26,7 +27,16 @@ Future<void> main() async {
     publishableKey: dotenv.env['SUPABASE_PUBLISHABLE_KEY']!,
   );
 
-  LocaleSettings.setLocale(AppLocale.en);
+  final prefs = await SharedPreferences.getInstance();
+  final savedLocale = prefs.getString('app_locale');
+
+  if (savedLocale == AppLocale.ar.languageTag) {
+    await LocaleSettings.setLocale(AppLocale.ar);
+  } else if (savedLocale == AppLocale.en.languageTag) {
+    await LocaleSettings.setLocale(AppLocale.en);
+  } else {
+    LocaleSettings.useDeviceLocale();
+  }
 
   await setupDependencies();
 
@@ -37,7 +47,9 @@ Future<void> main() async {
 
   runApp(
     DevicePreview(
-      enabled: !kReleaseMode,
+      //enabled: !kReleaseMode,
+      enabled: false,
+
       builder: (context) => TranslationProvider(
         child: MyApp(authCubit: authCubit, appRouter: appRouter),
       ),
@@ -48,8 +60,8 @@ Future<void> main() async {
 class MyApp extends StatelessWidget {
   const MyApp({required this.authCubit, required this.appRouter, super.key});
 
-  final AuthCubit authCubit;
   final GoRouter appRouter;
+  final AuthCubit authCubit;
 
   @override
   Widget build(BuildContext context) {
@@ -59,8 +71,7 @@ class MyApp extends StatelessWidget {
         BlocProvider<FavoritesCubit>(create: (_) => getIt<FavoritesCubit>()),
       ],
 
-
-child: BlocListener<AuthCubit, AuthCubitState>(
+      child: BlocListener<AuthCubit, AuthCubitState>(
         listenWhen: (previous, current) =>
             previous.status != current.status &&
             current.status == AuthStatus.unauthenticated,
@@ -78,7 +89,6 @@ child: BlocListener<AuthCubit, AuthCubitState>(
           theme: AppTheme.lightTheme,
         ),
       ),
-
     );
   }
 }

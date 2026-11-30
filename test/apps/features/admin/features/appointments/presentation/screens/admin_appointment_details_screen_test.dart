@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/model/admin_appointment_details_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/repository/admin_appointment_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_state.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/screens/admin_appointment_details_screen.dart';
@@ -10,38 +11,45 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockAppointmentRepository extends Mock implements AppointmentRepository {}
+class MockAdminAppointmentRepository extends Mock
+    implements AdminAppointmentRepository {}
 
 void main() {
-  late MockAppointmentRepository repository;
+  late MockAdminAppointmentRepository repository;
   late AdminAppointmentDetailsCubit cubit;
 
   const appointmentId = 'appointment-1';
 
-  final appointment = <String, dynamic>{
-    'id': appointmentId,
-    'status': 'upcoming',
-    'appointment_time': '10:30:00',
-    'fee_at_booking': 25,
-    'patients': {
-      'users': {
-        'full_name': 'Mohamed Ali',
-        'email': 'mohamed@example.com',
-        'avatar_url': null,
-      },
-    },
-    'doctor_availability': {
-      'work_date': '2026-11-01',
-      'start_time': '10:30:00',
-      'shift': 'morning',
-      'doctors': {
-        'full_name': 'Dr. Ahmed',
-        'image_url': null,
-        'specialties': {'name': 'Cardiology'},
-      },
-      'medical_services': {'name': 'Consultation'},
-    },
-  };
+  const appointment = AdminAppointmentDetailsModel(
+    id: appointmentId,
+    status: 'upcoming',
+    appointmentTime: '10:30:00',
+    feeAtBooking: 25,
+    patient: PatientDetailsModel(
+      fullName: 'Mohamed Ali',
+      email: 'mohamed@example.com',
+      phone: '123456789',
+    ),
+    doctor: DoctorDetailsModel(
+      fullName: 'Dr. Ahmed',
+      specialtyName: 'Cardiology',
+    ),
+    availability: AppointmentAvailabilityModel(
+      workDate: '2026-11-01',
+      startTime: '10:30:00',
+      shift: 'morning',
+      endTime: '13:00:00',
+    ),
+    serviceName: 'Consultation',
+  );
+
+  const incompleteAppointment = AdminAppointmentDetailsModel(
+    id: appointmentId,
+    status: 'upcoming',
+    patient: PatientDetailsModel(fullName: '', email: '', phone: ''),
+    doctor: DoctorDetailsModel(fullName: '', specialtyName: ''),
+    availability: AppointmentAvailabilityModel(),
+  );
 
   Widget buildTestWidget() {
     return TranslationProvider(
@@ -57,7 +65,7 @@ void main() {
   }
 
   setUp(() {
-    repository = MockAppointmentRepository();
+    repository = MockAdminAppointmentRepository();
     cubit = AdminAppointmentDetailsCubit(repository);
   });
 
@@ -109,39 +117,40 @@ void main() {
     testWidgets('calls loadAppointment when retry button is tapped', (
       tester,
     ) async {
-      final completer = Completer<Map<String, dynamic>?>();
+      final completer = Completer<AdminAppointmentDetailsModel?>();
 
       when(
-        () => repository.getAdminAppointmentById(appointmentId),
+        () => repository.getAppointmentById(appointmentId),
       ).thenAnswer((_) => completer.future);
 
-      // Start from the error state without making an initial request.
       cubit.emit(
         const AdminAppointmentDetailsError('Unable to load appointment'),
       );
 
       await tester.pumpWidget(buildTestWidget());
 
+      final t = Translations.of(
+        tester.element(find.byType(AdminAppointmentDetailsScreen)),
+      );
+
       expect(cubit.state, isA<AdminAppointmentDetailsError>());
 
-      // Tap retry.
       await tester.tap(find.text(t.retry));
       await tester.pump();
 
-      // Verify that retry triggered a new repository request.
-      verify(() => repository.getAdminAppointmentById(appointmentId)).called(1);
+      verify(() => repository.getAppointmentById(appointmentId)).called(1);
 
       expect(cubit.state, isA<AdminAppointmentDetailsLoading>());
 
-      // Complete the pending request.
       completer.complete(appointment);
 
       await tester.pumpAndSettle();
 
       expect(cubit.state, isA<AdminAppointmentDetailsLoaded>());
     });
+
     testWidgets('displays patient information when loaded', (tester) async {
-      cubit.emit(AdminAppointmentDetailsLoaded(appointment));
+      cubit.emit(const AdminAppointmentDetailsLoaded(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -150,7 +159,7 @@ void main() {
     });
 
     testWidgets('displays doctor information when loaded', (tester) async {
-      cubit.emit(AdminAppointmentDetailsLoaded(appointment));
+      cubit.emit(const AdminAppointmentDetailsLoaded(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -158,16 +167,22 @@ void main() {
       expect(find.text('Cardiology'), findsOneWidget);
     });
 
-    testWidgets('displays medical service information', (tester) async {
-      cubit.emit(AdminAppointmentDetailsLoaded(appointment));
+    testWidgets('displays localized medical service information', (
+      tester,
+    ) async {
+      cubit.emit(const AdminAppointmentDetailsLoaded(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 
-      expect(find.text('Consultation'), findsOneWidget);
+      final t = Translations.of(
+        tester.element(find.byType(AdminAppointmentDetailsScreen)),
+      );
+
+      expect(find.text(t.medicalConsultation), findsOneWidget);
     });
 
     testWidgets('displays appointment details correctly', (tester) async {
-      cubit.emit(AdminAppointmentDetailsLoaded(appointment));
+      cubit.emit(const AdminAppointmentDetailsLoaded(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -177,10 +192,9 @@ void main() {
 
       expect(find.text('2026-11-01'), findsOneWidget);
       expect(find.text('10:30'), findsOneWidget);
-      expect(find.text('morning'), findsOneWidget);
-      expect(find.text('\$25'), findsOneWidget);
-      expect(find.text('upcoming'), findsOneWidget);
-
+      expect(find.text(t.morning), findsOneWidget);
+      expect(find.text('OMR 25.000'), findsOneWidget);
+      expect(find.text(t.upcoming), findsOneWidget);
       expect(find.text(t.date), findsOneWidget);
       expect(find.text(t.time), findsOneWidget);
       expect(find.text(t.shift), findsOneWidget);
@@ -191,7 +205,7 @@ void main() {
     testWidgets('displays fallback values when appointment data is missing', (
       tester,
     ) async {
-      cubit.emit(const AdminAppointmentDetailsLoaded({'id': appointmentId}));
+      cubit.emit(const AdminAppointmentDetailsLoaded(incompleteAppointment));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -207,19 +221,23 @@ void main() {
     testWidgets('displays action loading state with appointment details', (
       tester,
     ) async {
-      cubit.emit(AdminAppointmentDetailsActionLoading(appointment));
+      cubit.emit(const AdminAppointmentDetailsActionLoading(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 
+      final t = Translations.of(
+        tester.element(find.byType(AdminAppointmentDetailsScreen)),
+      );
+
       expect(find.text('Mohamed Ali'), findsOneWidget);
       expect(find.text('Dr. Ahmed'), findsOneWidget);
-      expect(find.text('Consultation'), findsOneWidget);
+      expect(find.text(t.medicalConsultation), findsOneWidget);
     });
 
     testWidgets('displays fallback person icons when images are unavailable', (
       tester,
     ) async {
-      cubit.emit(AdminAppointmentDetailsLoaded(appointment));
+      cubit.emit(const AdminAppointmentDetailsLoaded(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 
@@ -227,7 +245,7 @@ void main() {
     });
 
     testWidgets('displays patient and doctor sections', (tester) async {
-      cubit.emit(AdminAppointmentDetailsLoaded(appointment));
+      cubit.emit(const AdminAppointmentDetailsLoaded(appointment));
 
       await tester.pumpWidget(buildTestWidget());
 

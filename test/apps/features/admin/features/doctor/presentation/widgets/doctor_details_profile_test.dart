@@ -1,8 +1,8 @@
 
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_status_badge.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_details_profile.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_status_badge.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_details_profile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

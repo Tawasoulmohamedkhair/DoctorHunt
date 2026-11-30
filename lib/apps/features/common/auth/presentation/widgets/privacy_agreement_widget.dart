@@ -34,10 +34,7 @@ class PrivacyAgreementWidget extends StatelessWidget {
           ),
           SizedBox(width: context.w(8)),
           Expanded(
-            child: Text(
-            t.agreeAndPrivacy,
-              style: context.light12textSub,
-            ),
+            child: Text(t.agreeAndPrivacy, style: context.regular12textSub),
           ),
         ],
       ),

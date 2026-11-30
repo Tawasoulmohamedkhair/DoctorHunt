@@ -1,4 +1,3 @@
-
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
@@ -6,6 +5,7 @@ import 'package:doctor_hunt/apps/core/widgets/doctor_card.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:doctor_hunt/apps/core/widgets/doctor_rating_stars.dart';
 
 void main() {
   group('DoctorCard', () {
@@ -69,9 +69,7 @@ void main() {
       expect(find.byType(AppImage), findsOneWidget);
     });
 
-    testWidgets('shows an outlined favorite icon by default', (
-      tester,
-    ) async {
+    testWidgets('shows an outlined favorite icon by default', (tester) async {
       await pumpDoctorCard(tester, doctor: doctor);
 
       expect(find.byIcon(Icons.favorite_border), findsOneWidget);
@@ -81,11 +79,7 @@ void main() {
     testWidgets('shows a filled favorite icon when isFavorite is true', (
       tester,
     ) async {
-      await pumpDoctorCard(
-        tester,
-        doctor: doctor,
-        isFavorite: true,
-      );
+      await pumpDoctorCard(tester, doctor: doctor, isFavorite: true);
 
       expect(find.byIcon(Icons.favorite), findsOneWidget);
       expect(find.byIcon(Icons.favorite_border), findsNothing);
@@ -94,11 +88,7 @@ void main() {
     testWidgets('calls onTap when the card is tapped', (tester) async {
       var tapped = false;
 
-      await pumpDoctorCard(
-        tester,
-        doctor: doctor,
-        onTap: () => tapped = true,
-      );
+      await pumpDoctorCard(tester, doctor: doctor, onTap: () => tapped = true);
 
       await tester.tap(find.byType(DoctorCard));
       await tester.pump();
@@ -142,11 +132,7 @@ void main() {
     testWidgets('renders the details button when showButton is true', (
       tester,
     ) async {
-      await pumpDoctorCard(
-        tester,
-        doctor: doctor,
-        showButton: true,
-      );
+      await pumpDoctorCard(tester, doctor: doctor, showButton: true);
 
       expect(find.byType(CustomElevatedButton), findsOneWidget);
       expect(find.text('Book Now'), findsOneWidget);
@@ -204,8 +190,8 @@ void main() {
         tester.element(find.byType(DoctorCard)),
       ).hours;
 
-      expect(
-        find.text('\$${doctor.fee.toStringAsFixed(3)}/$hours'),
+expect(
+        find.text('OMR ${doctor.fee.toStringAsFixed(3)} / $hours'),
         findsOneWidget,
       );
     });
@@ -218,10 +204,7 @@ void main() {
         showFee: false,
       );
 
-      expect(
-        find.text('\$${doctor.fee.toStringAsFixed(3)}'),
-        findsNothing,
-      );
+      expect(find.text('\$${doctor.fee.toStringAsFixed(3)}'), findsNothing);
     });
 
     testWidgets('shows half-star for a fractional rating', (tester) async {
@@ -233,23 +216,22 @@ void main() {
     testWidgets('clamps ratings above five stars', (tester) async {
       final highRatingDoctor = createDoctor(rating: 6);
 
-      await pumpDoctorCard(
-        tester,
-        doctor: highRatingDoctor,
-      );
+      await pumpDoctorCard(tester, doctor: highRatingDoctor);
 
       expect(find.byIcon(Icons.star), findsNWidgets(5));
       expect(find.byIcon(Icons.star_half), findsNothing);
       expect(find.byIcon(Icons.star_border), findsNothing);
     });
+    testWidgets('uses the shared DoctorRatingStars widget', (tester) async {
+      await pumpDoctorCard(tester, doctor: doctor);
+
+      expect(find.byType(DoctorRatingStars), findsOneWidget);
+    });
 
     testWidgets('clamps negative ratings to zero stars', (tester) async {
       final negativeRatingDoctor = createDoctor(rating: -1);
 
-      await pumpDoctorCard(
-        tester,
-        doctor: negativeRatingDoctor,
-      );
+      await pumpDoctorCard(tester, doctor: negativeRatingDoctor);
 
       expect(find.byIcon(Icons.star_border), findsNWidgets(5));
       expect(find.byIcon(Icons.star), findsNothing);

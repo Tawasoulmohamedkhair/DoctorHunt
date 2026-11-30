@@ -103,7 +103,7 @@ class _AppTextFieldState extends State<CustomAppTextField> {
               : TextInputAction.next),
       maxLines: isMultiline ? 4 : 1,
       minLines: isMultiline ? 3 : 1,
-      style: context.light16textSub,
+      style: context.regular16textSub,
       decoration: InputDecoration(
         label: widget.label,
         hintText: widget.hintText,

@@ -1,6 +1,6 @@
 
 import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_details_actions.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_details_actions.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

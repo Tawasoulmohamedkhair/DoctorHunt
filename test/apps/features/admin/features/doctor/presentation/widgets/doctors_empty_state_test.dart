@@ -1,5 +1,5 @@
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctors_empty_state.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctors_empty_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

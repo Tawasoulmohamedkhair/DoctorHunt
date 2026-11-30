@@ -52,6 +52,7 @@ class _ClinicLocationPickerScreenState
   }
 
   Future<void> _getAddress(LatLng point) async {
+    if (!mounted) return;
     final requestId = ++_addressRequestId;
 
     setState(() {
@@ -99,7 +100,7 @@ class _ClinicLocationPickerScreenState
             : addressParts.join(', ');
         _hasAddressError = _selectedAddress == null;
       });
-    } catch (e) {
+    } catch (_) {
       if (!mounted || requestId != _addressRequestId) return;
 
       setState(() {
@@ -202,7 +203,9 @@ class _ClinicLocationPickerScreenState
                         ? t.addressUnavailable
                         : t.tapMapToSelectLocation,
                     textAlign: TextAlign.center,
-                    style: context.regular.copyWith(color: _hasAddressError ? AppColors.red : AppColors.grey),
+                    style: context.regular.copyWith(
+                      color: _hasAddressError ? AppColors.red : AppColors.grey,
+                    ),
                   ),
                 const SizedBox(height: 12),
                 Text(

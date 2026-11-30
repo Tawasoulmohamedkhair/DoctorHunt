@@ -3,6 +3,7 @@ import 'package:doctor_hunt/apps/core/helper/specialty_localization.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
+import 'package:doctor_hunt/apps/core/widgets/doctor_rating_stars.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -44,7 +45,7 @@ class PopularDoctorsSection extends StatelessWidget {
                 children: [
                   TextButton(
                     onPressed: onSeeAllTap,
-                    child: Text(t.seeall, style: context.light12textSub),
+                    child: Text(t.seeall, style: context.regular12textSub),
                   ),
                   Icon(Icons.arrow_forward_ios, size: context.sp(16)),
                 ],
@@ -57,7 +58,7 @@ class PopularDoctorsSection extends StatelessWidget {
               ? 220
               : context.h(251.2),
           child: doctors.isEmpty
-              ? const Center(child: Text('لا يوجد أطباء لعرضهم حاليًا'))
+              ? Center(child: Text(t.noPopularDoctors))
               : ListView.builder(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.symmetric(horizontal: context.w(16)),
@@ -118,7 +119,7 @@ class PopularDoctorsSection extends StatelessWidget {
                                               ? Icons.favorite
                                               : Icons.favorite_border,
                                           color: favorite
-                                              ? Colors.red
+                                              ? AppColors.red
                                               : AppColors.black,
                                           size: context.sp(18),
                                         ),
@@ -148,21 +149,9 @@ class PopularDoctorsSection extends StatelessWidget {
                               textAlign: TextAlign.center,
                             ),
                             SizedBox(height: context.h(6)),
-                            Row(
+                            DoctorRatingStars(
+                              rating: doctor.rating,
                               mainAxisAlignment: MainAxisAlignment.center,
-                              children: List.generate(5, (i) {
-                                final rating = doctor.rating.clamp(0, 5);
-
-                                return Icon(
-                                  i < rating.floor()
-                                      ? Icons.star
-                                      : i < rating
-                                      ? Icons.star_half
-                                      : Icons.star_border,
-                                  color: AppColors.rating,
-                                  size: context.sp(16),
-                                );
-                              }),
                             ),
                           ],
                         ),

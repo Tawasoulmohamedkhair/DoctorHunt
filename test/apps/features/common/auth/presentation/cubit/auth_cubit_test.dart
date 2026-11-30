@@ -117,6 +117,42 @@ void main() {
           ),
         );
       });
+      test('does not log out a new session after stale StateError', () async {
+        var currentUserId = patient.id;
+
+        final profileCompleter = Completer<UserModel?>();
+        final profileRequested = Completer<void>();
+
+        when(() => repository.hasCurrentUser).thenReturn(true);
+
+        when(() => repository.currentUserId).thenAnswer((_) => currentUserId);
+
+        when(
+          () => repository.getCurrentUserProfile(throwIfMissing: true),
+        ).thenAnswer((_) {
+          profileRequested.complete();
+          return profileCompleter.future;
+        });
+
+        when(() => repository.logOut()).thenAnswer((_) async {});
+
+        final restoreFuture = cubit.restoreSession();
+
+        await profileRequested.future;
+
+        currentUserId = 'patient-2';
+
+        profileCompleter.completeError(
+          StateError('The previous profile was not found'),
+        );
+
+        await restoreFuture;
+
+        expect(cubit.state.status, AuthStatus.restoringSession);
+        expect(cubit.state.user, isNull);
+
+        verifyNever(() => repository.logOut());
+      });
 
       test('restores a valid patient session', () async {
         stubAuthenticatedPatient();
@@ -259,6 +295,68 @@ void main() {
         expect(cubit.state.user, isNull);
         expect(cubit.state.isSessionChecked, isTrue);
       });
+      test(
+        'ignores older profile sync when a newer sync completes first',
+        () async {
+          const updatedPatient = UserModel(
+            id: 'patient-1',
+            fullName: 'Updated Ahmed',
+            email: 'patient@test.com',
+            role: 'patient',
+            isActive: true,
+          );
+
+          final firstProfile = Completer<UserModel?>();
+          final secondProfile = Completer<UserModel?>();
+          final firstRequested = Completer<void>();
+          final secondRequested = Completer<void>();
+
+          var requestCount = 0;
+
+          when(() => repository.hasCurrentUser).thenReturn(true);
+          when(() => repository.currentUserId).thenReturn(patient.id);
+
+          when(
+            () => repository.getCurrentUserProfile(throwIfMissing: true),
+          ).thenAnswer((_) {
+            requestCount++;
+
+            if (requestCount == 1) {
+              firstRequested.complete();
+              return firstProfile.future;
+            }
+
+            secondRequested.complete();
+            return secondProfile.future;
+          });
+
+          final session = MockSession();
+          final supabaseUser = MockSupabaseUser();
+
+          when(() => session.user).thenReturn(supabaseUser);
+          when(() => supabaseUser.id).thenReturn(patient.id);
+
+          authStateController.add(
+            AuthState(AuthChangeEvent.userUpdated, session),
+          );
+          await firstRequested.future;
+
+          authStateController.add(
+            AuthState(AuthChangeEvent.userUpdated, session),
+          );
+          await secondRequested.future;
+
+          secondProfile.complete(updatedPatient);
+          await Future<void>.delayed(Duration.zero);
+
+          expect(cubit.state.user, updatedPatient);
+
+          firstProfile.complete(patient);
+          await Future<void>.delayed(Duration.zero);
+
+          expect(cubit.state.user, updatedPatient);
+        },
+      );
 
       test('preserves failure status after signedOut event', () async {
         // A signedOut event should not turn an existing failure
@@ -503,7 +601,78 @@ void main() {
         expect(cubit.state.status, AuthStatus.success);
         expect(cubit.state.user, admin);
       });
+      test(
+        'keeps the latest login result when login requests overlap',
+        () async {
+          final firstProfile = Completer<UserModel?>();
+          final firstProfileRequested = Completer<void>();
 
+          var currentUserId = patient.id;
+          var profileRequestCount = 0;
+
+          when(() => repository.currentUserId).thenAnswer((_) => currentUserId);
+
+          when(
+            () =>
+                repository.login(email: 'first@test.com', password: 'password'),
+          ).thenAnswer((_) async {
+            currentUserId = patient.id;
+            return createAuthResponse();
+          });
+
+          when(
+            () =>
+                repository.login(email: 'admin@test.com', password: 'password'),
+          ).thenAnswer((_) async {
+            currentUserId = admin.id;
+            return createAuthResponse();
+          });
+
+          when(() => repository.getCurrentUserProfile()).thenAnswer((_) {
+            profileRequestCount++;
+
+            if (profileRequestCount == 1) {
+              firstProfileRequested.complete();
+              return firstProfile.future;
+            }
+
+            return Future<UserModel?>.value(admin);
+          });
+
+          final firstLogin = cubit.login(
+            email: 'first@test.com',
+            password: 'password',
+            role: UserRole.patient,
+          );
+
+          await firstProfileRequested.future;
+
+          final secondLogin = cubit.login(
+            email: 'admin@test.com',
+            password: 'password',
+            role: UserRole.admin,
+          );
+
+          firstProfile.complete(patient);
+
+          await firstLogin;
+          await secondLogin;
+
+          expect(cubit.state.status, AuthStatus.success);
+          expect(cubit.state.user, admin);
+          expect(cubit.state.user?.role, UserRole.admin.name);
+
+          verify(
+            () =>
+                repository.login(email: 'first@test.com', password: 'password'),
+          ).called(1);
+
+          verify(
+            () =>
+                repository.login(email: 'admin@test.com', password: 'password'),
+          ).called(1);
+        },
+      );
       test('emits failure when authentication response has no user', () async {
         when(
           () =>

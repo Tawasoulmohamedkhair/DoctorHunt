@@ -7,10 +7,40 @@ import 'package:doctor_hunt/apps/features/patient/features/appointments/presenta
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/widgets/appointment_card.dart';
 import 'package:doctor_hunt/apps/features/patient/features/appointments/presentation/widgets/appointment_message_view.dart';
 import 'package:doctor_hunt/generated/assets.gen.dart';
+import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:doctor_hunt/generated/style_atoms.dart';
+
+enum _AppointmentFilter {
+  upcoming,
+  completed,
+  cancelled;
+
+  String get status {
+    return switch (this) {
+      upcoming => 'upcoming',
+      completed => 'completed',
+      cancelled => 'cancelled',
+    };
+  }
+
+  String label(Translations t) {
+    return switch (this) {
+      upcoming => t.upcoming,
+      completed => t.completed,
+      cancelled => t.cancelled,
+    };
+  }
+
+  String emptyMessage(Translations t) {
+    return switch (this) {
+      upcoming => t.noUpcomingAppointments,
+      completed => t.noCompletedAppointments,
+      cancelled => t.noCancelledAppointments,
+    };
+  }
+}
 
 class AppointmentsScreen extends StatelessWidget {
   const AppointmentsScreen({super.key});
@@ -32,21 +62,12 @@ class _AppointmentsView extends StatefulWidget {
 }
 
 class _AppointmentsViewState extends State<_AppointmentsView> {
-  int _selectedTab = 0;
-
-  String get _selectedStatus {
-    switch (_selectedTab) {
-      case 1:
-        return 'completed';
-      case 2:
-        return 'cancelled';
-      default:
-        return 'upcoming';
-    }
-  }
+  _AppointmentFilter _selectedFilter = _AppointmentFilter.upcoming;
 
   @override
   Widget build(BuildContext context) {
+    final t = Translations.of(context);
+
     return Scaffold(
       backgroundColor: AppColors.white,
       body: Stack(
@@ -62,89 +83,8 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
                   onBackPressed: () {},
                   showBackButton: true,
                 ),
-                _buildTabs(),
-                Expanded(
-                  child: BlocConsumer<AppointmentCubit, AppointmentState>(
-                    listener: (context, state) {
-                      if (state is AppointmentLoaded &&
-                          state.refreshErrorCode != null) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(
-                              content: Text(
-                                localizeAppError(
-                                  context,
-                                  state.refreshErrorCode!,
-                                ),
-                              ),
-                            ),
-                          );
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is AppointmentLoading ||
-                          state is AppointmentInitial) {
-                        return const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primary,
-                          ),
-                        );
-                      }
-
-                      if (state is AppointmentError) {
-                        return MessageView(
-                          message: localizeAppError(context, state.errorCode),
-                          actionLabel: t.tryAgain,
-                          onAction: () {
-                            context
-                                .read<AppointmentCubit>()
-                                .getMyAppointments();
-                          },
-                        );
-                      }
-
-                      if (state is AppointmentLoaded) {
-                        final appointments = state.appointments
-                            .where(
-                              (appointment) =>
-                                  appointment.status == _selectedStatus,
-                            )
-                            .toList();
-
-                        if (appointments.isEmpty) {
-                          return MessageView(
-                            message: _selectedTab == 0
-                                ? t.noUpcomingAppointments
-                                : _selectedTab == 1
-                                ? t.noCompletedAppointments
-                                : t.noCancelledAppointments,
-                          );
-                        }
-
-                        return RefreshIndicator(
-                          color: AppColors.primary,
-                          onRefresh: () => context
-                              .read<AppointmentCubit>()
-                              .getMyAppointments(),
-                          child: ListView.separated(
-                            padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
-                            itemCount: appointments.length,
-                            separatorBuilder: (_, _) =>
-                                const SizedBox(height: 12),
-                            itemBuilder: (context, index) {
-                              return AppointmentCard(
-                                appointment: appointments[index],
-                              );
-                            },
-                          ),
-                        );
-                      }
-
-                      return const SizedBox.shrink();
-                    },
-                  ),
-                ),
+                _buildTabs(t),
+                Expanded(child: _buildAppointmentsContent(t)),
               ],
             ),
           ),
@@ -153,33 +93,41 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
     );
   }
 
-  Widget _buildTabs() {
-    final t = Translations.of(context);
-    final tabs = [t.upcoming, t.completed, t.cancelled];
+  Widget _buildTabs(Translations t) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(
-        children: List.generate(tabs.length, (index) {
-          final selected = _selectedTab == index;
+        children: _AppointmentFilter.values.map((filter) {
+          final isSelected = _selectedFilter == filter;
 
           return Expanded(
             child: Padding(
-              padding: EdgeInsets.only(right: index == tabs.length - 1 ? 0 : 8),
+              padding: EdgeInsetsDirectional.only(
+                end: filter != _AppointmentFilter.cancelled ? 8 : 0,
+              ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(6),
-                onTap: () => setState(() => _selectedTab = index),
+                onTap: () {
+                  setState(() {
+                    _selectedFilter = filter;
+                  });
+                },
                 child: Container(
                   height: 38,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: selected ? AppColors.primary : AppColors.surfaceMint,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.surfaceMint,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
-                    tabs[index],
+                    filter.label(t),
                     style: context.regularPx12.copyWith(
-                      fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
-                      color: selected ? AppColors.white : AppColors.primary,
+                      fontWeight: isSelected
+                          ? FontWeight.w500
+                          : FontWeight.w400,
+                      color: isSelected ? AppColors.white : AppColors.primary,
                       letterSpacing: -0.2,
                     ),
                   ),
@@ -187,8 +135,91 @@ class _AppointmentsViewState extends State<_AppointmentsView> {
               ),
             ),
           );
-        }),
+        }).toList(),
       ),
+    );
+  }
+
+  Widget _buildAppointmentsContent(Translations t) {
+    return BlocConsumer<AppointmentCubit, AppointmentState>(
+      listener: _handleAppointmentState,
+      builder: (context, state) {
+        if (state is AppointmentInitial || state is AppointmentLoading) {
+          return const Center(
+            child: CircularProgressIndicator(color: AppColors.primary),
+          );
+        }
+
+        if (state is AppointmentError) {
+          return MessageView(
+            message: localizeAppError(context, state.errorCode),
+            actionLabel: t.tryAgain,
+            onAction: () {
+              context.read<AppointmentCubit>().getMyAppointments();
+            },
+          );
+        }
+
+        if (state is AppointmentLoaded) {
+          return _buildLoadedAppointments(context, state, t);
+        }
+
+        return const SizedBox.shrink();
+      },
+    );
+  }
+
+  void _handleAppointmentState(BuildContext context, AppointmentState state) {
+    if (state is! AppointmentLoaded || state.refreshErrorCode == null) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(localizeAppError(context, state.refreshErrorCode!)),
+        ),
+      );
+  }
+
+  Widget _buildLoadedAppointments(
+    BuildContext context,
+    AppointmentLoaded state,
+    Translations t,
+  ) {
+    final appointments = state.appointments
+        .where((appointment) => appointment.status == _selectedFilter.status)
+        .toList();
+
+    return RefreshIndicator(
+      color: AppColors.primary,
+      onRefresh: () {
+        return context.read<AppointmentCubit>().getMyAppointments();
+      },
+      child: appointments.isEmpty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [
+                SizedBox(
+                  height: MediaQuery.sizeOf(context).height * 0.5,
+                  child: Center(
+                    child: MessageView(
+                      message: _selectedFilter.emptyMessage(t),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : ListView.separated(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+              itemCount: appointments.length,
+              separatorBuilder: (_, _) => const SizedBox(height: 12),
+              itemBuilder: (context, index) {
+                return AppointmentCard(appointment: appointments[index]);
+              },
+            ),
     );
   }
 }

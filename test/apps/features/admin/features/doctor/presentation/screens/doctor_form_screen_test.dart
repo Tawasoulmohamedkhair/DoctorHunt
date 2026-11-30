@@ -5,7 +5,7 @@ import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_reposito
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screens/doctor_form_screen.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctors_error_state.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctors_error_state.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

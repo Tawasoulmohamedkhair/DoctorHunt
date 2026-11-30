@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/repository/appointment_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_schedule_repository.dart';
@@ -383,6 +385,46 @@ void main() {
         expect(cubit.state.slotsByDate, isEmpty);
       },
     );
+
+    test(
+      'ignores an older month response when a newer request completes first',
+      () async {
+        final nextMonth = DateTime(month.year, month.month + 1);
+
+        final firstRequest = Completer<List<Map<String, dynamic>>>();
+        final secondRequest = Completer<List<Map<String, dynamic>>>();
+
+        when(
+          () => scheduleRepository.getDoctorAvailabilityForMonth(
+            doctorId: doctorId,
+            month: month,
+          ),
+        ).thenAnswer((_) => firstRequest.future);
+
+        when(
+          () => scheduleRepository.getDoctorAvailabilityForMonth(
+            doctorId: doctorId,
+            month: nextMonth,
+          ),
+        ).thenAnswer((_) => secondRequest.future);
+
+        final firstLoad = cubit.loadMonth(doctorId, month);
+        final secondLoad = cubit.loadMonth(doctorId, nextMonth);
+
+        secondRequest.complete([]);
+
+        await secondLoad;
+
+        expect(cubit.state.displayedMonth, nextMonth);
+
+        firstRequest.complete([]);
+
+        await firstLoad;
+
+        expect(cubit.state.displayedMonth, nextMonth);
+        expect(cubit.state.slotsByDate, isEmpty);
+      },
+    );
   });
 
   group('selectDate', () {
@@ -671,7 +713,7 @@ void main() {
     );
 
     blocTest<SelectTimeCubit, SelectTimeState>(
-      'refreshes availability after booking fails',
+      'refreshes availability and preserves booking error after failure',
       build: () {
         stubAvailability();
 
@@ -691,7 +733,11 @@ void main() {
 
         await cubit.confirmBooking(doctorId: doctorId);
       },
-      verify: (_) {
+      verify: (cubit) {
+        expect(cubit.state.isBooking, isFalse);
+        expect(cubit.state.bookingError, isNotNull);
+        expect(cubit.state.errorMessage, isNull);
+
         verify(
           () => scheduleRepository.getDoctorAvailabilityForMonth(
             doctorId: doctorId,

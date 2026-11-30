@@ -1,18 +1,18 @@
-﻿import 'package:doctor_hunt/apps/core/widgets/logout_confirmation_dialog.dart';
+﻿import 'package:doctor_hunt/apps/core/di/injection.dart';
+import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
+import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
+import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
+import 'package:doctor_hunt/apps/core/widgets/logout_confirmation_dialog.dart';
 import 'package:doctor_hunt/apps/features/admin/features/settings/presentation/cubit/adminsetting_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/settings/presentation/cubit/adminsetting_state.dart';
 import 'package:doctor_hunt/apps/features/admin/features/settings/presentation/widget/admin_information.dart';
 import 'package:doctor_hunt/apps/features/admin/features/settings/presentation/widget/admin_menu.dart';
-import 'package:doctor_hunt/apps/core/di/injection.dart';
-import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
-import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
-import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
 import 'package:doctor_hunt/apps/features/common/auth/presentation/cubit/auth_cubit.dart';
+import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:doctor_hunt/generated/style_atoms.dart';
 
 class AdminSettingScreen extends StatelessWidget {
   const AdminSettingScreen({super.key});
@@ -24,7 +24,7 @@ class AdminSettingScreen extends StatelessWidget {
       child: SafeArea(
         child: Scaffold(
           backgroundColor: AppColors.surfaceGreen,
-          body: Padding(
+          body: SingleChildScrollView(
             padding: const EdgeInsets.all(8.0),
             child: Column(
               children: [
@@ -54,7 +54,6 @@ class AdminSettingScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 const AdminMenu(),
                 const SizedBox(height: 32),
-
                 CustomElevatedButton(
                   backgroundcolor: AppColors.pink,
                   width: 322,
@@ -71,6 +70,7 @@ class AdminSettingScreen extends StatelessWidget {
                     );
 
                     if (shouldLogout != true || !context.mounted) return;
+
                     final success = await context.read<AuthCubit>().logOut();
 
                     if (!context.mounted) return;

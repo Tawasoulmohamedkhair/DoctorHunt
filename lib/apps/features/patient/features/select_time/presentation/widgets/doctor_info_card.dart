@@ -16,6 +16,11 @@ class DoctorInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     final imageUrl = doctor.imageUrl;
+    final locale = TranslationProvider.of(context).flutterLocale.languageCode;
+
+    final formattedFee = locale == 'ar'
+        ? '${doctor.fee.toStringAsFixed(3)} ر.ع.'
+        : 'OMR ${doctor.fee.toStringAsFixed(3)}';
 
     return Container(
       padding: EdgeInsets.all(context.w(12)),
@@ -50,7 +55,7 @@ class DoctorInfoCard extends StatelessWidget {
                 ),
                 SizedBox(height: context.h(6)),
                 Text(
-                  '${t.fee}: ${doctor.fee}',
+                  '${t.fee}: $formattedFee',
                   style: context.medium.copyWith(color: AppColors.primary),
                 ),
               ],

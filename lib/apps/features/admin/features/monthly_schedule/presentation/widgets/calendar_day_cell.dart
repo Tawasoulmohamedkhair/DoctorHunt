@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/model/monthly_calendar_day.dart';
@@ -43,9 +44,9 @@ class CalendarDayCell extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      if (hasPublished) const _StatusDot(color: Colors.green),
+                      if (hasPublished) const _StatusDot(color: AppColors.primaryDark),
                       if (hasPublished && hasDraft) const SizedBox(width: 4),
-                      if (hasDraft) const _StatusDot(color: Colors.orange),
+                      if (hasDraft)  _StatusDot(color: AppColors.yellow),
                     ],
                   ),
                   const SizedBox(height: 2),

@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/models/clinic_location_model.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
-import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/widget/clinic_location_section.dart';
+import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/widgets/clinic_location_section.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';

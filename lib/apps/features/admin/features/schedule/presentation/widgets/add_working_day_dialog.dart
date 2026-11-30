@@ -1,3 +1,6 @@
+import 'package:doctor_hunt/apps/core/helper/medical_service_localization.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/clinic_operating_hours_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -14,12 +17,12 @@ class AddWorkingDayDialog extends StatefulWidget {
   });
 
   final DateTime date;
-  final List<Map<String, dynamic>> services;
-  final List<Map<String, dynamic>> availableShifts;
+  final List<DoctorServiceModel> services;
+  final List<ClinicOperatingHoursModel> availableShifts;
 
   final String Function(int weekday) weekdayName;
   final String Function(String shift) shiftLabel;
-  final String Function(dynamic time) formatTime;
+  final String Function(String time) formatTime;
 
   @override
   State<AddWorkingDayDialog> createState() => _AddWorkingDayDialogState();
@@ -33,9 +36,8 @@ class _AddWorkingDayDialogState extends State<AddWorkingDayDialog> {
   void initState() {
     super.initState();
 
-    selectedServiceId = widget.services.first['medical_service_id'].toString();
-
-    selectedShift = widget.availableShifts.first['shift'].toString();
+    selectedServiceId = widget.services.first.medicalServiceId;
+    selectedShift = widget.availableShifts.first.shift;
   }
 
   @override
@@ -55,15 +57,12 @@ class _AddWorkingDayDialogState extends State<AddWorkingDayDialog> {
               isExpanded: true,
               decoration: InputDecoration(labelText: t.medicalService),
               items: widget.services.map((service) {
-                final serviceData = service['medical_services'];
-
-                final serviceName = serviceData is Map
-                    ? serviceData['name']?.toString() ?? t.medicalService
-                    : t.medicalService;
-
                 return DropdownMenuItem<String>(
-                  value: service['medical_service_id'].toString(),
-                  child: Text(serviceName, overflow: TextOverflow.ellipsis),
+                  value: service.medicalServiceId,
+                  child: Text(
+                    localizeMedicalService(context, service.name),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 );
               }).toList(),
               onChanged: (value) {
@@ -80,14 +79,12 @@ class _AddWorkingDayDialogState extends State<AddWorkingDayDialog> {
               isExpanded: true,
               decoration: InputDecoration(labelText: t.shift),
               items: widget.availableShifts.map((row) {
-                final shift = row['shift'].toString();
-
                 return DropdownMenuItem<String>(
-                  value: shift,
+                  value: row.shift,
                   child: Text(
-                    '${widget.shiftLabel(shift)} '
-                    '(${widget.formatTime(row['start_time'])}–'
-                    '${widget.formatTime(row['end_time'])})',
+                    '${widget.shiftLabel(row.shift)} '
+                    '(${widget.formatTime(row.startTime)}–'
+                    '${widget.formatTime(row.endTime)})',
                     overflow: TextOverflow.ellipsis,
                   ),
                 );
@@ -113,14 +110,14 @@ class _AddWorkingDayDialogState extends State<AddWorkingDayDialog> {
         ElevatedButton(
           onPressed: () {
             final hours = widget.availableShifts.firstWhere(
-              (row) => row['shift'].toString() == selectedShift,
+              (row) => row.shift == selectedShift,
             );
 
             Navigator.pop(context, {
               'medical_service_id': selectedServiceId,
               'shift': selectedShift,
-              'start_time': widget.formatTime(hours['start_time']),
-              'end_time': widget.formatTime(hours['end_time']),
+              'start_time': widget.formatTime(hours.startTime),
+              'end_time': widget.formatTime(hours.endTime),
               'slot_duration_minutes': 30,
             });
           },

@@ -9,7 +9,7 @@ import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart'
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctors_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctors_state.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/screens/admin_doctors_screen.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/admin_doctor_card.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/admin_doctor_card.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

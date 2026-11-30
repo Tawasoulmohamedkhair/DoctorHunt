@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:flutter/material.dart';
 
 class CustomOutlinedActionButton extends StatelessWidget {
@@ -7,9 +8,9 @@ class CustomOutlinedActionButton extends StatelessWidget {
   final double fontSize;
   final double borderRadius;
   final FontWeight fontWeight;
-  final Color backgroundColor;
-  final Color foregroundColor;
-  final Color borderColor;
+  final Color? backgroundColor;
+  final Color? foregroundColor;
+  final Color? borderColor;
   final EdgeInsetsGeometry padding;
   final Widget? icon;
 
@@ -21,9 +22,9 @@ class CustomOutlinedActionButton extends StatelessWidget {
     this.fontSize = 14,
     this.borderRadius = 8,
     this.fontWeight = FontWeight.w600,
-    this.backgroundColor = const Color(0xFFFFF0F0),
-    this.foregroundColor = const Color(0xFFF15B5D),
-    this.borderColor = const Color(0xFFF15B5D),
+    this.backgroundColor,
+    this.foregroundColor,
+    this.borderColor,
     this.padding = EdgeInsets.zero,
     this.icon,
   });
@@ -36,10 +37,13 @@ class CustomOutlinedActionButton extends StatelessWidget {
       child: OutlinedButton(
         onPressed: onPressed,
         style: OutlinedButton.styleFrom(
-          backgroundColor: backgroundColor,
-          foregroundColor: foregroundColor,
+          backgroundColor: backgroundColor ?? AppColors.white,
+          foregroundColor: foregroundColor ?? AppColors.redaura,
           padding: padding,
-          side: BorderSide(color: borderColor, width: 1),
+          side: BorderSide(
+            color: borderColor ?? AppColors.dangerSurface,
+            width: 1,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borderRadius),
           ),

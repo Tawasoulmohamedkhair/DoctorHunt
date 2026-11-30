@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 
@@ -10,8 +11,8 @@ class ScheduleLegend extends StatelessWidget {
       spacing: 16,
       runSpacing: 8,
       children: [
-        _LegendItem(color: Colors.green, label: t.published),
-        _LegendItem(color: Colors.orange, label: t.draft),
+        _LegendItem(color: AppColors.primaryDark, label: t.published),
+        _LegendItem(color: AppColors.yellow, label: t.draft),
       ],
     );
   }

@@ -1,6 +1,6 @@
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctors_error_state.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctors_error_state.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,8 +69,7 @@ void main() {
         find.byIcon(Icons.error_outline_rounded),
       );
 
-      expect(icon.color, Colors.redAccent);
-    });
+expect(icon.color, AppColors.redaura);    });
 
     testWidgets('uses responsive icon size', (tester) async {
       await tester.pumpWidget(buildTestWidget());

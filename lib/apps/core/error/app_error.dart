@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 enum AppErrorCode {
@@ -32,6 +32,7 @@ class AppFailure {
 
   void logDiagnostic(String operation) {
     if (!kDebugMode) return;
+
     debugPrint('$operation failed: ${code.name} (${cause.runtimeType})');
     debugPrintStack(stackTrace: stackTrace);
   }
@@ -60,40 +61,54 @@ AppFailure mapAppFailure(Object error, StackTrace stackTrace) => AppFailure(
 );
 
 AppErrorCode _classifyError(Object error) {
-  if (error is AppValidationException) return AppErrorCode.validation;
-  if (error is TimeoutException) return AppErrorCode.timeout;
+  if (error is AppValidationException) {
+    return AppErrorCode.validation;
+  }
+
+  if (error is TimeoutException) {
+    return AppErrorCode.timeout;
+  }
+
   if (error is AuthRetryableFetchException) {
     final status = int.tryParse(error.statusCode ?? '');
+
     return status != null && status >= 500
-        ? AppErrorCode.database
+        ? AppErrorCode.unexpected
         : AppErrorCode.network;
   }
-  if (error is SocketException || error is HttpException) {
-    return AppErrorCode.network;
-  }
-  // The Supabase SDK exposes http.ClientException through its HTTP client,
-  // while `http` is only a transitive dependency in this application.
-  if (error.runtimeType.toString() == 'ClientException') {
+
+  if (error is http.ClientException) {
     return AppErrorCode.network;
   }
 
   if (error is AuthException) {
     final status = int.tryParse(error.statusCode ?? '');
-    if (status != null && status >= 500) return AppErrorCode.database;
-    if (status == 403) return AppErrorCode.permission;
+
+    if (status != null && status >= 500) {
+      return AppErrorCode.unexpected;
+    }
+
+    if (status == 403) {
+      return AppErrorCode.permission;
+    }
+
     return AppErrorCode.authentication;
   }
 
   if (error is PostgrestException) {
     final code = error.code ?? '';
-    if (code == 'PGRST116') return AppErrorCode.notFound;
+
+    // PGRST116 can indicate either zero rows or multiple rows.
+    // Without knowing the query context, database is safer than notFound.
     if (code == '42501' || code.startsWith('28')) {
       return AppErrorCode.permission;
     }
-    if (code.startsWith('22') || code.startsWith('23')) {
-      return AppErrorCode.validation;
+
+    // SQLSTATE classes 22 and 23 are not necessarily user-input errors.
+    if (code.startsWith('08')) {
+      return AppErrorCode.network;
     }
-    if (code.startsWith('08')) return AppErrorCode.network;
+
     return AppErrorCode.database;
   }
 
@@ -105,6 +120,7 @@ AppErrorCode _classifyError(Object error) {
     if (error is FunctionsFetchException || error.status == 0) {
       return AppErrorCode.network;
     }
+
     return _classifyHttpStatus(error.status);
   }
 
@@ -112,12 +128,32 @@ AppErrorCode _classifyError(Object error) {
 }
 
 AppErrorCode _classifyHttpStatus(int? status) {
-  if (status == null) return AppErrorCode.database;
-  if (status == 408 || status == 504) return AppErrorCode.timeout;
-  if (status == 401) return AppErrorCode.authentication;
-  if (status == 403) return AppErrorCode.permission;
-  if (status == 404) return AppErrorCode.notFound;
-  if (status == 400 || status == 422) return AppErrorCode.validation;
-  if (status >= 500) return AppErrorCode.database;
-  return AppErrorCode.database;
+  if (status == null) return AppErrorCode.unexpected;
+
+  if (status == 408 || status == 504) {
+    return AppErrorCode.timeout;
+  }
+
+  if (status == 401) {
+    return AppErrorCode.authentication;
+  }
+
+  if (status == 403) {
+    return AppErrorCode.permission;
+  }
+
+  if (status == 404) {
+    return AppErrorCode.notFound;
+  }
+
+  if (status == 400 || status == 422) {
+    return AppErrorCode.validation;
+  }
+
+  // A server response does not necessarily indicate a database failure.
+  if (status >= 500) {
+    return AppErrorCode.unexpected;
+  }
+
+  return AppErrorCode.unexpected;
 }

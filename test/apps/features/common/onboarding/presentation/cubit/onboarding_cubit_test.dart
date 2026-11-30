@@ -42,27 +42,6 @@ void main() {
       });
     });
 
-    group('checkOnboardingStatus', () {
-      blocTest<OnboardingCubit, OnboardingState>(
-        'should emit [OnboardingLoading, OnboardingNotCompleted] '
-        'when onboarding has not been completed',
-        build: () => OnboardingCubit(prefs),
-        act: (cubit) => cubit.checkOnboardingStatus(),
-        expect: () => [isA<OnboardingLoading>(), isA<OnboardingNotCompleted>()],
-      );
-
-      blocTest<OnboardingCubit, OnboardingState>(
-        'should emit [OnboardingLoading, OnboardingCompleted] '
-        'when onboarding has been completed',
-        setUp: () async {
-          await prefs.setBool('hasSeenOnboarding', true);
-        },
-        build: () => OnboardingCubit(prefs),
-        act: (cubit) => cubit.checkOnboardingStatus(),
-        expect: () => [isA<OnboardingLoading>(), isA<OnboardingCompleted>()],
-      );
-    });
-
     group('completeOnboarding', () {
       blocTest<OnboardingCubit, OnboardingState>(
         'should save onboarding status and emit OnboardingCompleted',

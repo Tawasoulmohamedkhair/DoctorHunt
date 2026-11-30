@@ -87,7 +87,7 @@ class PatientDrawer extends StatelessWidget {
                       const Spacer(),
                       _DrawerItemTile(
                         icon: Icons.logout,
-                        title: 'Logout',
+                        title: t.logout,
                         isSelected: false,
                         isDestructive: true,
                         onTap: onLogoutTap,
@@ -110,12 +110,12 @@ class _DrawerHeaderProfile extends StatelessWidget {
 
   final String userName;
   final String? avatarUrl;
-
   @override
   Widget build(BuildContext context) {
     final hasAvatar = avatarUrl != null && avatarUrl!.trim().isNotEmpty;
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CircleAvatar(
           radius: context.r(28),
@@ -129,18 +129,10 @@ class _DrawerHeaderProfile extends StatelessWidget {
                   size: context.sp(28),
                 ),
         ),
-        SizedBox(width: context.w(14)),
-        Expanded(
-          child: SizedBox(
-            width: double.infinity,
-            child: Text(
-              userName,
-              maxLines: 1,
-              softWrap: false,
-              overflow: TextOverflow.visible,
-              style: context.regular16white,
-            ),
-          ),
+        SizedBox(height: context.h(12)),
+        SizedBox(
+          width: double.infinity,
+          child: Text(userName, softWrap: true, style: context.regular16white),
         ),
       ],
     );
@@ -164,9 +156,7 @@ class _DrawerItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contentColor = isDestructive
-        ? Colors.redAccent.shade100
-        : AppColors.white;
+    final contentColor = isDestructive ? AppColors.red : AppColors.white;
 
     return Padding(
       padding: EdgeInsets.only(bottom: context.h(8)),

@@ -9,20 +9,16 @@ class MockSupabaseClient extends Mock implements SupabaseClient {}
 
 class MockPostgrestFilterBuilder extends Mock
     implements PostgrestFilterBuilder<dynamic> {
-       MockPostgrestFilterBuilder(this.result);
+  MockPostgrestFilterBuilder(this.result);
 
   final dynamic result;
-
 
   @override
   Future<R> then<R>(
     FutureOr<R> Function(dynamic value) onValue, {
     Function? onError,
   }) {
-    return Future<dynamic>.value(result).then<R>(
-      onValue,
-      onError: onError,
-    );
+    return Future<dynamic>.value(result).then<R>(onValue, onError: onError);
   }
 }
 
@@ -72,27 +68,8 @@ void main() {
       });
 
       test('throws exception when booking result is null', () async {
-final builder = MockPostgrestFilterBuilder('');        when(
-          () => supabaseClient.rpc<dynamic>(
-            'book_doctor_appointment',
-            params: {
-              'p_availability_id': availabilityId,
-              'p_appointment_time': appointmentTime,
-            },
-          ),
-        ).thenAnswer((_) => builder);
+        final builder = MockPostgrestFilterBuilder(null);
 
-        expect(
-          () => repository.bookAppointment(
-            availabilityId: availabilityId,
-            appointmentTime: appointmentTime,
-          ),
-          throwsA(isA<Exception>()),
-        );
-      });
-
-      test('throws exception when booking result is empty', () async {
-final builder = MockPostgrestFilterBuilder('');
         when(
           () => supabaseClient.rpc<dynamic>(
             'book_doctor_appointment',
@@ -103,13 +80,33 @@ final builder = MockPostgrestFilterBuilder('');
           ),
         ).thenAnswer((_) => builder);
 
-        expect(
-          () => repository.bookAppointment(
+        await expectLater(
+          repository.bookAppointment(
             availabilityId: availabilityId,
             appointmentTime: appointmentTime,
           ),
-          throwsA(isA<Exception>()),
-        );
+throwsA(isA<StateError>()),        );
+      });
+
+      test('throws exception when booking result is empty', () async {
+        final builder = MockPostgrestFilterBuilder('');
+
+        when(
+          () => supabaseClient.rpc<dynamic>(
+            'book_doctor_appointment',
+            params: {
+              'p_availability_id': availabilityId,
+              'p_appointment_time': appointmentTime,
+            },
+          ),
+        ).thenAnswer((_) => builder);
+
+        await expectLater(
+          repository.bookAppointment(
+            availabilityId: availabilityId,
+            appointmentTime: appointmentTime,
+          ),
+throwsA(isA<StateError>()),        );
       });
     });
   });

@@ -4,6 +4,7 @@ import 'package:doctor_hunt/apps/core/di/injection.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
+import 'package:doctor_hunt/apps/features/patient/features/doctor_details/data/model/review_model.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_state.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/screen/doctor_details_screen.dart';
@@ -119,7 +120,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pump();
@@ -143,7 +144,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
@@ -171,7 +172,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
@@ -198,7 +199,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
@@ -220,7 +221,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
@@ -248,7 +249,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
@@ -260,19 +261,18 @@ void main() {
       expect(find.text(translations.noReviewsYet), findsOneWidget);
     });
 
+final reviews = <ReviewModel>[
+      const ReviewModel(
+        id: 'review-1',
+        patientId: 'patient-1',
+        doctorId: doctorId,
+        rating: 5,
+        comment: 'Very professional doctor.',
+        patientName: 'Ahmed Ali',
+        patientAvatarUrl: null,
+      ),
+    ];
     testWidgets('shows review content when doctor has reviews', (tester) async {
-      final reviews = <Map<String, dynamic>>[
-        {
-          'id': 'review-1',
-          'rating': 5,
-          'comment': 'Very professional doctor.',
-          'created_at': '2026-01-15T10:00:00Z',
-          'patients': {
-            'users': {'full_name': 'Ahmed Ali', 'avatar_url': null},
-          },
-        },
-      ];
-
       when(
         () => doctorRepository.getDoctorById(doctorId),
       ).thenAnswer((_) async => doctor);
@@ -288,9 +288,8 @@ void main() {
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();
 
-      expect(find.text('Very professional doctor.'), findsOneWidget);
-
       expect(find.text('Ahmed Ali'), findsOneWidget);
+      expect(find.text('Very professional doctor.'), findsOneWidget);
     });
 
     testWidgets('shows clinic location section', (tester) async {
@@ -304,7 +303,7 @@ void main() {
 
       when(
         () => doctorRepository.getDoctorReviews(doctorId),
-      ).thenAnswer((_) async => <Map<String, dynamic>>[]);
+      ).thenAnswer((_) async => <ReviewModel>[]);
 
       await tester.pumpWidget(createScreen());
       await tester.pumpAndSettle();

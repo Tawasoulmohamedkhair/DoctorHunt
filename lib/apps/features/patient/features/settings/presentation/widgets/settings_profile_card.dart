@@ -1,4 +1,5 @@
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
+import 'package:doctor_hunt/apps/core/helper/app_error_localization.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
 import 'package:doctor_hunt/apps/features/patient/features/settings/presentation/cubit/settings_state.dart';
@@ -18,6 +19,15 @@ class SettingsProfileCard extends StatelessWidget {
     final userName = state.userName.trim().isNotEmpty
         ? state.userName
         : t.patientUser;
+
+    final profileErrorCode = state.profileErrorCode;
+
+    final subtitle = state.isLoadingProfile
+        ? t.loading
+        : state.profileStatus == SettingsProfileStatus.failure &&
+              profileErrorCode != null
+        ? localizeAppError(context, profileErrorCode)
+        : state.userEmail;
 
     return Container(
       padding: EdgeInsets.all(context.w(16)),
@@ -63,7 +73,7 @@ class SettingsProfileCard extends StatelessWidget {
                 ),
                 SizedBox(height: context.h(4)),
                 Text(
-                  state.userEmail,
+                  subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: context.regularPx12.copyWith(

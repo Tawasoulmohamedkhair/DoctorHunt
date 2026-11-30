@@ -1,8 +1,7 @@
-
 import 'package:doctor_hunt/apps/core/helper/specialty_localization.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/features/admin/core/model/specialty_model.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_specialty_tabs.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_specialty_tabs.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,63 +68,31 @@ void main() {
     ];
 
     specialties = [
-      const SpecialtyModel(
-        id: 'cardiology',
-        name: 'Cardiology',
-      ),
-      const SpecialtyModel(
-        id: 'dermatology',
-        name: 'Dermatology',
-      ),
+      const SpecialtyModel(id: 'cardiology', name: 'Cardiology'),
+      const SpecialtyModel(id: 'dermatology', name: 'Dermatology'),
     ];
 
     selectedIds = [];
   });
 
   group('DoctorSpecialtyTabs', () {
-    testWidgets('displays All tab with total doctors count', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: specialties,
-        ),
-      );
-
-      expect(find.text('All (3)'), findsOneWidget);
-    });
-
     testWidgets('displays all specialties with their doctor counts', (
       tester,
     ) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: specialties,
-        ),
+        buildTestWidget(doctors: doctors, specialties: specialties),
       );
 
-      final context = tester.element(
-        find.byType(DoctorSpecialtyTabs),
-      );
+      final context = tester.element(find.byType(DoctorSpecialtyTabs));
 
       for (final specialty in specialties) {
         final count = doctors
-            .where(
-              (doctor) => doctor.specialtyId == specialty.id,
-            )
+            .where((doctor) => doctor.specialtyId == specialty.id)
             .length;
 
-        final localizedName = localizeSpecialty(
-          context,
-          specialty.name,
-        );
+        final localizedName = localizeSpecialty(context, specialty.name);
 
-        expect(
-          find.text('$localizedName ($count)'),
-          findsOneWidget,
-        );
+        expect(find.text('$localizedName ($count)'), findsOneWidget);
       }
     });
 
@@ -134,50 +101,18 @@ void main() {
     ) async {
       final specialtiesWithEmpty = [
         ...specialties,
-        const SpecialtyModel(
-          id: 'neurology',
-          name: 'Neurology',
-        ),
+        const SpecialtyModel(id: 'neurology', name: 'Neurology'),
       ];
 
       await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: specialtiesWithEmpty,
-        ),
+        buildTestWidget(doctors: doctors, specialties: specialtiesWithEmpty),
       );
 
-      final context = tester.element(
-        find.byType(DoctorSpecialtyTabs),
-      );
+      final context = tester.element(find.byType(DoctorSpecialtyTabs));
 
-      final localizedName = localizeSpecialty(
-        context,
-        'Neurology',
-      );
+      final localizedName = localizeSpecialty(context, 'Neurology');
 
-      expect(
-        find.text('$localizedName (0)'),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets('calls onSelected with null when All tab is tapped', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: specialties,
-          selectedSpecialtyId: 'cardiology',
-          onSelected: selectedIds.add,
-        ),
-      );
-
-      await tester.tap(find.text('All (3)'));
-      await tester.pump();
-
-      expect(selectedIds, [null]);
+      expect(find.text('$localizedName (0)'), findsOneWidget);
     });
 
     testWidgets('calls onSelected with specialty ID when tab is tapped', (
@@ -191,14 +126,9 @@ void main() {
         ),
       );
 
-      final context = tester.element(
-        find.byType(DoctorSpecialtyTabs),
-      );
+      final context = tester.element(find.byType(DoctorSpecialtyTabs));
 
-      final localizedName = localizeSpecialty(
-        context,
-        'Cardiology',
-      );
+      final localizedName = localizeSpecialty(context, 'Cardiology');
 
       await tester.tap(find.text('$localizedName (2)'));
       await tester.pump();
@@ -206,84 +136,9 @@ void main() {
       expect(selectedIds, ['cardiology']);
     });
 
-    testWidgets('displays All tab when selectedSpecialtyId is null', (
-      tester,
-    ) async {
+    testWidgets('renders tabs inside a horizontal scroll view', (tester) async {
       await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: specialties,
-          selectedSpecialtyId: null,
-        ),
-      );
-
-      final allText = tester.widget<Text>(
-        find.text('All (3)'),
-      );
-
-      expect(allText.style?.color, isNotNull);
-    });
-
-    testWidgets('supports empty doctors list', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          doctors: [],
-          specialties: specialties,
-        ),
-      );
-
-      expect(find.text('All (0)'), findsOneWidget);
-
-      final context = tester.element(
-        find.byType(DoctorSpecialtyTabs),
-      );
-
-      for (final specialty in specialties) {
-        final localizedName = localizeSpecialty(
-          context,
-          specialty.name,
-        );
-
-        expect(
-          find.text('$localizedName (0)'),
-          findsOneWidget,
-        );
-      }
-    });
-
-    testWidgets('supports empty specialties list', (tester) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: [],
-        ),
-      );
-
-      expect(find.text('All (3)'), findsOneWidget);
-      expect(find.byType(DoctorSpecialtyTabs), findsOneWidget);
-    });
-
-    testWidgets('supports empty doctors and specialties lists', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          doctors: [],
-          specialties: [],
-        ),
-      );
-
-      expect(find.text('All (0)'), findsOneWidget);
-    });
-
-    testWidgets('renders tabs inside a horizontal scroll view', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          doctors: doctors,
-          specialties: specialties,
-        ),
+        buildTestWidget(doctors: doctors, specialties: specialties),
       );
 
       final scrollView = tester.widget<SingleChildScrollView>(
@@ -293,10 +148,7 @@ void main() {
         ),
       );
 
-      expect(
-        scrollView.scrollDirection,
-        Axis.horizontal,
-      );
+      expect(scrollView.scrollDirection, Axis.horizontal);
     });
   });
 }

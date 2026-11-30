@@ -1,4 +1,5 @@
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
+import 'package:doctor_hunt/apps/features/patient/features/doctor_details/data/model/review_model.dart';
 import 'package:equatable/equatable.dart';
 
 abstract class DoctorDetailsState extends Equatable {
@@ -19,18 +20,16 @@ class DoctorDetailsLoading extends DoctorDetailsState {
 class DoctorDetailsLoaded extends DoctorDetailsState {
   final DoctorModel doctor;
   final List<String> services;
-  final bool isFavorite;
-  final List<Map<String, dynamic>> reviews;
+  final List<ReviewModel> reviews;
 
   const DoctorDetailsLoaded({
     required this.doctor,
     required this.services,
-    this.isFavorite = false,
-    this.reviews = const [],
+    required this.reviews,
   });
 
   @override
-  List<Object?> get props => [doctor, services, isFavorite, reviews];
+  List<Object?> get props => [doctor, services, reviews];
 }
 
 class DoctorDetailsError extends DoctorDetailsState {

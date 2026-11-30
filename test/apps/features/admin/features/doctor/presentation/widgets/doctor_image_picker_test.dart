@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_image_picker.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_image_picker.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

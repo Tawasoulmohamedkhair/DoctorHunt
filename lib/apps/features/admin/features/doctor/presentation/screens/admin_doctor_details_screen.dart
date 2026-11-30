@@ -4,10 +4,10 @@ import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/header_appbar.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctordetails_state.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_details_actions.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_details_info_card.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctor_details_profile.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctors_error_state.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_details_actions.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_details_info_card.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctor_details_profile.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctors_error_state.dart';
 import 'package:doctor_hunt/apps/router/app_routers.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -36,9 +36,9 @@ class AdminDoctorDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF3FBF4),
+      backgroundColor:  AppColors.white,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFF3FBF4),
+        backgroundColor: AppColors.white,
         elevation: 0,
         scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,

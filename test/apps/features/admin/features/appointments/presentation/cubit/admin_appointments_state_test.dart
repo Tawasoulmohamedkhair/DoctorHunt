@@ -1,8 +1,49 @@
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/model/admin_appointment_details_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointments_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('AdminAppointmentsState', () {
+    final firstAppointment = const AdminAppointmentDetailsModel(
+      id: 'appointment-1',
+      status: 'upcoming',
+      patient: PatientDetailsModel(
+        fullName: 'Patient One',
+        email: 'patient1@example.com',
+        phone: '123456789',
+      ),
+      doctor: DoctorDetailsModel(
+        fullName: 'Doctor One',
+        specialtyName: 'Cardiology',
+      ),
+      availability: AppointmentAvailabilityModel(
+        workDate: '2026-11-15',
+        shift: 'morning',
+        startTime: '09:00:00',
+        endTime: '12:00:00',
+      ),
+    );
+
+    final secondAppointment = const AdminAppointmentDetailsModel(
+      id: 'appointment-2',
+      status: 'completed',
+      patient: PatientDetailsModel(
+        fullName: 'Patient Two',
+        email: 'patient2@example.com',
+        phone: '987654321',
+      ),
+      doctor: DoctorDetailsModel(
+        fullName: 'Doctor Two',
+        specialtyName: 'Dermatology',
+      ),
+      availability: AppointmentAvailabilityModel(
+        workDate: '2026-11-16',
+        shift: 'evening',
+        startTime: '16:00:00',
+        endTime: '19:00:00',
+      ),
+    );
+
     group('AdminAppointmentsInitial', () {
       test('supports value equality', () {
         expect(
@@ -22,31 +63,69 @@ void main() {
     });
 
     group('AdminAppointmentsLoaded', () {
-      final appointments = <Map<String, dynamic>>[
-        {'id': 'appointment-1', 'status': 'upcoming'},
-      ];
-
       test('stores appointments correctly', () {
+        final appointments = [firstAppointment];
         final state = AdminAppointmentsLoaded(appointments);
 
         expect(state.appointments, appointments);
       });
 
       test('supports value equality', () {
-        final firstState = AdminAppointmentsLoaded(appointments);
-        final secondState = AdminAppointmentsLoaded(appointments);
+        final firstState = AdminAppointmentsLoaded([firstAppointment]);
+
+        final secondState = AdminAppointmentsLoaded([firstAppointment]);
 
         expect(firstState, equals(secondState));
       });
 
       test('is not equal when appointments are different', () {
+        final firstState = AdminAppointmentsLoaded([firstAppointment]);
+
+        final secondState = AdminAppointmentsLoaded([secondAppointment]);
+
+        expect(firstState, isNot(equals(secondState)));
+      });
+
+      test('stores action error correctly', () {
+        const errorMessage = 'Unable to cancel appointment';
+
+        final state = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionError: errorMessage);
+
+        expect(state.actionError, errorMessage);
+      });
+
+      test('supports value equality when action errors are equal', () {
         final firstState = AdminAppointmentsLoaded([
-          {'id': 'appointment-1'},
-        ]);
+          firstAppointment,
+        ], actionError: 'Cancellation failed');
 
         final secondState = AdminAppointmentsLoaded([
-          {'id': 'appointment-2'},
-        ]);
+          firstAppointment,
+        ], actionError: 'Cancellation failed');
+
+        expect(firstState, equals(secondState));
+      });
+
+      test('is not equal when action errors are different', () {
+        final firstState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionError: 'Cancellation failed');
+
+        final secondState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionError: 'Completion failed');
+
+        expect(firstState, isNot(equals(secondState)));
+      });
+
+      test('is not equal when one state has an action error', () {
+        final firstState = AdminAppointmentsLoaded([firstAppointment]);
+
+        final secondState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionError: 'Cancellation failed');
 
         expect(firstState, isNot(equals(secondState)));
       });
@@ -61,6 +140,7 @@ void main() {
 
       test('supports value equality', () {
         const firstState = AdminAppointmentsError('Something went wrong');
+
         const secondState = AdminAppointmentsError('Something went wrong');
 
         expect(firstState, equals(secondState));

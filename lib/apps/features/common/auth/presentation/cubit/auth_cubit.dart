@@ -14,16 +14,51 @@ class AuthCubit extends Cubit<AuthCubitState> {
 
   late final StreamSubscription<AuthState> _authSubscription;
 
+  Future<void> _sessionQueue = Future<void>.value();
+
+  int _sessionOperationId = 0;
+  int _profileSyncRequestId = 0;
+
   AuthCubit(this._authRepository) : super(const AuthCubitState()) {
     _authSubscription = _authRepository.authStateChanges.listen(
       _handleAuthStateChange,
     );
   }
 
+  int _beginSessionOperation() {
+    _profileSyncRequestId++;
+    return ++_sessionOperationId;
+  }
+
+  bool _isCurrentSessionOperation(int operationId) {
+    return !isClosed && operationId == _sessionOperationId;
+  }
+
+  bool _isExpectedUser(String? expectedUserId) {
+    return expectedUserId == null ||
+        _authRepository.currentUserId == expectedUserId;
+  }
+
+  Future<T> _enqueueSessionOperation<T>(Future<T> Function() operation) {
+    final completer = Completer<T>();
+
+    _sessionQueue = _sessionQueue.then((_) async {
+      try {
+        completer.complete(await operation());
+      } catch (error, stackTrace) {
+        completer.completeError(error, stackTrace);
+      }
+    });
+
+    return completer.future;
+  }
+
   // ---------------- SESSION RESTORATION ----------------
 
-  Future<void> restoreSession() async {
-    if (isClosed) return;
+  Future<void> restoreSession() {
+    if (isClosed) return Future<void>.value();
+
+    final operationId = _beginSessionOperation();
 
     emit(
       state.copyWith(
@@ -32,60 +67,85 @@ class AuthCubit extends Cubit<AuthCubitState> {
       ),
     );
 
-    try {
-      if (!_authRepository.hasCurrentUser) {
-        if (isClosed) return;
+    return _enqueueSessionOperation(() async {
+      if (!_isCurrentSessionOperation(operationId)) return;
+
+      String? expectedUserId;
+
+      try {
+        if (!_authRepository.hasCurrentUser) {
+          if (!_isCurrentSessionOperation(operationId)) return;
+
+          emit(
+            state.copyWith(
+              status: AuthStatus.unauthenticated,
+              clearUser: true,
+              isSessionChecked: true,
+            ),
+          );
+          return;
+        }
+
+        expectedUserId = _authRepository.currentUserId;
+
+        final userProfile = await _authRepository.getCurrentUserProfile(
+          throwIfMissing: true,
+        );
+
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (_authRepository.currentUserId != expectedUserId) return;
+
+        if (!_isValidUser(userProfile)) {
+          await _handleInvalidSession(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+          return;
+        }
 
         emit(
           state.copyWith(
-            status: AuthStatus.unauthenticated,
+            status: AuthStatus.success,
+            user: userProfile,
+            clearErrorMessage: true,
+            isSessionChecked: true,
+          ),
+        );
+      } on StateError {
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (_authRepository.currentUserId != expectedUserId) return;
+
+        await _handleInvalidSession(
+          expectedUserId: expectedUserId,
+          operationId: operationId,
+        );
+      } catch (_) {
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (_authRepository.currentUserId != expectedUserId) return;
+
+        emit(
+          state.copyWith(
+            status: AuthStatus.failure,
+            errorMessage: t.unableToCompleteSignIn,
             clearUser: true,
             isSessionChecked: true,
           ),
         );
-        return;
       }
-
-      final expectedUserId = _authRepository.currentUserId;
-
-      final userProfile = await _authRepository.getCurrentUserProfile(
-        throwIfMissing: true,
-      );
-
-      if (isClosed) return;
-
-      if (_authRepository.currentUserId != expectedUserId) return;
-
-      if (!_isValidUser(userProfile)) {
-        await _handleInvalidSession();
-        return;
-      }
-
-      emit(
-        state.copyWith(
-          status: AuthStatus.success,
-          user: userProfile,
-          clearErrorMessage: true,
-          isSessionChecked: true,
-        ),
-      );
-    } on StateError {
-      await _handleInvalidSession();
-    } catch (_) {
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          status: AuthStatus.failure,
-          errorMessage: t.unableToCompleteSignIn,
-          clearUser: true,
-          isSessionChecked: true,
-        ),
-      );
-    }
+    });
   }
 
-  Future<void> _handleInvalidSession() async {
+  Future<void> _handleInvalidSession({
+    required String? expectedUserId,
+    required int operationId,
+  }) async {
+    if (!_isCurrentSessionOperation(operationId)) return;
+
+    if (_authRepository.currentUserId != expectedUserId) return;
+
     try {
       if (_authRepository.hasCurrentUser) {
         await _authRepository.logOut();
@@ -94,7 +154,11 @@ class AuthCubit extends Cubit<AuthCubitState> {
       // The session may already be invalid.
     }
 
-    if (isClosed) return;
+    if (!_isCurrentSessionOperation(operationId)) return;
+
+    final currentUserId = _authRepository.currentUserId;
+
+    if (currentUserId != null && currentUserId != expectedUserId) return;
 
     emit(
       state.copyWith(
@@ -103,6 +167,21 @@ class AuthCubit extends Cubit<AuthCubitState> {
         isSessionChecked: true,
       ),
     );
+  }
+
+  Future<void> _logoutAfterAuthFailure({
+    required String? expectedUserId,
+    required int operationId,
+  }) async {
+    if (!_isCurrentSessionOperation(operationId)) return;
+
+    if (!_isExpectedUser(expectedUserId)) return;
+
+    try {
+      await _authRepository.logOut();
+    } catch (_) {
+      // Preserve the original authentication failure.
+    }
   }
 
   bool _isValidUser(UserModel? user) {
@@ -124,6 +203,8 @@ class AuthCubit extends Cubit<AuthCubitState> {
 
     switch (authState.event) {
       case AuthChangeEvent.signedOut:
+        _profileSyncRequestId++;
+
         emit(
           state.copyWith(
             status: state.status == AuthStatus.failure
@@ -136,7 +217,6 @@ class AuthCubit extends Cubit<AuthCubitState> {
         break;
 
       case AuthChangeEvent.signedIn:
-        // Login and session restoration handle profile loading themselves.
         if (state.user == null &&
             state.status != AuthStatus.loading &&
             state.status != AuthStatus.restoringSession) {
@@ -145,6 +225,11 @@ class AuthCubit extends Cubit<AuthCubitState> {
         break;
 
       case AuthChangeEvent.tokenRefreshed:
+        if (state.status == AuthStatus.loading ||
+            state.status == AuthStatus.restoringSession) {
+          break;
+        }
+
         if (currentSessionUserId != null &&
             currentSessionUserId != currentUserId) {
           unawaited(_syncCurrentUser());
@@ -152,6 +237,11 @@ class AuthCubit extends Cubit<AuthCubitState> {
         break;
 
       case AuthChangeEvent.userUpdated:
+        if (state.status == AuthStatus.loading ||
+            state.status == AuthStatus.restoringSession) {
+          break;
+        }
+
         if (currentSessionUserId != null) {
           unawaited(_syncCurrentUser());
         }
@@ -166,19 +256,32 @@ class AuthCubit extends Cubit<AuthCubitState> {
     if (isClosed || !_authRepository.hasCurrentUser) return;
 
     final expectedUserId = _authRepository.currentUserId;
+    final sessionOperationId = _sessionOperationId;
+    final requestId = ++_profileSyncRequestId;
+
+    bool isCurrentRequest() {
+      return !isClosed &&
+          requestId == _profileSyncRequestId &&
+          sessionOperationId == _sessionOperationId &&
+          _authRepository.currentUserId == expectedUserId;
+    }
 
     try {
       final user = await _authRepository.getCurrentUserProfile(
         throwIfMissing: true,
       );
 
-      if (isClosed) return;
-
-      // Ignore stale results if the authenticated user changed.
-      if (_authRepository.currentUserId != expectedUserId) return;
+      if (!isCurrentRequest()) return;
 
       if (!_isValidUser(user)) {
-        await _handleInvalidSession();
+        final operationId = _beginSessionOperation();
+
+        await _enqueueSessionOperation(
+          () => _handleInvalidSession(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          ),
+        );
         return;
       }
 
@@ -191,13 +294,18 @@ class AuthCubit extends Cubit<AuthCubitState> {
         ),
       );
     } on StateError {
-      if (_authRepository.currentUserId == expectedUserId) {
-        await _handleInvalidSession();
-      }
-    } catch (_) {
-      if (isClosed) return;
+      if (!isCurrentRequest()) return;
 
-      if (_authRepository.currentUserId != expectedUserId) return;
+      final operationId = _beginSessionOperation();
+
+      await _enqueueSessionOperation(
+        () => _handleInvalidSession(
+          expectedUserId: expectedUserId,
+          operationId: operationId,
+        ),
+      );
+    } catch (_) {
+      if (!isCurrentRequest()) return;
 
       emit(
         state.copyWith(
@@ -242,96 +350,114 @@ class AuthCubit extends Cubit<AuthCubitState> {
     required String email,
     required String password,
     required UserRole role,
-  }) async {
-    if (isClosed) return;
+  }) {
+    if (isClosed) return Future<void>.value();
+
+    final operationId = _beginSessionOperation();
 
     emit(state.copyWith(status: AuthStatus.loading, clearErrorMessage: true));
 
-    var authenticationCompleted = false;
+    return _enqueueSessionOperation(() async {
+      if (!_isCurrentSessionOperation(operationId)) return;
 
-    try {
-      final response = await _authRepository.login(
-        email: email,
-        password: password,
-      );
+      var authenticationCompleted = false;
+      String? expectedUserId;
 
-      if (isClosed) return;
-
-      authenticationCompleted = response.user != null;
-
-      if (!authenticationCompleted) {
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            errorMessage: t.failedLogin,
-          ),
+      try {
+        final response = await _authRepository.login(
+          email: email,
+          password: password,
         );
-        return;
-      }
 
-      final userProfile = await _authRepository.getCurrentUserProfile();
+        if (!_isCurrentSessionOperation(operationId)) return;
 
-      if (isClosed) return;
+        authenticationCompleted = response.user != null;
 
-      if (userProfile == null || !userProfile.isActive) {
-        await _authRepository.logOut();
-
-        if (isClosed) return;
-
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            errorMessage: t.userProfileNotFound,
-            clearUser: true,
-          ),
-        );
-        return;
-      }
-
-      if (userProfile.role != role.name) {
-        await _authRepository.logOut();
-
-        if (isClosed) return;
-
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            errorMessage: role == UserRole.admin
-                ? t.accountNotRegisteredAsAdmin
-                : t.accountNotRegisteredAsPatient,
-            clearUser: true,
-          ),
-        );
-        return;
-      }
-
-      emit(
-        state.copyWith(
-          status: AuthStatus.success,
-          user: userProfile,
-          clearErrorMessage: true,
-          isSessionChecked: true,
-        ),
-      );
-    } catch (_) {
-      if (authenticationCompleted && _authRepository.hasCurrentUser) {
-        try {
-          await _authRepository.logOut();
-        } catch (_) {
-          // Preserve the original authentication failure.
+        if (!authenticationCompleted) {
+          emit(
+            state.copyWith(
+              status: AuthStatus.failure,
+              errorMessage: t.failedLogin,
+            ),
+          );
+          return;
         }
+
+        expectedUserId = _authRepository.currentUserId;
+
+        final userProfile = await _authRepository.getCurrentUserProfile();
+
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (!_isExpectedUser(expectedUserId)) return;
+
+        if (userProfile == null || !userProfile.isActive) {
+          await _logoutAfterAuthFailure(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+
+          if (!_isCurrentSessionOperation(operationId)) return;
+
+          emit(
+            state.copyWith(
+              status: AuthStatus.failure,
+              errorMessage: t.userProfileNotFound,
+              clearUser: true,
+            ),
+          );
+          return;
+        }
+
+        if (userProfile.role != role.name) {
+          await _logoutAfterAuthFailure(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+
+          if (!_isCurrentSessionOperation(operationId)) return;
+
+          emit(
+            state.copyWith(
+              status: AuthStatus.failure,
+              errorMessage: role == UserRole.admin
+                  ? t.accountNotRegisteredAsAdmin
+                  : t.accountNotRegisteredAsPatient,
+              clearUser: true,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          state.copyWith(
+            status: AuthStatus.success,
+            user: userProfile,
+            clearErrorMessage: true,
+            isSessionChecked: true,
+          ),
+        );
+      } catch (_) {
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (authenticationCompleted && _authRepository.hasCurrentUser) {
+          await _logoutAfterAuthFailure(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+        }
+
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        emit(
+          state.copyWith(
+            status: AuthStatus.failure,
+            errorMessage: t.unableToCompleteSignIn,
+            clearUser: true,
+          ),
+        );
       }
-
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          status: AuthStatus.failure,
-          errorMessage: t.unableToCompleteSignIn,
-          clearUser: true,
-        ),
-      );
-    }
+    });
   }
 
   // ---------------- SIGN UP ----------------
@@ -378,93 +504,111 @@ class AuthCubit extends Cubit<AuthCubitState> {
 
   // ---------------- GOOGLE SIGN IN ----------------
 
-  Future<void> signInWithGoogle({required UserRole role}) async {
-    if (isClosed) return;
+  Future<void> signInWithGoogle({required UserRole role}) {
+    if (isClosed) return Future<void>.value();
+
+    final operationId = _beginSessionOperation();
 
     emit(state.copyWith(status: AuthStatus.loading, clearErrorMessage: true));
 
-    var authenticationCompleted = false;
+    return _enqueueSessionOperation(() async {
+      if (!_isCurrentSessionOperation(operationId)) return;
 
-    try {
-      final response = await _authRepository.signInWithGoogle();
+      var authenticationCompleted = false;
+      String? expectedUserId;
 
-      if (isClosed) return;
+      try {
+        final response = await _authRepository.signInWithGoogle();
 
-      authenticationCompleted = response.user != null;
+        if (!_isCurrentSessionOperation(operationId)) return;
 
-      if (!authenticationCompleted) {
+        authenticationCompleted = response.user != null;
+
+        if (!authenticationCompleted) {
+          emit(
+            state.copyWith(
+              status: AuthStatus.failure,
+              errorMessage: t.googleSigninFailed,
+            ),
+          );
+          return;
+        }
+
+        expectedUserId = _authRepository.currentUserId;
+
+        final userProfile = await _authRepository.getCurrentUserProfile();
+
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (!_isExpectedUser(expectedUserId)) return;
+
+        if (userProfile == null || !userProfile.isActive) {
+          await _logoutAfterAuthFailure(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+
+          if (!_isCurrentSessionOperation(operationId)) return;
+
+          emit(
+            state.copyWith(
+              status: AuthStatus.failure,
+              errorMessage: t.userProfileNotFound,
+              clearUser: true,
+            ),
+          );
+          return;
+        }
+
+        if (userProfile.role != role.name) {
+          await _logoutAfterAuthFailure(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+
+          if (!_isCurrentSessionOperation(operationId)) return;
+
+          emit(
+            state.copyWith(
+              status: AuthStatus.failure,
+              errorMessage: role == UserRole.admin
+                  ? t.accountNotRegisteredAsAdmin
+                  : t.accountNotRegisteredAsPatient,
+              clearUser: true,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          state.copyWith(
+            status: AuthStatus.success,
+            user: userProfile,
+            clearErrorMessage: true,
+            isSessionChecked: true,
+          ),
+        );
+      } catch (_) {
+        if (!_isCurrentSessionOperation(operationId)) return;
+
+        if (authenticationCompleted && _authRepository.hasCurrentUser) {
+          await _logoutAfterAuthFailure(
+            expectedUserId: expectedUserId,
+            operationId: operationId,
+          );
+        }
+
+        if (!_isCurrentSessionOperation(operationId)) return;
+
         emit(
           state.copyWith(
             status: AuthStatus.failure,
             errorMessage: t.googleSigninFailed,
-          ),
-        );
-        return;
-      }
-
-      final userProfile = await _authRepository.getCurrentUserProfile();
-
-      if (isClosed) return;
-
-      if (userProfile == null || !userProfile.isActive) {
-        await _authRepository.logOut();
-
-        if (isClosed) return;
-
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            errorMessage: t.userProfileNotFound,
             clearUser: true,
           ),
         );
-        return;
       }
-
-      if (userProfile.role != role.name) {
-        await _authRepository.logOut();
-
-        if (isClosed) return;
-
-        emit(
-          state.copyWith(
-            status: AuthStatus.failure,
-            errorMessage: role == UserRole.admin
-                ? t.accountNotRegisteredAsAdmin
-                : t.accountNotRegisteredAsPatient,
-            clearUser: true,
-          ),
-        );
-        return;
-      }
-
-      emit(
-        state.copyWith(
-          status: AuthStatus.success,
-          user: userProfile,
-          clearErrorMessage: true,
-          isSessionChecked: true,
-        ),
-      );
-    } catch (_) {
-      if (authenticationCompleted && _authRepository.hasCurrentUser) {
-        try {
-          await _authRepository.logOut();
-        } catch (_) {
-          // Preserve the original authentication failure.
-        }
-      }
-
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          status: AuthStatus.failure,
-          errorMessage: t.googleSigninFailed,
-          clearUser: true,
-        ),
-      );
-    }
+    });
   }
 
   // ---------------- FORGOT PASSWORD ----------------
@@ -557,43 +701,55 @@ class AuthCubit extends Cubit<AuthCubitState> {
     }
   }
 
-  Future<bool> logOut() async {
-    if (isClosed) return false;
+  // ---------------- LOG OUT ----------------
 
-    try {
-      await _authRepository.logOut();
+  Future<bool> logOut() {
+    if (isClosed) return Future<bool>.value(false);
 
-      if (isClosed) return false;
+    final operationId = _beginSessionOperation();
 
-      emit(
-        state.copyWith(
-          status: AuthStatus.unauthenticated,
-          clearUser: true,
-          isSessionChecked: true,
-          clearErrorMessage: true,
-        ),
-      );
+    return _enqueueSessionOperation(() async {
+      if (!_isCurrentSessionOperation(operationId)) return false;
 
-      return true;
-    } catch (_) {
-      if (isClosed) return false;
+      try {
+        await _authRepository.logOut();
 
-      emit(
-        state.copyWith(
-          status: AuthStatus.failure,
-          errorMessage: t.logoutFailed,
-        ),
-      );
+        if (!_isCurrentSessionOperation(operationId)) return false;
 
-      return false;
-    }
+        emit(
+          state.copyWith(
+            status: AuthStatus.unauthenticated,
+            clearUser: true,
+            isSessionChecked: true,
+            clearErrorMessage: true,
+          ),
+        );
+
+        return true;
+      } catch (_) {
+        if (!_isCurrentSessionOperation(operationId)) return false;
+
+        emit(
+          state.copyWith(
+            status: AuthStatus.failure,
+            errorMessage: t.logoutFailed,
+          ),
+        );
+
+        return false;
+      }
+    });
   }
 
   // ---------------- CLOSE ----------------
 
   @override
   Future<void> close() async {
+    _sessionOperationId++;
+    _profileSyncRequestId++;
+
     await _authSubscription.cancel();
+
     return super.close();
   }
 }

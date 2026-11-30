@@ -1,3 +1,5 @@
+import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_state.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_calendar.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
@@ -11,7 +13,7 @@ void main() {
 
   Widget buildTestWidget({
     ScheduleState state = const ScheduleState(),
-    List<Map<String, dynamic>> sourceRows = const [],
+    List<ScheduleAvailabilityModel> sourceRows = const [],
     bool isBusy = false,
     ValueChanged<DateTime>? onDaySelected,
   }) {
@@ -42,6 +44,8 @@ void main() {
     testWidgets('renders calendar legend labels', (tester) async {
       await tester.pumpWidget(buildTestWidget());
 
+      final t = Translations.of(tester.element(find.byType(ScheduleCalendar)));
+
       expect(find.text(t.workingDay), findsOneWidget);
       expect(find.text(t.clinicClosed), findsOneWidget);
       expect(find.text(t.available), findsOneWidget);
@@ -66,6 +70,24 @@ void main() {
       expect(selected, DateTime(2026, 10, 6));
     });
 
+    testWidgets('returns selected date without time information', (
+      tester,
+    ) async {
+      DateTime? selected;
+
+      await tester.pumpWidget(
+        buildTestWidget(onDaySelected: (date) => selected = date),
+      );
+
+      await tester.tap(find.text('6'));
+      await tester.pump();
+
+      expect(selected, DateTime(2026, 10, 6));
+      expect(selected!.hour, 0);
+      expect(selected!.minute, 0);
+      expect(selected!.second, 0);
+    });
+
     testWidgets('does not call onDaySelected when calendar is busy', (
       tester,
     ) async {
@@ -84,42 +106,38 @@ void main() {
     testWidgets('displays working day indicator for dates in sourceRows', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        buildTestWidget(
-          sourceRows: [
-            {'work_date': '2026-10-06'},
-          ],
+      final sourceRows = [
+        ScheduleAvailabilityModel(
+          medicalServiceId: 'service-1',
+          workDate: DateTime(2026, 10, 6),
+          shift: 'morning',
+          startTime: '09:00',
+          endTime: '12:00',
+          slotDurationMinutes: 30,
         ),
-      );
+      ];
 
-      final dayFinder = find.text('6');
+      await tester.pumpWidget(buildTestWidget(sourceRows: sourceRows));
 
-      expect(dayFinder, findsOneWidget);
-      expect(
-        find.descendant(
-          of: find
-              .ancestor(of: dayFinder, matching: find.byType(Container))
-              .first,
-          matching: find.byIcon(Icons.check_circle),
-        ),
-        findsOneWidget,
-      );
+      expect(find.byIcon(Icons.check_circle), findsOneWidget);
     });
+
     testWidgets('displays closed day indicator when clinic is closed', (
       tester,
     ) async {
-      final state = ScheduleState(operatingHours: []);
+      await tester.pumpWidget(
+        buildTestWidget(state: const ScheduleState(operatingHours: [])),
+      );
 
-      await tester.pumpWidget(buildTestWidget(state: state));
-
-      final closedDayIndicators = find.byWidgetPredicate(
+      final closedDayIndicator = find.byWidgetPredicate(
         (widget) =>
             widget is Container &&
             widget.decoration is BoxDecoration &&
-            (widget.decoration as BoxDecoration).shape == BoxShape.circle,
+            (widget.decoration as BoxDecoration).shape == BoxShape.circle &&
+            (widget.decoration as BoxDecoration).color == AppColors.dangerMuted,
       );
 
-      expect(closedDayIndicators, findsWidgets);
+      expect(closedDayIndicator, findsWidgets);
     });
 
     testWidgets('does not allow horizontal calendar navigation', (
@@ -146,6 +164,34 @@ void main() {
       expect(calendar.focusedDay.year, selectedMonth.year);
       expect(calendar.focusedDay.month, selectedMonth.month);
       expect(calendar.focusedDay.day, selectedMonth.day);
+    });
+
+    testWidgets('uses Monday as the first day of the week', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+
+      final calendar = tester.widget<TableCalendar<void>>(
+        find.byType(TableCalendar<void>),
+      );
+
+      expect(calendar.startingDayOfWeek, StartingDayOfWeek.monday);
+    });
+
+    testWidgets('does not display days outside the selected month', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestWidget());
+
+      final calendar = tester.widget<TableCalendar<void>>(
+        find.byType(TableCalendar<void>),
+      );
+
+      expect(calendar.calendarStyle.outsideDaysVisible, isFalse);
+    });
+
+    testWidgets('renders without layout exceptions', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+
+      expect(tester.takeException(), isNull);
     });
   });
 }

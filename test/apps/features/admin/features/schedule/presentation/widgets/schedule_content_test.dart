@@ -1,8 +1,8 @@
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_state.dart';
-import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_content.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_calendar.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_content.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_day_card.dart';
-import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_draft_actions.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/schedule_info_banner.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -18,45 +18,31 @@ void main() {
     String monthLabel = 'October',
     String weekdayLabel = 'Monday',
     ScheduleState? state,
-    List<Map<String, dynamic>> sourceRows = const [],
+    List<ScheduleAvailabilityModel> sourceRows = const [],
     bool isBusy = false,
     bool isPublished = false,
-    bool isSaving = false,
-    bool isPublishing = false,
-    bool canPublish = true,
-    bool hasUnsavedChanges = false,
     ValueChanged<DateTime>? onDaySelected,
     VoidCallback? onAddWorkingDay,
-    ValueChanged<Map<String, dynamic>>? onRemoveDraftDay,
-    ValueChanged<Map<String, dynamic>>? onEditPublishedAvailability,
-    VoidCallback? onSave,
-    VoidCallback? onPublish,
+    ValueChanged<ScheduleAvailabilityModel>? onRemoveDraftDay,
+    ValueChanged<ScheduleAvailabilityModel>? onEditPublishedAvailability,
   }) {
-    return MaterialApp(
-      home: TranslationProvider(
-        child: Builder(
-          builder: (context) => Scaffold(
-            body: ScheduleContent(
-              selectedMonth: month ?? selectedMonth,
-              selectedDate: date ?? selectedDate,
-              monthLabel: monthLabel,
-              weekdayLabel: weekdayLabel,
-              state: state ?? const ScheduleState(),
-              sourceRows: sourceRows,
-              isBusy: isBusy,
-              isPublished: isPublished,
-              isSaving: isSaving,
-              isPublishing: isPublishing,
-              canPublish: canPublish,
-              hasUnsavedChanges: hasUnsavedChanges,
-              onDaySelected: onDaySelected ?? (_) {},
-              onAddWorkingDay: onAddWorkingDay ?? () {},
-              onRemoveDraftDay: onRemoveDraftDay ?? (_) {},
-              onEditPublishedAvailability:
-                  onEditPublishedAvailability ?? (_) {},
-              onSave: onSave ?? () {},
-              onPublish: onPublish ?? () {},
-            ),
+    return TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: ScheduleContent(
+            selectedMonth: month ?? selectedMonth,
+            selectedDate: date ?? selectedDate,
+            monthLabel: monthLabel,
+            weekdayLabel: weekdayLabel,
+            state: state ?? const ScheduleState(),
+            sourceRows: sourceRows,
+            isBusy: isBusy,
+            isPublished: isPublished,
+            onDaySelected: onDaySelected ?? (_) {},
+            onAddWorkingDay: onAddWorkingDay ?? () {},
+            onRemoveDraftDay: onRemoveDraftDay ?? (_) {},
+            onEditPublishedAvailability: onEditPublishedAvailability ?? (_) {},
+            onDeletePublishedAvailability: (value) {},
           ),
         ),
       ),
@@ -70,14 +56,6 @@ void main() {
       expect(find.byType(ScheduleInfoBanner), findsOneWidget);
       expect(find.byType(ScheduleCalendar), findsOneWidget);
       expect(find.byType(ScheduleDayCard), findsOneWidget);
-
-      await tester.scrollUntilVisible(
-        find.byType(ScheduleDraftActions),
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-      expect(find.byType(ScheduleDraftActions), findsOneWidget);
     });
 
     testWidgets('displays draft information banner', (tester) async {
@@ -114,26 +92,68 @@ void main() {
       expect(dayCard.date, selectedDate);
     });
 
-    testWidgets('displays draft actions when schedule is not published', (
-      tester,
-    ) async {
-      await tester.pumpWidget(buildTestWidget(isPublished: false));
+    testWidgets('passes selected month to ScheduleCalendar', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
 
-      await tester.scrollUntilVisible(
-        find.byType(ScheduleDraftActions),
-        300,
-        scrollable: find.byType(Scrollable).first,
+      final calendar = tester.widget<ScheduleCalendar>(
+        find.byType(ScheduleCalendar),
       );
 
-      expect(find.byType(ScheduleDraftActions), findsOneWidget);
+      expect(calendar.selectedMonth, selectedMonth);
     });
 
-    testWidgets('hides draft actions when schedule is published', (
+    testWidgets('passes selected date to ScheduleCalendar', (tester) async {
+      await tester.pumpWidget(buildTestWidget());
+
+      final calendar = tester.widget<ScheduleCalendar>(
+        find.byType(ScheduleCalendar),
+      );
+
+      expect(calendar.selectedDate, selectedDate);
+    });
+
+    testWidgets('passes busy state to calendar and day card', (tester) async {
+      await tester.pumpWidget(buildTestWidget(isBusy: true));
+
+      final calendar = tester.widget<ScheduleCalendar>(
+        find.byType(ScheduleCalendar),
+      );
+
+      final dayCard = tester.widget<ScheduleDayCard>(
+        find.byType(ScheduleDayCard),
+      );
+
+      expect(calendar.isBusy, isTrue);
+      expect(dayCard.isBusy, isTrue);
+    });
+
+    testWidgets('passes schedule state to calendar and day card', (
       tester,
     ) async {
+      const state = ScheduleState(hasUnsavedChanges: true);
+
+      await tester.pumpWidget(buildTestWidget(state: state));
+
+      final calendar = tester.widget<ScheduleCalendar>(
+        find.byType(ScheduleCalendar),
+      );
+
+      final dayCard = tester.widget<ScheduleDayCard>(
+        find.byType(ScheduleDayCard),
+      );
+
+      expect(calendar.state, state);
+      expect(dayCard.state, state);
+    });
+
+    testWidgets('passes published status to day card', (tester) async {
       await tester.pumpWidget(buildTestWidget(isPublished: true));
 
-      expect(find.byType(ScheduleDraftActions), findsNothing);
+      final dayCard = tester.widget<ScheduleDayCard>(
+        find.byType(ScheduleDayCard),
+      );
+
+      expect(dayCard.isPublished, isTrue);
     });
 
     testWidgets('displays published schedule message', (tester) async {
@@ -141,15 +161,15 @@ void main() {
 
       final t = Translations.of(tester.element(find.byType(ScheduleContent)));
 
-      final message = find.text(t.publishedScheduleCannotSaveDraft);
+      final messageFinder = find.text(t.publishedScheduleCannotSaveDraft);
 
       await tester.scrollUntilVisible(
-        message,
-        300,
+        messageFinder,
+        200,
         scrollable: find.byType(Scrollable).first,
       );
 
-      expect(message, findsOneWidget);
+      expect(messageFinder, findsOneWidget);
     });
 
     testWidgets('hides published schedule message for draft', (tester) async {
@@ -158,60 +178,6 @@ void main() {
       final t = Translations.of(tester.element(find.byType(ScheduleContent)));
 
       expect(find.text(t.publishedScheduleCannotSaveDraft), findsNothing);
-    });
-
-    testWidgets('calls onSave when save button is tapped', (tester) async {
-      var saveCalled = false;
-
-      await tester.pumpWidget(buildTestWidget(onSave: () => saveCalled = true));
-
-      final t = Translations.of(tester.element(find.byType(ScheduleContent)));
-
-      final saveButton = find.text(t.saveDraft);
-
-      await tester.scrollUntilVisible(
-        saveButton,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-      await tester.tap(saveButton);
-
-      expect(saveCalled, isTrue);
-    });
-
-    testWidgets('calls onPublish when publish button is tapped', (
-      tester,
-    ) async {
-      var publishCalled = false;
-
-      await tester.pumpWidget(
-        buildTestWidget(onPublish: () => publishCalled = true),
-      );
-
-      final t = Translations.of(tester.element(find.byType(ScheduleContent)));
-
-      final publishButton = find.text(t.publish);
-
-      await tester.scrollUntilVisible(
-        publishButton,
-        300,
-        scrollable: find.byType(Scrollable).first,
-      );
-
-      await tester.tap(publishButton);
-
-      expect(publishCalled, isTrue);
-    });
-
-    testWidgets('does not display draft actions while published', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        buildTestWidget(isPublished: true, isSaving: true, isPublishing: true),
-      );
-
-      expect(find.byType(ScheduleDraftActions), findsNothing);
     });
 
     testWidgets('renders without layout exceptions', (tester) async {

@@ -2,9 +2,10 @@ import 'dart:io';
 
 import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
-import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/data/models/medical_service_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_state.dart';
+import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DoctorFormCubit extends Cubit<DoctorFormState> {
@@ -12,20 +13,18 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
   final DoctorMedicalServiceRepository _medicalServiceRepository;
   final DoctorManagementRepository _managementRepository;
 
-
-
   int _medicalServicesRequestId = 0;
 
- DoctorFormCubit(
-  this._repository,
-  this._medicalServiceRepository,
-  this._managementRepository,
-) : super(const DoctorFormState());
+  DoctorFormCubit(
+    this._repository,
+    this._medicalServiceRepository,
+    this._managementRepository,
+  ) : super(const DoctorFormState());
 
   bool get isEditMode => state.doctor != null;
 
   Future<void> initialize({String? doctorId}) async {
-    // Invalidate any service request started by a previous form state.
+    // Invalidate any previous medical services request.
     final requestId = ++_medicalServicesRequestId;
 
     emit(
@@ -52,26 +51,23 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
       final specialties = await specialtiesFuture;
       final doctor = doctorFuture != null ? await doctorFuture : null;
 
-      List<dynamic> services = [];
+      List<MedicalServiceModel> services = [];
       List<String> selectedServiceIds = [];
 
       if (doctor != null) {
-        final results = await Future.wait([
+        final (availableServices, existingIds) = await (
           _medicalServiceRepository.getMedicalServicesBySpecialty(
             doctor.specialtyId,
           ),
           _medicalServiceRepository.getDoctorMedicalServiceIds(doctor.id),
-        ]);
+        ).wait;
 
-        services = results[0] as List;
-        final existingIds = results[1] as List<String>;
+        services = availableServices;
 
-        final availableIds = services
-            .map((service) => service.id as String)
-            .toSet();
+        final availableIds = services.map((service) => service.id).toSet();
 
         selectedServiceIds = existingIds
-            .where((id) => availableIds.contains(id))
+            .where(availableIds.contains)
             .toSet()
             .toList();
       }
@@ -85,19 +81,14 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
           doctor: doctor,
           selectedSpecialtyId: doctor?.specialtyId,
           isActive: doctor?.isActive ?? true,
-          medicalServices: services.cast(),
+          medicalServices: services,
           selectedMedicalServiceIds: selectedServiceIds,
         ),
       );
-    } catch (e) {
+    } catch (_) {
       if (isClosed || requestId != _medicalServicesRequestId) return;
 
-      emit(
-        state.copyWith(
-          status: DoctorFormStatus.failure,
-          errorMessage: t.unableToLoadDoctorForm,
-        ),
-      );
+      _emitFailure(t.unableToLoadDoctorForm);
     }
   }
 
@@ -122,7 +113,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
       final services = await _medicalServiceRepository
           .getMedicalServicesBySpecialty(specialtyId);
 
-      // Ignore outdated results if another specialty was selected meanwhile.
+      // Ignore outdated results.
       if (isClosed ||
           requestId != _medicalServicesRequestId ||
           state.selectedSpecialtyId != specialtyId) {
@@ -135,7 +126,7 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
           isLoadingMedicalServices: false,
         ),
       );
-    } catch (e) {
+    } catch (_) {
       if (isClosed || requestId != _medicalServicesRequestId) return;
 
       emit(
@@ -191,13 +182,20 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
       return;
     }
 
+    final name = fullName.trim();
+
+    if (name.isEmpty) {
+      _emitFailure(t.pleaseEnterDoctorName);
+      return;
+    }
+
+    if (!fee.isFinite || fee < 0) {
+      _emitFailure(t.pleaseEnterValidConsultationFee);
+      return;
+    }
+
     if (state.selectedSpecialtyId == null) {
-      emit(
-        state.copyWith(
-          status: DoctorFormStatus.failure,
-          errorMessage: t.pleaseSelectSpecialty,
-        ),
-      );
+      _emitFailure(t.pleaseSelectSpecialty);
       return;
     }
 
@@ -209,9 +207,9 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
 
     try {
       if (isEditMode) {
-        await _updateDoctor(fullName: fullName, fee: fee);
+        await _updateDoctor(fullName: name, fee: fee);
       } else {
-        await _createDoctor(fullName: fullName, fee: fee);
+        await _createDoctor(fullName: name, fee: fee);
       }
 
       if (isClosed) return;
@@ -222,15 +220,8 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
           clearErrorMessage: true,
         ),
       );
-    } catch (e) {
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          status: DoctorFormStatus.failure,
-          errorMessage: t.unableToSaveDoctor,
-        ),
-      );
+    } catch (_) {
+      _emitFailure(t.unableToSaveDoctor);
     }
   }
 
@@ -238,12 +229,14 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     required String fullName,
     required double fee,
   }) async {
-    final doctor = await  _managementRepository.createDoctor(
+    final doctor = await _managementRepository.createDoctor(
       fullName: fullName,
       specialtyId: state.selectedSpecialtyId!,
       fee: fee,
       isActive: state.isActive,
     );
+
+    if (isClosed) return;
 
     // Keep the created record if a subsequent operation fails.
     emit(state.copyWith(doctor: doctor));
@@ -300,6 +293,8 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
       );
     }
 
+    if (isClosed) return;
+
     final updatedDoctor = doctor.copyWith(
       fullName: fullName,
       specialtyId: state.selectedSpecialtyId!,
@@ -339,15 +334,16 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
           clearErrorMessage: true,
         ),
       );
-    } catch (e) {
-      if (isClosed) return;
-
-      emit(
-        state.copyWith(
-          status: DoctorFormStatus.failure,
-          errorMessage: t.unableToDeleteDoctor,
-        ),
-      );
+    } catch (_) {
+      _emitFailure(t.unableToDeleteDoctor);
     }
+  }
+
+  void _emitFailure(String message) {
+    if (isClosed) return;
+
+    emit(
+      state.copyWith(status: DoctorFormStatus.failure, errorMessage: message),
+    );
   }
 }

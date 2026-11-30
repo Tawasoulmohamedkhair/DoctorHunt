@@ -70,7 +70,7 @@ void main() {
       );
 
       expect(find.text(t.topRatedDoctors), findsOneWidget);
-      expect(find.text(t.seeAll), findsOneWidget);
+      expect(find.text(t.seeall), findsOneWidget);
     });
 
     testWidgets('displays all supplied doctors', (tester) async {
@@ -125,7 +125,7 @@ void main() {
         tester.element(find.byType(TopRatedDoctorsSection)),
       );
 
-      await tester.tap(find.text(t.seeAll));
+      await tester.tap(find.text(t.seeall));
 
       expect(tapped, isTrue);
     });

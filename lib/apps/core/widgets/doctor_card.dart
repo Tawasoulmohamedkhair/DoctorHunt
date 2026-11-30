@@ -4,6 +4,7 @@ import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/core/widgets/app_image.dart';
 import 'package:doctor_hunt/apps/core/widgets/custom_elevated_button.dart';
+import 'package:doctor_hunt/apps/core/widgets/doctor_rating_stars.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -85,26 +86,10 @@ class DoctorCard extends StatelessWidget {
               Text(
                 localizeSpecialty(context, doctor.specialtyName),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.regular12primary,
+                style: context.regular14black,
               ),
               SizedBox(height: context.h(5)),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(5, (i) {
-                  final rating = doctor.rating.clamp(0.0, 5.0);
-
-                  return Icon(
-                    i < rating.floor()
-                        ? Icons.star
-                        : i < rating
-                        ? Icons.star_half
-                        : Icons.star_border,
-                    color: AppColors.rating,
-                    size: context.sp(16),
-                  );
-                }),
-              ),
+              DoctorRatingStars(rating: doctor.rating),
             ],
           ),
         ),
@@ -120,9 +105,7 @@ class DoctorCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildFavoriteButton(context),
-
               SizedBox(height: context.h(8)),
-
               Text.rich(
                 TextSpan(
                   children: [
@@ -132,7 +115,7 @@ class DoctorCard extends StatelessWidget {
                     ),
                     TextSpan(
                       text: ' (${doctor.reviewsCount} ${t.views})',
-                      style: context.light13textSub,
+                      style: context.regular13textSub,
                     ),
                   ],
                 ),
@@ -150,6 +133,12 @@ class DoctorCard extends StatelessWidget {
   // Doctor Details
 
   Widget _buildDetailsCard(BuildContext context) {
+    final locale = TranslationProvider.of(context).flutterLocale.languageCode;
+
+    final formattedFee = locale == 'ar'
+        ? '${doctor.fee.toStringAsFixed(3)} ر.ع.'
+        : 'OMR ${doctor.fee.toStringAsFixed(3)}';
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -158,7 +147,6 @@ class DoctorCard extends StatelessWidget {
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
-
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
@@ -179,54 +167,34 @@ class DoctorCard extends StatelessWidget {
                           localizeSpecialty(context, doctor.specialtyName),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: context.regular12primary,
+                          style: context.regular12black,
                         ),
                       ],
                     ),
                   ),
                   SizedBox(width: context.w(8)),
-
                   _buildFavoriteButton(context),
                   SizedBox(height: context.h(8)),
                 ],
               ),
               SizedBox(height: context.h(8)),
-
               Row(
                 children: [
-                  Flexible(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: List.generate(5, (i) {
-                        final rating = doctor.rating.clamp(0.0, 5.0);
-
-                        return Icon(
-                          i < rating.floor()
-                              ? Icons.star
-                              : i < rating
-                              ? Icons.star_half
-                              : Icons.star_border,
-                          color: AppColors.rating,
-                          size: context.sp(16),
-                        );
-                      }),
-                    ),
-                  ),
+                  Flexible(child: DoctorRatingStars(rating: doctor.rating)),
                   if (showFee) ...[
                     SizedBox(width: context.w(4)),
                     Flexible(
                       child: Text(
-                        '\$${doctor.fee.toStringAsFixed(3)}/${t.hours}',
+                        '$formattedFee / ${t.hours}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.end,
-                        style: context.light13textSub,
+                        style: context.regular14black,
                       ),
                     ),
                   ],
                 ],
               ),
-
               SizedBox(height: context.h(8)),
               SizedBox(
                 width: double.infinity,
@@ -237,7 +205,7 @@ class DoctorCard extends StatelessWidget {
                     buttonLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: context.regular12textSub.copyWith(
+                    style: context.regular14textSub.copyWith(
                       color: AppColors.white,
                     ),
                   ),

@@ -1,7 +1,7 @@
 
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/admin_doctor_card.dart';
-import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widget/doctors_list.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/admin_doctor_card.dart';
+import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/widgets/doctors_list.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

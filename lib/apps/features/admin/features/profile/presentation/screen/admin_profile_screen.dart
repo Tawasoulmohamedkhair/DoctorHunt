@@ -94,7 +94,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
         _selectedImageFile = File(image.path);
         _selectedImageExtension = _getExtension(image.name);
       });
-    } catch (e) {
+    } catch (_) {
 
 
       if (!mounted) return;
@@ -139,7 +139,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
       });
 
       await _loadLocationAddress(result);
-    } catch (e) {
+    } catch (_) {
       
 
       if (!mounted) return;
@@ -189,7 +189,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
       setState(() {
         _locationController.text = addressParts.join(', ');
       });
-    } catch (e) {
+    } catch (_) {
       
 
       if (!mounted) return;
@@ -310,7 +310,7 @@ class _AdminProfileScreenState extends State<AdminProfileScreen> {
                       fullNameController: _fullNameController,
                       emailController: _emailController,
                       locationController: _locationController,
-                      fullNameHint: t.enterfullname,
+                      fullNameHint: t.enterFullName,
                       emailHint: t.adminhintemail,
                       locationHint: t.doctorhunthq,
                       locationReadOnly: isBusy,

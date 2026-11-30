@@ -1,3 +1,4 @@
+import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
@@ -48,8 +49,9 @@ void main() {
   setUp(() {
     doctorRepository = MockDoctorRepository();
 
-    when(() => doctorRepository.getActiveDoctors())
-        .thenAnswer((_) async => doctors);
+    when(
+      () => doctorRepository.getActiveDoctors(),
+    ).thenAnswer((_) async => doctors);
   });
 
   group('FindDoctorsCubit', () {
@@ -60,16 +62,8 @@ void main() {
       expect: () => [
         isA<FindDoctorsLoading>(),
         isA<FindDoctorsLoaded>()
-            .having(
-              (state) => state.doctors.length,
-              'number of doctors',
-              3,
-            )
-            .having(
-              (state) => state.query,
-              'query',
-              '',
-            ),
+            .having((state) => state.doctors.length, 'number of doctors', 3)
+            .having((state) => state.query, 'query', ''),
       ],
       verify: (_) {
         verify(() => doctorRepository.getActiveDoctors()).called(1);
@@ -79,15 +73,13 @@ void main() {
     blocTest<FindDoctorsCubit, FindDoctorsState>(
       'emits an error when loading doctors fails',
       setUp: () {
-        when(() => doctorRepository.getActiveDoctors())
-            .thenThrow(Exception('Database error'));
+        when(
+          () => doctorRepository.getActiveDoctors(),
+        ).thenThrow(Exception('Database error'));
       },
       build: () => FindDoctorsCubit(doctorRepository),
       act: (cubit) => cubit.loadDoctors(),
-      expect: () => [
-        isA<FindDoctorsLoading>(),
-        isA<FindDoctorsError>(),
-      ],
+      expect: () => [isA<FindDoctorsLoading>(), isA<FindDoctorsError>()],
     );
 
     blocTest<FindDoctorsCubit, FindDoctorsState>(
@@ -154,15 +146,11 @@ void main() {
 
         cubit.search('m');
 
-        await Future<void>.delayed(
-          const Duration(milliseconds: 200),
-        );
+        await Future<void>.delayed(const Duration(milliseconds: 200));
 
         cubit.search('mo');
 
-        await Future<void>.delayed(
-          const Duration(milliseconds: 600),
-        );
+        await Future<void>.delayed(const Duration(milliseconds: 600));
       },
       expect: () => [
         isA<FindDoctorsLoading>(),
@@ -172,17 +160,90 @@ void main() {
           '',
         ),
         isA<FindDoctorsLoaded>()
-            .having(
-              (state) => state.query,
-              'final query',
-              'mo',
-            )
+            .having((state) => state.query, 'final query', 'mo')
             .having(
               (state) => state.doctors.map((doctor) => doctor.id).toList(),
               'matching doctors',
               ['doctor-1'],
             ),
       ],
+    );
+
+    test(
+      'ignores an older load response when a newer request completes first',
+      () async {
+        final firstRequest = Completer<List<DoctorModel>>();
+        final secondRequest = Completer<List<DoctorModel>>();
+
+        var requestIndex = 0;
+        final requests = [firstRequest, secondRequest];
+
+        when(
+          () => doctorRepository.getActiveDoctors(),
+        ).thenAnswer((_) => requests[requestIndex++].future);
+
+        final cubit = FindDoctorsCubit(doctorRepository);
+        final emittedStates = <FindDoctorsState>[];
+        final subscription = cubit.stream.listen(emittedStates.add);
+
+        final firstLoad = cubit.loadDoctors();
+        final secondLoad = cubit.loadDoctors();
+
+        secondRequest.complete([doctors[1]]);
+        await secondLoad;
+
+        firstRequest.complete([doctors[0]]);
+        await firstLoad;
+
+        expect(emittedStates, hasLength(2));
+        expect(emittedStates.last, isA<FindDoctorsLoaded>());
+        expect(
+          (emittedStates.last as FindDoctorsLoaded).doctors
+              .map((doctor) => doctor.id)
+              .toList(),
+          ['doctor-2'],
+        );
+
+        await subscription.cancel();
+        await cubit.close();
+      },
+    );
+
+    test(
+      'applies the latest search query when search changes during loading',
+      () async {
+        final request = Completer<List<DoctorModel>>();
+
+        when(
+          () => doctorRepository.getActiveDoctors(),
+        ).thenAnswer((_) => request.future);
+
+        final cubit = FindDoctorsCubit(doctorRepository);
+        final emittedStates = <FindDoctorsState>[];
+        final subscription = cubit.stream.listen(emittedStates.add);
+
+        final load = cubit.loadDoctors();
+
+        cubit.search('sara');
+
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+
+        request.complete(doctors);
+        await load;
+        await Future<void>.delayed(Duration.zero);
+
+        expect(emittedStates.last, isA<FindDoctorsLoaded>());
+        expect((emittedStates.last as FindDoctorsLoaded).query, 'sara');
+        expect(
+          (emittedStates.last as FindDoctorsLoaded).doctors
+              .map((doctor) => doctor.id)
+              .toList(),
+          ['doctor-3'],
+        );
+
+        await subscription.cancel();
+        await cubit.close();
+      },
     );
   });
 }

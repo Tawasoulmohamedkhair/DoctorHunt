@@ -1,5 +1,6 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 import 'package:doctor_hunt/apps/features/common/auth/data/repository/auth_repo.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'settings_state.dart';
 
@@ -9,10 +10,12 @@ class SettingsCubit extends Cubit<SettingsState> {
   SettingsCubit(this._authRepository) : super(const SettingsState());
 
   Future<void> loadProfile() async {
+    if (isClosed) return;
+
     emit(
       state.copyWith(
         profileStatus: SettingsProfileStatus.loading,
-        clearErrorMessage: true,
+        clearProfileError: true,
       ),
     );
 
@@ -25,7 +28,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         emit(
           state.copyWith(
             profileStatus: SettingsProfileStatus.failure,
-            errorMessage: 'Unable to load the current user profile.',
+            profileErrorCode: AppErrorCode.notFound,
           ),
         );
         return;
@@ -38,30 +41,28 @@ class SettingsCubit extends Cubit<SettingsState> {
           userEmail: user.email,
           avatarUrl: user.avatarUrl,
           clearAvatarUrl: user.avatarUrl == null,
-          clearErrorMessage: true,
+          clearProfileError: true,
         ),
       );
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (isClosed) return;
+
+      final failure = mapAppFailure(error, stackTrace);
+      failure.logDiagnostic('SettingsCubit.loadProfile');
 
       emit(
         state.copyWith(
           profileStatus: SettingsProfileStatus.failure,
-          errorMessage: error.toString(),
+          profileErrorCode: failure.code,
         ),
       );
     }
   }
 
   Future<void> logOut() async {
-    if (state.isLoggingOut) return;
+    if (isClosed || state.isLoggingOut) return;
 
-    emit(
-      state.copyWith(
-        logoutStatus: SettingsLogoutStatus.loading,
-        clearErrorMessage: true,
-      ),
-    );
+    emit(state.copyWith(logoutStatus: SettingsLogoutStatus.loading));
 
     try {
       await _authRepository.logOut();
@@ -69,24 +70,19 @@ class SettingsCubit extends Cubit<SettingsState> {
       if (isClosed) return;
 
       emit(state.copyWith(logoutStatus: SettingsLogoutStatus.success));
-    } catch (error) {
+    } catch (error, stackTrace) {
       if (isClosed) return;
 
-      emit(
-        state.copyWith(
-          logoutStatus: SettingsLogoutStatus.failure,
-          errorMessage: error.toString(),
-        ),
-      );
+      final failure = mapAppFailure(error, stackTrace);
+      failure.logDiagnostic('SettingsCubit.logOut');
+
+      emit(state.copyWith(logoutStatus: SettingsLogoutStatus.failure));
     }
   }
 
   void resetLogoutStatus() {
-    emit(
-      state.copyWith(
-        logoutStatus: SettingsLogoutStatus.initial,
-        clearErrorMessage: true,
-      ),
-    );
+    if (isClosed) return;
+
+    emit(state.copyWith(logoutStatus: SettingsLogoutStatus.initial));
   }
 }

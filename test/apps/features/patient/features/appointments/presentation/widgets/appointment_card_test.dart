@@ -6,6 +6,7 @@ import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockAppointmentCubit extends MockCubit<AppointmentState>
@@ -57,7 +58,13 @@ void main() {
     );
   }
 
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+  });
+
   setUp(() {
+    LocaleSettings.setLocale(AppLocale.en);
+
     cubit = MockAppointmentCubit();
     when(() => cubit.state).thenReturn(const AppointmentInitial());
     when(() => cubit.stream).thenAnswer((_) => const Stream.empty());
@@ -74,7 +81,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text('Consultation'), findsOneWidget);
+
       expect(find.text('30 Oct 2026'), findsOneWidget);
       expect(find.text('09:30'), findsOneWidget);
     });
@@ -186,7 +193,7 @@ void main() {
       await tester.pumpWidget(buildTestWidget(appointment));
 
       // Date, time, service, and fee are all missing.
-      expect(find.text('—'), findsNWidgets(4));
+      expect(find.text('—'), findsNWidgets(3));
     });
   });
 }

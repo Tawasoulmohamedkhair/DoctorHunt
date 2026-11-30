@@ -14,18 +14,6 @@ class OnboardingCubit extends Cubit<OnboardingState> {
     return prefs.getBool(_key) ?? false;
   }
 
-  Future<void> checkOnboardingStatus() async {
-    emit(OnboardingLoading());
-
-    final hasSeen = prefs.getBool(_key) ?? false;
-
-    if (hasSeen) {
-      emit(OnboardingCompleted());
-    } else {
-      emit(OnboardingNotCompleted());
-    }
-  }
-
   Future<void> completeOnboarding() async {
     await prefs.setBool(_key, true);
     emit(OnboardingCompleted());

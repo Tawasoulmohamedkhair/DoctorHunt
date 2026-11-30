@@ -62,7 +62,8 @@ class _PatientShellState extends State<PatientShell> {
     return ZoomDrawer(
       controller: _drawerController,
       style: DrawerStyle.defaultStyle,
-      
+      isRtl: Directionality.of(context) == TextDirection.rtl,
+
       angle: -12,
       borderRadius: context.r(30),
       showShadow: true,

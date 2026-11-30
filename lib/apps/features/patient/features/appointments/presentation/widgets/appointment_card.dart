@@ -19,7 +19,7 @@ class AppointmentCard extends StatelessWidget {
   final AppointmentModel appointment;
   static const _green = AppColors.primary;
   static const _lightGreen = AppColors.surfaceMint;
-  static const _red = Color(0xFFF15B5D);
+  static const _red = AppColors.redaura;
 
   @override
   Widget build(BuildContext context) {
@@ -28,11 +28,18 @@ class AppointmentCard extends StatelessWidget {
     final specialtyName = localizeSpecialty(context, appointment.specialtyName);
     final imageUrl = appointment.imageUrl;
     final doctorId = appointment.doctorId;
-    final serviceName = appointment.serviceName;
+
     final fee = appointment.fee;
+    final locale = TranslationProvider.of(context).flutterLocale.languageCode;
+
+    final formattedFee = fee == null
+        ? '—'
+        : locale == 'ar'
+        ? '${fee.toStringAsFixed(3)} ر.ع.'
+        : 'OMR ${fee.toStringAsFixed(3)}';
     final status = appointment.status;
 
-    final dateLabel = _formatDate(appointment.appointmentDate);
+    final dateLabel = _formatDate(context, appointment.appointmentDate);
     final timeLabel = _formatTime(appointment.appointmentTime);
     final hasReview = appointment.hasReview;
     return Container(
@@ -78,23 +85,19 @@ class AppointmentCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              const SizedBox(width: 8),
               Expanded(
-                child: AppointmentInfo(
-                  icon: Icons.medical_services_outlined,
-                  label: t.medicalService,
-                  value: serviceName?.isNotEmpty == true ? serviceName! : '—',
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
+                flex: 1,
+
                 child: AppointmentInfo(
                   icon: Icons.payments_outlined,
                   label: t.consultationFee,
-                  value: fee == null ? '—' : '\$$fee',
+                  value: formattedFee,
                 ),
               ),
             ],
           ),
+
           const SizedBox(height: 12),
 
           Row(
@@ -115,8 +118,7 @@ class AppointmentCard extends StatelessWidget {
                     specialtyName: specialtyName,
                     date: dateLabel,
                     time: timeLabel,
-                    fee: fee,
-                    serviceName: serviceName,
+                    fee: formattedFee,
                   ),
                 ),
               ),
@@ -204,8 +206,7 @@ class AppointmentCard extends StatelessWidget {
     }
   }
 
- 
-Future<void> _cancelAppointment(BuildContext context) async {
+  Future<void> _cancelAppointment(BuildContext context) async {
     final t = Translations.of(context);
 
     final confirmed = await showDialog<bool>(
@@ -244,15 +245,14 @@ Future<void> _cancelAppointment(BuildContext context) async {
     }
   }
 
-
   void _showDetails(
     BuildContext context, {
     required String doctorName,
     required String specialtyName,
     required String date,
     required String time,
-    required dynamic fee,
-    required String? serviceName,
+    required String fee,
+    // required String? serviceName,
   }) {
     final t = Translations.of(context);
     showDialog<void>(
@@ -268,9 +268,7 @@ Future<void> _cancelAppointment(BuildContext context) async {
             const SizedBox(height: 12),
             Text('${t.date}: $date'),
             Text('${t.time}: $time'),
-            Text('${t.fee}: ${fee == null ? '—' : '\$$fee'}'),
-            if (serviceName?.isNotEmpty == true)
-              Text('${t.medicalService}: $serviceName'),
+            Text('${t.fee}: $fee'),
           ],
         ),
         actions: [
@@ -289,11 +287,13 @@ Future<void> _cancelAppointment(BuildContext context) async {
     ).showSnackBar(SnackBar(content: Text(message)));
   }
 
-  String _formatDate(String? value) {
+  String _formatDate(BuildContext context, String? value) {
     if (value == null || value.isEmpty) return '—';
 
     try {
-      return DateFormat('dd MMM yyyy').format(DateTime.parse(value));
+      final locale = TranslationProvider.of(context).flutterLocale.languageCode;
+
+      return DateFormat('dd MMM yyyy', locale).format(DateTime.parse(value));
     } catch (_) {
       return value;
     }

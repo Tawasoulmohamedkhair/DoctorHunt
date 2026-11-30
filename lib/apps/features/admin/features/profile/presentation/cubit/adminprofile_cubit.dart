@@ -13,7 +13,7 @@ class AdminProfileCubit extends Cubit<AdminProfileState> {
   AdminProfileCubit(this._repository) : super(const AdminProfileState());
 
   Future<void> loadProfile() async {
-    if (_isProcessing) return;
+    if (isClosed || _isProcessing) return;
 
     _isProcessing = true;
 
@@ -32,9 +32,8 @@ class AdminProfileCubit extends Cubit<AdminProfileState> {
       emit(
         state.copyWith(status: AdminProfileStatus.success, profile: profile),
       );
-    } catch (e) {
+    } catch (_) {
       if (isClosed) return;
-
 
       emit(
         state.copyWith(
@@ -55,7 +54,7 @@ class AdminProfileCubit extends Cubit<AdminProfileState> {
     File? imageFile,
     String? extension,
   }) async {
-    if (_isProcessing) return;
+    if (isClosed || _isProcessing) return;
 
     _isProcessing = true;
 
@@ -87,8 +86,7 @@ class AdminProfileCubit extends Cubit<AdminProfileState> {
       if (isClosed) return;
 
       emit(state.copyWith(status: AdminProfileStatus.saved, profile: profile));
-    } catch (e) {
-      
+    } catch (_) {
       if (isClosed) return;
 
       emit(

@@ -38,8 +38,8 @@ void main() {
 
       await tester.pumpWidget(createWidget(state));
 
-      expect(find.text(t.loading), findsOneWidget);
-      expect(find.text('mohamed@example.com'), findsOneWidget);
+      expect(find.text('Loading...'), findsNWidgets(2));
+      expect(find.text('mohamed@example.com'), findsNothing);
     });
 
     testWidgets('uses fallback name when user name is empty', (tester) async {

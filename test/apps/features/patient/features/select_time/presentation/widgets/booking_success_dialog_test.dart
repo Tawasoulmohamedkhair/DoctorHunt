@@ -1,10 +1,10 @@
-
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/apps/features/patient/features/select_time/presentation/widgets/booking_success_dialog.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() {
   final doctor = DoctorModel(
@@ -21,13 +21,18 @@ void main() {
 
   final bookingDate = DateTime(2026, 11, 15);
 
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await initializeDateFormatting('ar');
+  });
+
   Future<void> pumpDialog(
     WidgetTester tester, {
     VoidCallback? onDone,
     DoctorModel? doctorOverride,
     DateTime? date,
     String time = '09:00 AM',
-    Object fee = 15.0,
+    num fee = 15.0,
   }) async {
     await tester.pumpWidget(
       TranslationProvider(
@@ -62,7 +67,7 @@ void main() {
     testWidgets('displays the booking date', (tester) async {
       await pumpDialog(tester);
 
-      expect(find.text('15/11/2026'), findsOneWidget);
+      expect(find.text('15 Nov 2026'), findsOneWidget);
     });
 
     testWidgets('displays the booking time', (tester) async {
@@ -74,7 +79,7 @@ void main() {
     testWidgets('displays the booking fee', (tester) async {
       await pumpDialog(tester, fee: 25.0);
 
-      expect(find.text('25.0'), findsOneWidget);
+      expect(find.text('OMR 25.000'), findsOneWidget);
     });
 
     testWidgets('displays localized detail labels and Done button', (
@@ -82,9 +87,7 @@ void main() {
     ) async {
       await pumpDialog(tester);
 
-      final context = tester.element(
-        find.byType(BookingSuccessDialog),
-      );
+      final context = tester.element(find.byType(BookingSuccessDialog));
       final translations = Translations.of(context);
 
       expect(find.text(translations.date), findsOneWidget);
@@ -93,14 +96,10 @@ void main() {
       expect(find.text(translations.done), findsOneWidget);
     });
 
-    testWidgets('uses the primary color for the success icon', (
-      tester,
-    ) async {
+    testWidgets('uses the primary color for the success icon', (tester) async {
       await pumpDialog(tester);
 
-      final icon = tester.widget<Icon>(
-        find.byIcon(Icons.check_circle),
-      );
+      final icon = tester.widget<Icon>(find.byIcon(Icons.check_circle));
 
       expect(icon.color, AppColors.primary);
     });
@@ -115,9 +114,7 @@ void main() {
         },
       );
 
-      final context = tester.element(
-        find.byType(BookingSuccessDialog),
-      );
+      final context = tester.element(find.byType(BookingSuccessDialog));
       final doneLabel = Translations.of(context).done;
 
       await tester.tap(find.text(doneLabel));

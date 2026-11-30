@@ -214,7 +214,7 @@ void main() {
         find.text(Translations.of(context).agreeAndPrivacy),
       );
 
-      expect(description.style, context.light12textSub);
+      expect(description.style, context.regular12textSub);
     });
 
     testWidgets('uses responsive dimensions for checkbox container', (

@@ -1,3 +1,4 @@
+import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 
@@ -23,9 +24,9 @@ class DoctorScheduleTile extends StatelessWidget {
     final isDraft = status == 'draft';
 
     final statusColor = isPublished
-        ? Colors.green
+        ? AppColors.primaryDark
         : isDraft
-        ? Colors.orange
+        ? AppColors.yellow
         : Theme.of(context).colorScheme.outline;
 
     final statusLabel = isPublished

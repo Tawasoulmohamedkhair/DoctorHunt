@@ -24,10 +24,8 @@ class AdminSettingsCubit extends Cubit<AdminSettingsState> {
       if (isClosed) return;
 
       emit(state.copyWith(status: AdminSettingsStatus.success, admin: admin));
-    } catch (e) {
+    } catch (_) {
       if (isClosed) return;
-
-      
 
       emit(
         state.copyWith(

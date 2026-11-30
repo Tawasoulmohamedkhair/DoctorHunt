@@ -1,4 +1,5 @@
-
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/clinic_operating_hours_model.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/doctor_service_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/widgets/edit_published_availability_dialog.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -8,19 +9,33 @@ void main() {
   final testDate = DateTime(2026, 10, 5);
 
   final services = [
-    {
-      'medical_service_id': 'service-1',
-      'medical_services': {'name': 'Cardiology'},
-    },
-    {
-      'medical_service_id': 'service-2',
-      'medical_services': {'name': 'Neurology'},
-    },
+    DoctorServiceModel(
+      medicalServiceId: 'service-1',
+      name: 'Cardiology',
+      isActive: true,
+    ),
+    DoctorServiceModel(
+      medicalServiceId: 'service-2',
+      name: 'Neurology',
+      isActive: true,
+    ),
   ];
 
   final availableShifts = [
-    {'shift': 'morning', 'start_time': '08:00:00', 'end_time': '14:00:00'},
-    {'shift': 'evening', 'start_time': '16:00:00', 'end_time': '22:00:00'},
+    ClinicOperatingHoursModel(
+      dayOfWeek: 1,
+      shift: 'morning',
+      startTime: '08:00:00',
+      endTime: '14:00:00',
+      isOpen: true,
+    ),
+    ClinicOperatingHoursModel(
+      dayOfWeek: 1,
+      shift: 'evening',
+      startTime: '16:00:00',
+      endTime: '22:00:00',
+      isOpen: true,
+    ),
   ];
 
   String weekdayName(int weekday) => 'Monday';
@@ -36,10 +51,8 @@ void main() {
     }
   }
 
-  String formatTime(dynamic time) {
-    if (time == null) return '';
-
-    return time.toString().split(':').take(2).join(':');
+  String formatTime(String time) {
+    return time.split(':').take(2).join(':');
   }
 
   Widget buildTestWidget({
@@ -132,18 +145,15 @@ void main() {
         tester.element(find.byType(EditPublishedAvailabilityDialog)),
       );
 
-      expect(
-        find.text('${t.clinicHours}: 08:00 – 14:00'),
-        findsOneWidget,
-      );
+      expect(find.text('${t.clinicHours}: 08:00 – 14:00'), findsOneWidget);
     });
 
     testWidgets('displays initial start and end times', (tester) async {
       await openDialog(tester);
 
-      final textFields = tester.widgetList<TextField>(
-        find.byType(TextField),
-      ).toList();
+      final textFields = tester
+          .widgetList<TextField>(find.byType(TextField))
+          .toList();
 
       expect(textFields, hasLength(2));
       expect(textFields[0].controller?.text, '09:00');
@@ -165,9 +175,7 @@ void main() {
       Map<String, dynamic>? result;
 
       await tester.pumpWidget(
-        buildTestWidget(
-          onResult: (value) => result = value,
-        ),
+        buildTestWidget(onResult: (value) => result = value),
       );
 
       await tester.tap(find.text('Open dialog'));
@@ -197,19 +205,14 @@ void main() {
         tester.element(find.byType(EditPublishedAvailabilityDialog)),
       );
 
-      expect(
-        find.text('${t.clinicHours}: 16:00 – 22:00'),
-        findsOneWidget,
-      );
+      expect(find.text('${t.clinicHours}: 16:00 – 22:00'), findsOneWidget);
     });
 
     testWidgets('returns updated values when saved', (tester) async {
       Map<String, dynamic>? result;
 
       await tester.pumpWidget(
-        buildTestWidget(
-          onResult: (value) => result = value,
-        ),
+        buildTestWidget(onResult: (value) => result = value),
       );
 
       await tester.tap(find.text('Open dialog'));
@@ -325,9 +328,7 @@ void main() {
       Map<String, dynamic>? result = {'initial': true};
 
       await tester.pumpWidget(
-        buildTestWidget(
-          onResult: (value) => result = value,
-        ),
+        buildTestWidget(onResult: (value) => result = value),
       );
 
       await tester.tap(find.text('Open dialog'));

@@ -130,6 +130,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                     doctorId: doctor.id,
                                   );
                                 },
+                                onSeeAllTap: () {
+                                  FindDoctorsRoute().go(context);
+                                },
                               ),
                             ],
                           );

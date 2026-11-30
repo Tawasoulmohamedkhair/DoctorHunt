@@ -2,6 +2,7 @@ import 'package:doctor_hunt/apps/core/repository/doctor_management_repository.da
 import 'package:doctor_hunt/apps/core/repository/doctor_medical_service_repository.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_schedule_repository.dart';
 import 'package:doctor_hunt/apps/core/service/avatar_storage_service.dart';
+import 'package:doctor_hunt/apps/features/admin/features/appointments/data/repository/admin_appointment_repository.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointment_details_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/appointments/presentation/cubit/admin_appointments_cubit.dart';
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/admindoctordetails_cubit.dart';
@@ -64,6 +65,7 @@ Future<void> setupDependencies() async {
       getIt<AvatarStorageService>(),
     ),
   );
+
   getIt.registerLazySingleton<AppointmentRepository>(
     () => AppointmentRepository(getIt<SupabaseClient>()),
   );
@@ -82,6 +84,9 @@ Future<void> setupDependencies() async {
   );
   getIt.registerLazySingleton<DoctorScheduleRepository>(
     () => DoctorScheduleRepository(getIt<SupabaseClient>()),
+  );
+  getIt.registerLazySingleton<AdminAppointmentRepository>(
+    () => AdminAppointmentRepository(getIt<SupabaseClient>()),
   );
 
   // Cubits
@@ -142,11 +147,13 @@ Future<void> setupDependencies() async {
   getIt.registerFactory<AppointmentCubit>(
     () => AppointmentCubit(getIt<AppointmentRepository>()),
   );
+
   getIt.registerFactory<AdminAppointmentsCubit>(
-    () => AdminAppointmentsCubit(getIt<AppointmentRepository>()),
+    () => AdminAppointmentsCubit(getIt<AdminAppointmentRepository>()),
   );
+
   getIt.registerFactory<AdminAppointmentDetailsCubit>(
-    () => AdminAppointmentDetailsCubit(getIt<AppointmentRepository>()),
+    () => AdminAppointmentDetailsCubit(getIt<AdminAppointmentRepository>()),
   );
   getIt.registerFactory<MonthlyScheduleCubit>(
     () => MonthlyScheduleCubit(getIt<MonthlyScheduleRepository>()),

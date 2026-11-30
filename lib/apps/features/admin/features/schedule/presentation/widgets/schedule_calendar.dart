@@ -1,5 +1,6 @@
 import 'package:doctor_hunt/apps/core/extension/responsive_media_query.dart';
 import 'package:doctor_hunt/apps/core/themes/app_colors.dart';
+import 'package:doctor_hunt/apps/features/admin/features/schedule/data/models/schedule_availability_model.dart';
 import 'package:doctor_hunt/apps/features/admin/features/schedule/presentation/cubit/schedule_state.dart';
 import 'package:doctor_hunt/generated/style_atoms.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
@@ -20,36 +21,22 @@ class ScheduleCalendar extends StatelessWidget {
   final DateTime selectedMonth;
   final DateTime selectedDate;
   final ScheduleState state;
-  final List<Map<String, dynamic>> sourceRows;
+  final List<ScheduleAvailabilityModel> sourceRows;
   final bool isBusy;
   final ValueChanged<DateTime> onDaySelected;
 
-  String _formatDate(DateTime date) {
-    return '${date.year.toString().padLeft(4, '0')}-'
-        '${date.month.toString().padLeft(2, '0')}-'
-        '${date.day.toString().padLeft(2, '0')}';
-  }
-
-  bool _isSameDate(DateTime first, DateTime second) {
-    return first.year == second.year &&
-        first.month == second.month &&
-        first.day == second.day;
-  }
-
   Widget _buildCalendarDay(BuildContext context, DateTime date) {
-    final dateKey = _formatDate(date);
-
     final hasWorkingDay = sourceRows.any(
-      (row) => row['work_date']?.toString().startsWith(dateKey) ?? false,
+      (row) => DateUtils.isSameDay(row.workDate, date),
     );
 
     final dayOfWeek = date.weekday % 7;
 
-    final isOpen = state.operatingHours.any((row) {
-      return row.dayOfWeek == dayOfWeek && row.isOpen;
-    });
+    final isOpen = state.operatingHours.any(
+      (row) => row.dayOfWeek == dayOfWeek && row.isOpen,
+    );
 
-    final isSelected = _isSameDate(date, selectedDate);
+    final isSelected = DateUtils.isSameDay(date, selectedDate);
     final isFriday = date.weekday == DateTime.friday;
     final isClosed = !isOpen;
 
@@ -136,9 +123,10 @@ class ScheduleCalendar extends StatelessWidget {
             headerVisible: false,
             daysOfWeekVisible: true,
             availableGestures: AvailableGestures.none,
-            rowHeight: context.h(54),
-            daysOfWeekHeight: context.h(32),
-            selectedDayPredicate: (day) => _isSameDate(day, selectedDate),
+            rowHeight: context.h(50),
+            daysOfWeekHeight: context.h(28),
+            selectedDayPredicate: (day) =>
+                DateUtils.isSameDay(day, selectedDate),
             onDaySelected: (selectedDay, focusedDay) {
               if (isBusy) return;
 
@@ -160,15 +148,12 @@ class ScheduleCalendar extends StatelessWidget {
               ),
             ),
             calendarBuilders: CalendarBuilders<void>(
-              defaultBuilder: (context, day, focusedDay) {
-                return _buildCalendarDay(context, day);
-              },
-              selectedBuilder: (context, day, focusedDay) {
-                return _buildCalendarDay(context, day);
-              },
-              todayBuilder: (context, day, focusedDay) {
-                return _buildCalendarDay(context, day);
-              },
+              defaultBuilder: (context, day, focusedDay) =>
+                  _buildCalendarDay(context, day),
+              selectedBuilder: (context, day, focusedDay) =>
+                  _buildCalendarDay(context, day),
+              todayBuilder: (context, day, focusedDay) =>
+                  _buildCalendarDay(context, day),
               dowBuilder: (context, day) {
                 final weekdays = [
                   t.mondayShort,

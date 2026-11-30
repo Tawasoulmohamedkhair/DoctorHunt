@@ -12,6 +12,7 @@ import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:mocktail/mocktail.dart';
 
 class MockDoctorRepository extends Mock implements DoctorRepository {}
@@ -95,6 +96,10 @@ void main() {
         ),
       ],
     );
+  });
+  setUpAll(() async {
+    await initializeDateFormatting('en');
+    await initializeDateFormatting('ar');
   });
 
   tearDown(() async {

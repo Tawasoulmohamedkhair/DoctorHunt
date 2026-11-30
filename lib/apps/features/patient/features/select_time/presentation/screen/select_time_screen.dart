@@ -116,8 +116,7 @@ class _SelectTimeContent extends StatelessWidget {
                 doctor: doctor,
                 date: date,
                 time: slot.label,
-                fee: doctor.fee.toString(),
-
+fee: doctor.fee,
                 onDone: () {
                   Navigator.of(dialogContext).pop();
                   context.go('/appointments');

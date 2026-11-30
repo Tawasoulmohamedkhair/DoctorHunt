@@ -160,13 +160,9 @@ void main() {
 
       final request = requests.first;
       expect(request.url.path, '/rest/v1/doctor_schedules');
-
       expect(request.url.queryParameters['doctor_id'], 'eq.doctor-1');
-
       expect(request.url.queryParameters['month_start'], 'eq.2026-10-01');
-
       expect(request.url.queryParameters['status'], 'neq.archived');
-
       expect(request.url.queryParameters['limit'], '1');
       expect(request.url.queryParameters['order'], 'version.desc.nullslast');
     });
@@ -367,13 +363,13 @@ void main() {
 
       repository = ScheduleRepository(client);
 
-      expect(
-        () => repository.saveDraft(
+      await expectLater(
+        repository.saveDraft(
           doctorId: 'doctor-1',
           month: DateTime(2026, 10, 20),
           availabilityRows: [],
         ),
-        throwsException,
+        throwsA(isA<StateError>()),
       );
     });
   });
@@ -430,7 +426,10 @@ void main() {
 
       repository = ScheduleRepository(client);
 
-      expect(() => repository.publishSchedule('schedule-1'), throwsException);
+      await expectLater(
+        repository.publishSchedule('schedule-1'),
+        throwsA(isA<StateError>()),
+      );
     });
   });
 
@@ -504,8 +503,8 @@ void main() {
 
       repository = ScheduleRepository(client);
 
-      expect(
-        () => repository.updatePublishedAvailability(
+      await expectLater(
+        repository.updatePublishedAvailability(
           availabilityId: 'availability-1',
           medicalServiceId: 'service-2',
           workDate: DateTime(2026, 10, 6),
@@ -513,7 +512,7 @@ void main() {
           startTime: '16:00:00',
           endTime: '20:00:00',
         ),
-        throwsException,
+        throwsA(isA<StateError>()),
       );
     });
   });
@@ -591,8 +590,8 @@ void main() {
 
       repository = ScheduleRepository(client);
 
-      expect(
-        () => repository.addPublishedAvailability(
+      await expectLater(
+        repository.addPublishedAvailability(
           scheduleId: 'schedule-1',
           doctorId: 'doctor-1',
           medicalServiceId: 'service-1',
@@ -601,9 +600,144 @@ void main() {
           startTime: '08:00:00',
           endTime: '12:00:00',
         ),
-        throwsException,
+        throwsA(isA<StateError>()),
       );
     });
+  });
+  group('deletePublishedAvailability', () {
+    test('deletes published availability successfully', () async {
+      final mockHttpClient = MockClient((request) async {
+        requests.add(request);
+
+        return http.Response(
+          jsonEncode([
+            {'id': 'availability-1'},
+          ]),
+          200,
+          headers: {'content-type': 'application/json'},
+          request: request,
+        );
+      });
+
+      client = SupabaseClient(
+        'https://example.supabase.co',
+        'test-anon-key',
+        httpClient: mockHttpClient,
+      );
+
+      repository = ScheduleRepository(client);
+
+      await repository.deletePublishedAvailability('availability-1');
+
+      expect(requests, hasLength(1));
+
+      final request = requests.first;
+
+      expect(request.method, 'DELETE');
+      expect(request.url.path, '/rest/v1/doctor_availability');
+      expect(request.url.queryParameters['id'], 'eq.availability-1');
+      expect(request.headers['prefer'], contains('return=representation'));
+    });
+
+    test('throws StateError when no availability is deleted', () async {
+      final mockHttpClient = MockClient((request) async {
+        requests.add(request);
+
+        return http.Response(
+          jsonEncode([]),
+          200,
+          headers: {'content-type': 'application/json'},
+          request: request,
+        );
+      });
+
+      client = SupabaseClient(
+        'https://example.supabase.co',
+        'test-anon-key',
+        httpClient: mockHttpClient,
+      );
+
+      repository = ScheduleRepository(client);
+
+      await expectLater(
+        repository.deletePublishedAvailability('availability-1'),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(requests, hasLength(1));
+    });
+
+    test(
+      'throws PostgrestException when availability is linked to an appointment',
+      () async {
+        final mockHttpClient = MockClient((request) async {
+          requests.add(request);
+
+          return http.Response(
+            jsonEncode({
+              'code': '23503',
+              'details': 'Key is still referenced from another table.',
+              'hint': null,
+              'message': 'Foreign key violation',
+            }),
+            409,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        });
+
+        client = SupabaseClient(
+          'https://example.supabase.co',
+          'test-anon-key',
+          httpClient: mockHttpClient,
+        );
+
+        repository = ScheduleRepository(client);
+
+        await expectLater(
+          repository.deletePublishedAvailability('availability-1'),
+          throwsA(isA<PostgrestException>()),
+        );
+
+        expect(requests, hasLength(1));
+      },
+    );
+
+    test(
+      'throws PostgrestException when delete permission is denied',
+      () async {
+        final mockHttpClient = MockClient((request) async {
+          requests.add(request);
+
+          return http.Response(
+            jsonEncode({
+              'code': '42501',
+              'details': null,
+              'hint': null,
+              'message': 'Permission denied',
+            }),
+            403,
+            headers: {'content-type': 'application/json'},
+            request: request,
+          );
+        });
+
+        client = SupabaseClient(
+          'https://example.supabase.co',
+          'test-anon-key',
+          httpClient: mockHttpClient,
+        );
+
+        repository = ScheduleRepository(client);
+
+        await expectLater(
+          repository.deletePublishedAvailability('availability-1'),
+          throwsA(isA<PostgrestException>()),
+        );
+
+        expect(requests, hasLength(1));
+      },
+    );
   });
 
   group('getClinicOperatingHours', () {

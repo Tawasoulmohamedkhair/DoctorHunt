@@ -44,22 +44,10 @@ class SettingsMenuTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    title,
-                    style: context.lightPx16.copyWith(
-                      fontSize: context.sp(16),
-                      color: AppColors.textSub,
-                    ),
-                  ),
+                  Text(title, style: context.regularPx16),
                   if (subtitle != null) ...[
                     SizedBox(height: context.h(4)),
-                    Text(
-                      subtitle!,
-                      style: context.lightPx12.copyWith(
-                        fontSize: context.sp(12),
-                        color: AppColors.textSub,
-                      ),
-                    ),
+                    Text(subtitle!, style: context.regular14grey),
                   ],
                 ],
               ),

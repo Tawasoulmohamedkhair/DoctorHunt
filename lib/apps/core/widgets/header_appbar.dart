@@ -61,6 +61,9 @@ class HeaderAppBar extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
+                textAlign: Directionality.of(context) == TextDirection.rtl
+                    ? TextAlign.right
+                    : TextAlign.left,
                 style: titleStyle ?? context.medium18textSecondary,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,

@@ -1,7 +1,7 @@
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:doctor_hunt/apps/core/models/doctor_model.dart';
 import 'package:doctor_hunt/apps/core/repository/doctor_repository.dart';
+import 'package:doctor_hunt/apps/features/patient/features/doctor_details/data/model/review_model.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_cubit.dart';
 import 'package:doctor_hunt/apps/features/patient/features/doctor_details/presentation/cubit/doctordetails_state.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,17 +26,16 @@ void main() {
     specialtyId: 'specialty-1',
   );
 
-  final services = <String>[
-    'Consultation',
-    'Follow-up',
-  ];
+  final services = <String>['Consultation', 'Follow-up'];
 
-  final reviews = <Map<String, dynamic>>[
-    {
-      'id': 'review-1',
-      'rating': 5,
-      'comment': 'Excellent doctor',
-    },
+  final reviews = <ReviewModel>[
+    const ReviewModel(
+      id: 'review-1',
+      patientId: 'patient-1',
+      doctorId: doctorId,
+      rating: 5,
+      comment: 'Excellent doctor',
+    ),
   ];
 
   setUp(() {
@@ -47,14 +46,17 @@ void main() {
     blocTest<DoctorDetailsCubit, DoctorDetailsState>(
       'emits loading then loaded when doctor details load successfully',
       build: () {
-        when(() => repository.getDoctorById(doctorId))
-            .thenAnswer((_) async => doctor);
+        when(
+          () => repository.getDoctorById(doctorId),
+        ).thenAnswer((_) async => doctor);
 
-        when(() => repository.getDoctorServices(doctorId))
-            .thenAnswer((_) async => services);
+        when(
+          () => repository.getDoctorServices(doctorId),
+        ).thenAnswer((_) async => services);
 
-        when(() => repository.getDoctorReviews(doctorId))
-            .thenAnswer((_) async => reviews);
+        when(
+          () => repository.getDoctorReviews(doctorId),
+        ).thenAnswer((_) async => reviews);
 
         return DoctorDetailsCubit(repository);
       },
@@ -77,14 +79,17 @@ void main() {
     blocTest<DoctorDetailsCubit, DoctorDetailsState>(
       'emits an error state when loading doctor details fails',
       build: () {
-        when(() => repository.getDoctorById(doctorId))
-            .thenThrow(Exception('Database error'));
+        when(
+          () => repository.getDoctorById(doctorId),
+        ).thenThrow(Exception('Database error'));
 
-        when(() => repository.getDoctorServices(doctorId))
-            .thenAnswer((_) async => services);
+        when(
+          () => repository.getDoctorServices(doctorId),
+        ).thenAnswer((_) async => services);
 
-        when(() => repository.getDoctorReviews(doctorId))
-            .thenAnswer((_) async => reviews);
+        when(
+          () => repository.getDoctorReviews(doctorId),
+        ).thenAnswer((_) async => reviews);
 
         return DoctorDetailsCubit(repository);
       },

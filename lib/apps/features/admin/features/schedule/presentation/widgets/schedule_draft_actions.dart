@@ -33,7 +33,15 @@ class ScheduleDraftActions extends StatelessWidget {
           children: [
             Expanded(
               child: OutlinedButton(
-                onPressed: isBusy ? null : onSave,
+                onPressed: (isBusy || !hasUnsavedChanges) ? null : onSave,
+                style: OutlinedButton.styleFrom(
+                  disabledForegroundColor: AppColors.grey,
+                  side: BorderSide(
+                    color: (isBusy || !hasUnsavedChanges)
+                        ? AppColors.grey
+                        : AppColors.success,
+                  ),
+                ),
                 child: isSaving
                     ? const SizedBox(
                         height: 18,
@@ -43,10 +51,11 @@ class ScheduleDraftActions extends StatelessWidget {
                     : Text(t.saveDraft),
               ),
             ),
+
             SizedBox(width: context.w(12)),
             Expanded(
               child: ElevatedButton(
-                onPressed: canPublish ? onPublish : null,
+                onPressed: (isBusy || !canPublish) ? null : onPublish,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.success,
                   foregroundColor: AppColors.white,
