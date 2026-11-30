@@ -143,3 +143,17 @@ must be supplied by the person running the project.
 License
 No license has been specified yet. All rights remain with the respective
 copyright holder unless a license is added to this repository.
+
+## Screenshots
+
+### Shared Screens
+
+![Shared Screens](screenshots/shared-screens.png)
+
+### Patient App
+
+![Patient App](screenshots/patient-app.png)
+
+### Admin App
+
+![Admin App](screenshots/admin-app.png)
