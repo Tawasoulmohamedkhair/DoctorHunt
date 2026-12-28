@@ -71,11 +71,14 @@ void main() {
         act: (cubit) => cubit.getAdminAppointments(),
         expect: () => [
           isA<AdminAppointmentsLoading>(),
-          isA<AdminAppointmentsLoaded>().having(
-            (state) => state.appointments,
-            'appointments',
-            appointments,
-          ),
+          isA<AdminAppointmentsLoaded>()
+              .having(
+                (state) => state.appointments,
+                'appointments',
+                appointments,
+              )
+              .having((state) => state.actionError, 'action error', isNull)
+              .having((state) => state.actionSuccess, 'action success', isNull),
         ],
         verify: (_) {
           verify(() => repository.getAdminAppointments()).called(1);
@@ -108,7 +111,7 @@ void main() {
 
     group('cancelAppointment', () {
       blocTest<AdminAppointmentsCubit, AdminAppointmentsState>(
-        'cancels appointment and reloads appointments successfully',
+        'cancels appointment and emits success message',
         build: () {
           when(
             () => repository.cancelAppointment('appointment-1'),
@@ -122,12 +125,18 @@ void main() {
         },
         act: (cubit) => cubit.cancelAppointment('appointment-1'),
         expect: () => [
-          isA<AdminAppointmentsLoading>(),
-          isA<AdminAppointmentsLoaded>().having(
-            (state) => state.appointments,
-            'appointments',
-            appointments,
-          ),
+          isA<AdminAppointmentsLoaded>()
+              .having(
+                (state) => state.appointments,
+                'appointments',
+                appointments,
+              )
+              .having(
+                (state) => state.actionSuccess,
+                'action success',
+                isNotNull,
+              )
+              .having((state) => state.actionError, 'action error', isNull),
         ],
         verify: (_) {
           verify(() => repository.cancelAppointment('appointment-1')).called(1);
@@ -154,7 +163,8 @@ void main() {
                 'appointments',
                 appointments,
               )
-              .having((state) => state.actionError, 'action error', isNotNull),
+              .having((state) => state.actionError, 'action error', isNotNull)
+              .having((state) => state.actionSuccess, 'action success', isNull),
         ],
         verify: (_) {
           verify(() => repository.cancelAppointment('appointment-1')).called(1);
@@ -166,7 +176,7 @@ void main() {
 
     group('completeAppointment', () {
       blocTest<AdminAppointmentsCubit, AdminAppointmentsState>(
-        'completes appointment and reloads appointments successfully',
+        'completes appointment and emits success message',
         build: () {
           when(
             () => repository.completeAppointment('appointment-1'),
@@ -180,12 +190,18 @@ void main() {
         },
         act: (cubit) => cubit.completeAppointment('appointment-1'),
         expect: () => [
-          isA<AdminAppointmentsLoading>(),
-          isA<AdminAppointmentsLoaded>().having(
-            (state) => state.appointments,
-            'appointments',
-            appointments,
-          ),
+          isA<AdminAppointmentsLoaded>()
+              .having(
+                (state) => state.appointments,
+                'appointments',
+                appointments,
+              )
+              .having(
+                (state) => state.actionSuccess,
+                'action success',
+                isNotNull,
+              )
+              .having((state) => state.actionError, 'action error', isNull),
         ],
         verify: (_) {
           verify(
@@ -214,7 +230,8 @@ void main() {
                 'appointments',
                 appointments,
               )
-              .having((state) => state.actionError, 'action error', isNotNull),
+              .having((state) => state.actionError, 'action error', isNotNull)
+              .having((state) => state.actionSuccess, 'action success', isNull),
         ],
         verify: (_) {
           verify(
@@ -223,6 +240,55 @@ void main() {
 
           verifyNever(() => repository.getAdminAppointments());
         },
+      );
+    });
+
+    group('clearActionMessage', () {
+      blocTest<AdminAppointmentsCubit, AdminAppointmentsState>(
+        'clears success message while preserving appointments',
+        build: () => AdminAppointmentsCubit(repository),
+        seed: () => AdminAppointmentsLoaded(
+          appointments,
+          actionSuccess: 'Appointment completed successfully',
+        ),
+        act: (cubit) => cubit.clearActionMessage(),
+        expect: () => [
+          isA<AdminAppointmentsLoaded>()
+              .having(
+                (state) => state.appointments,
+                'appointments',
+                appointments,
+              )
+              .having((state) => state.actionSuccess, 'action success', isNull)
+              .having((state) => state.actionError, 'action error', isNull),
+        ],
+      );
+
+      blocTest<AdminAppointmentsCubit, AdminAppointmentsState>(
+        'clears error message while preserving appointments',
+        build: () => AdminAppointmentsCubit(repository),
+        seed: () => AdminAppointmentsLoaded(
+          appointments,
+          actionError: 'Unable to cancel appointment',
+        ),
+        act: (cubit) => cubit.clearActionMessage(),
+        expect: () => [
+          isA<AdminAppointmentsLoaded>()
+              .having(
+                (state) => state.appointments,
+                'appointments',
+                appointments,
+              )
+              .having((state) => state.actionError, 'action error', isNull),
+        ],
+      );
+
+      blocTest<AdminAppointmentsCubit, AdminAppointmentsState>(
+        'does not emit when there is no action message',
+        build: () => AdminAppointmentsCubit(repository),
+        seed: () => AdminAppointmentsLoaded(appointments),
+        act: (cubit) => cubit.clearActionMessage(),
+        expect: () => [],
       );
     });
   });

@@ -7,6 +7,7 @@ import 'package:doctor_hunt/apps/features/admin/features/doctor/data/models/medi
 import 'package:doctor_hunt/apps/features/admin/features/doctor/presentation/cubit/doctorform_state.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:doctor_hunt/apps/core/error/app_error.dart';
 
 class DoctorFormCubit extends Cubit<DoctorFormState> {
   final DoctorRepository _repository;
@@ -229,11 +230,14 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     required String fullName,
     required double fee,
   }) async {
-    final doctor = await _managementRepository.createDoctor(
-      fullName: fullName,
-      specialtyId: state.selectedSpecialtyId!,
-      fee: fee,
-      isActive: state.isActive,
+    final doctor = await _runSaveStep(
+      'createDoctor',
+      () => _managementRepository.createDoctor(
+        fullName: fullName,
+        specialtyId: state.selectedSpecialtyId!,
+        fee: fee,
+        isActive: state.isActive,
+      ),
     );
 
     if (isClosed) return;
@@ -241,18 +245,24 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     // Keep the created record if a subsequent operation fails.
     emit(state.copyWith(doctor: doctor));
 
-    await _medicalServiceRepository.saveDoctorMedicalServices(
-      doctorId: doctor.id,
-      medicalServiceIds: state.selectedMedicalServiceIds,
+    await _runSaveStep(
+      'saveDoctorMedicalServices',
+      () => _medicalServiceRepository.saveDoctorMedicalServices(
+        doctorId: doctor.id,
+        medicalServiceIds: state.selectedMedicalServiceIds,
+      ),
     );
 
     final imageFile = state.selectedImageFile;
 
     if (imageFile != null) {
-      await _managementRepository.uploadDoctorImage(
-        doctorId: doctor.id,
-        file: imageFile,
-        extension: state.imageExtension ?? 'jpg',
+      await _runSaveStep(
+        'uploadDoctorImage',
+        () => _managementRepository.uploadDoctorImage(
+          doctorId: doctor.id,
+          file: imageFile,
+          extension: state.imageExtension ?? 'jpg',
+        ),
       );
     }
   }
@@ -263,33 +273,49 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
   }) async {
     final doctor = state.doctor!;
 
-    await _managementRepository.updateDoctor(
-      doctorId: doctor.id,
-      fullName: fullName,
-      specialtyId: state.selectedSpecialtyId!,
-      fee: fee,
+    // Step 1: Update basic doctor information.
+    await _runSaveStep(
+      'updateDoctor',
+      () => _managementRepository.updateDoctor(
+        doctorId: doctor.id,
+        fullName: fullName,
+        specialtyId: state.selectedSpecialtyId!,
+        fee: fee,
+      ),
     );
 
-    await _medicalServiceRepository.saveDoctorMedicalServices(
-      doctorId: doctor.id,
-      medicalServiceIds: state.selectedMedicalServiceIds,
+    // Step 2: Save doctor medical services.
+    await _runSaveStep(
+      'saveDoctorMedicalServices',
+      () => _medicalServiceRepository.saveDoctorMedicalServices(
+        doctorId: doctor.id,
+        medicalServiceIds: state.selectedMedicalServiceIds,
+      ),
     );
 
+    // Step 3: Upload the image if a new one was selected.
     final imageFile = state.selectedImageFile;
     String? updatedImageUrl;
 
     if (imageFile != null) {
-      updatedImageUrl = await _managementRepository.uploadDoctorImage(
-        doctorId: doctor.id,
-        file: imageFile,
-        extension: state.imageExtension ?? 'jpg',
+      updatedImageUrl = await _runSaveStep(
+        'uploadDoctorImage',
+        () => _managementRepository.uploadDoctorImage(
+          doctorId: doctor.id,
+          file: imageFile,
+          extension: state.imageExtension ?? 'jpg',
+        ),
       );
     }
 
+    // Step 4: Update doctor active status if it changed.
     if (state.isActive != doctor.isActive) {
-      await _managementRepository.updateDoctorStatus(
-        doctorId: doctor.id,
-        isActive: state.isActive,
+      await _runSaveStep(
+        'updateDoctorStatus',
+        () => _managementRepository.updateDoctorStatus(
+          doctorId: doctor.id,
+          isActive: state.isActive,
+        ),
       );
     }
 
@@ -304,6 +330,23 @@ class DoctorFormCubit extends Cubit<DoctorFormState> {
     );
 
     emit(state.copyWith(doctor: updatedDoctor));
+  }
+
+  /// Executes a save operation and logs its exact failure location.
+  Future<T> _runSaveStep<T>(
+    String operation,
+    Future<T> Function() action,
+  ) async {
+    try {
+      return await action();
+    } catch (error, stackTrace) {
+      mapAppFailure(
+        error,
+        stackTrace,
+      ).logDiagnostic('DoctorFormCubit.$operation');
+
+      rethrow;
+    }
   }
 
   Future<void> deleteDoctor() async {

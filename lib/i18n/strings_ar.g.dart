@@ -229,7 +229,6 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get cancelAppointmentQuestion => 'هل تريد إلغاء الموعد؟';
 	@override String get confirmCancelAppointment => 'هل أنت متأكد أنك تريد إلغاء هذا الموعد؟';
 	@override String get keepAppointment => 'الاحتفاظ بالموعد';
-	@override String get appointmentCancelledSuccessfully => 'تم إلغاء الموعد بنجاح.';
 	@override String get appointmentDetails => 'تفاصيل الموعد';
 	@override String get date => 'التاريخ';
 	@override String get time => 'الوقت';
@@ -480,6 +479,8 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 	@override String get surgicalFractureFixationAndCorrection => 'إجراء العمليات الجراحية لتصحيح الكسور ';
 	@override String get arthroscopicEvaluationAndTreatmentOfJointDisorders => 'تشخيص أمراض المفاصل بإستخدام المناظير الدقيقة ';
 	@override String get rheumatologyAssessmentAndFollowUp => 'متابعة أمراض الروماتيزم';
+	@override String get appointmentCancelledSuccessfully => 'تم إلغاء الموعد بنجاح';
+	@override String get appointmentCompletedSuccessfully => 'تم إكمال الموعد بنجاح';
 }
 
 // Path: onboarding
@@ -733,7 +734,6 @@ extension on TranslationsAr {
 			'cancelAppointmentQuestion' => 'هل تريد إلغاء الموعد؟',
 			'confirmCancelAppointment' => 'هل أنت متأكد أنك تريد إلغاء هذا الموعد؟',
 			'keepAppointment' => 'الاحتفاظ بالموعد',
-			'appointmentCancelledSuccessfully' => 'تم إلغاء الموعد بنجاح.',
 			'appointmentDetails' => 'تفاصيل الموعد',
 			'date' => 'التاريخ',
 			'time' => 'الوقت',
@@ -984,6 +984,8 @@ extension on TranslationsAr {
 			'surgicalFractureFixationAndCorrection' => 'إجراء العمليات الجراحية لتصحيح الكسور ',
 			'arthroscopicEvaluationAndTreatmentOfJointDisorders' => 'تشخيص أمراض المفاصل بإستخدام المناظير الدقيقة ',
 			'rheumatologyAssessmentAndFollowUp' => 'متابعة أمراض الروماتيزم',
+			'appointmentCancelledSuccessfully' => 'تم إلغاء الموعد بنجاح',
+			'appointmentCompletedSuccessfully' => 'تم إكمال الموعد بنجاح',
 			_ => null,
 		};
 	}

@@ -30,10 +30,24 @@ class AppFailure {
     required this.stackTrace,
   });
 
+
   void logDiagnostic(String operation) {
     if (!kDebugMode) return;
 
-    debugPrint('$operation failed: ${code.name} (${cause.runtimeType})');
+    debugPrint('[$operation] failed: ${code.name}');
+    debugPrint('Error type: ${cause.runtimeType}');
+
+    if (cause is PostgrestException) {
+      final error = cause as PostgrestException;
+
+      debugPrint('Supabase code: ${error.code}');
+      debugPrint('Supabase message: ${error.message}');
+      debugPrint('Supabase details: ${error.details}');
+      debugPrint('Supabase hint: ${error.hint}');
+    } else {
+      debugPrint('Cause: $cause');
+    }
+
     debugPrintStack(stackTrace: stackTrace);
   }
 }

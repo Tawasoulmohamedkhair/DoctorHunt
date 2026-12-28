@@ -53,10 +53,11 @@ class PopularDoctorsSection extends StatelessWidget {
             ],
           ),
         ),
+        SizedBox(height: context.h(4)),
         SizedBox(
           height: context.isTablet || context.height < 500
-              ? 220
-              : context.h(251.2),
+              ? 250
+              : context.h(252),
           child: doctors.isEmpty
               ? Center(child: Text(t.noPopularDoctors))
               : ListView.builder(
@@ -70,7 +71,7 @@ class PopularDoctorsSection extends StatelessWidget {
                     return GestureDetector(
                       onTap: () => onDoctorTap?.call(doctor),
                       child: Container(
-                        width: context.w(180),
+                        width: context.w(210),
                         height: context.w(180) * 264 / 190,
                         margin: EdgeInsets.only(right: context.w(12)),
                         padding: EdgeInsets.all(context.w(8)),
@@ -92,7 +93,7 @@ class PopularDoctorsSection extends StatelessWidget {
                                 AppImage(
                                   imageUrl: doctor.imageUrl,
                                   width: context.w(150),
-                                  height: context.h(130),
+                                  height: context.h(110),
                                   shape: AppImageShape.rectangle,
                                   borderRadius: context.r(12),
                                   fallback: const Icon(
@@ -141,12 +142,18 @@ class PopularDoctorsSection extends StatelessWidget {
                               ),
                             ),
                             SizedBox(height: context.h(4)),
-                            Text(
-                              localizeSpecialty(context, doctor.specialtyName),
-                              style: context.regular14textSub,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              textAlign: TextAlign.center,
+                            SizedBox(
+                              width: double.infinity,
+                              child: Text(
+                                localizeSpecialty(
+                                  context,
+                                  doctor.specialtyName,
+                                ),
+                                style: context.regular14textSub,
+                                maxLines: 1,
+                                textAlign: TextAlign.center,
+                                softWrap: true,
+                              ),
                             ),
                             SizedBox(height: context.h(6)),
                             DoctorRatingStars(

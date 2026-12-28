@@ -68,11 +68,12 @@ void main() {
         final state = AdminAppointmentsLoaded(appointments);
 
         expect(state.appointments, appointments);
+        expect(state.actionError, isNull);
+        expect(state.actionSuccess, isNull);
       });
 
       test('supports value equality', () {
         final firstState = AdminAppointmentsLoaded([firstAppointment]);
-
         final secondState = AdminAppointmentsLoaded([firstAppointment]);
 
         expect(firstState, equals(secondState));
@@ -80,7 +81,6 @@ void main() {
 
       test('is not equal when appointments are different', () {
         final firstState = AdminAppointmentsLoaded([firstAppointment]);
-
         final secondState = AdminAppointmentsLoaded([secondAppointment]);
 
         expect(firstState, isNot(equals(secondState)));
@@ -96,6 +96,16 @@ void main() {
         expect(state.actionError, errorMessage);
       });
 
+      test('stores action success correctly', () {
+        const successMessage = 'Appointment cancelled successfully';
+
+        final state = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionSuccess: successMessage);
+
+        expect(state.actionSuccess, successMessage);
+      });
+
       test('supports value equality when action errors are equal', () {
         final firstState = AdminAppointmentsLoaded([
           firstAppointment,
@@ -107,6 +117,21 @@ void main() {
 
         expect(firstState, equals(secondState));
       });
+
+      test(
+        'supports value equality when action success messages are equal',
+        () {
+          final firstState = AdminAppointmentsLoaded([
+            firstAppointment,
+          ], actionSuccess: 'Appointment completed successfully');
+
+          final secondState = AdminAppointmentsLoaded([
+            firstAppointment,
+          ], actionSuccess: 'Appointment completed successfully');
+
+          expect(firstState, equals(secondState));
+        },
+      );
 
       test('is not equal when action errors are different', () {
         final firstState = AdminAppointmentsLoaded([
@@ -120,12 +145,46 @@ void main() {
         expect(firstState, isNot(equals(secondState)));
       });
 
+      test('is not equal when action success messages are different', () {
+        final firstState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionSuccess: 'Appointment completed successfully');
+
+        final secondState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionSuccess: 'Appointment cancelled successfully');
+
+        expect(firstState, isNot(equals(secondState)));
+      });
+
       test('is not equal when one state has an action error', () {
         final firstState = AdminAppointmentsLoaded([firstAppointment]);
 
         final secondState = AdminAppointmentsLoaded([
           firstAppointment,
         ], actionError: 'Cancellation failed');
+
+        expect(firstState, isNot(equals(secondState)));
+      });
+
+      test('is not equal when one state has an action success', () {
+        final firstState = AdminAppointmentsLoaded([firstAppointment]);
+
+        final secondState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionSuccess: 'Appointment completed successfully');
+
+        expect(firstState, isNot(equals(secondState)));
+      });
+
+      test('is not equal when action error and success are different', () {
+        final firstState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionError: 'Cancellation failed');
+
+        final secondState = AdminAppointmentsLoaded([
+          firstAppointment,
+        ], actionSuccess: 'Appointment completed successfully');
 
         expect(firstState, isNot(equals(secondState)));
       });
@@ -140,7 +199,6 @@ void main() {
 
       test('supports value equality', () {
         const firstState = AdminAppointmentsError('Something went wrong');
-
         const secondState = AdminAppointmentsError('Something went wrong');
 
         expect(firstState, equals(secondState));

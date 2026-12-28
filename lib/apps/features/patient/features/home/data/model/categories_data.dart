@@ -3,9 +3,9 @@ import 'package:doctor_hunt/generated/assets.gen.dart';
 
 class CategoriesData {
   final categories = [
-    {'image': Assets.images.dentistImage.path, 'color': AppColors.moderate},
-    {'image': Assets.images.heartHealth.path, 'color': AppColors.cyan},
-    {'image': Assets.images.visionImage.path, 'color': AppColors.yellow},
-    {'image': Assets.images.brain.path, 'color': AppColors.redaura},
+    {'image': Assets.images.orthopedics.path, 'color': AppColors.moderate},
+    {'image': Assets.images.internal.path, 'color': AppColors.cyan},
+    {'image': Assets.images.surgery.path, 'color': AppColors.yellow},
+    {'image': Assets.images.pediatrics.path, 'color': AppColors.redaura},
   ];
 }

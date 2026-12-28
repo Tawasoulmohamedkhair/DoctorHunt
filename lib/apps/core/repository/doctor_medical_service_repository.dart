@@ -52,29 +52,41 @@ class DoctorMedicalServiceRepository {
         .toList();
   }
 
-  /// Replaces all medical service links assigned to a doctor.
   Future<void> saveDoctorMedicalServices({
     required String doctorId,
     required List<String> medicalServiceIds,
   }) async {
-    // Remove existing links first, including when the selection is empty.
-    await supabaseClient
-        .from('doctor_services')
-        .delete()
-        .eq('doctor_id', doctorId);
+    final existingServiceIds = (await getDoctorMedicalServiceIds(
+      doctorId,
+    )).toSet();
 
-    if (medicalServiceIds.isEmpty) return;
+    final selectedServiceIds = medicalServiceIds.toSet();
 
-    final rows = medicalServiceIds
-        .toSet()
-        .map(
-          (serviceId) => {
-            'doctor_id': doctorId,
-            'medical_service_id': serviceId,
-          },
-        )
-        .toList();
+    final serviceIdsToRemove = existingServiceIds.difference(
+      selectedServiceIds,
+    );
 
-    await supabaseClient.from('doctor_services').insert(rows);
+    final serviceIdsToAdd = selectedServiceIds.difference(existingServiceIds);
+
+    if (serviceIdsToRemove.isNotEmpty) {
+      await supabaseClient
+          .from('doctor_services')
+          .delete()
+          .eq('doctor_id', doctorId)
+          .inFilter('medical_service_id', serviceIdsToRemove.toList());
+    }
+
+    if (serviceIdsToAdd.isNotEmpty) {
+      final rows = serviceIdsToAdd
+          .map(
+            (serviceId) => {
+              'doctor_id': doctorId,
+              'medical_service_id': serviceId,
+            },
+          )
+          .toList();
+
+      await supabaseClient.from('doctor_services').insert(rows);
+    }
   }
 }

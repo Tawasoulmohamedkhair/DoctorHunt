@@ -57,8 +57,6 @@ class DoctorCard extends StatelessWidget {
     );
   }
 
-  // Find Doctors and Popular Doctors
-
   Widget _buildListCard(BuildContext context) {
     final t = Translations.of(context);
 
@@ -69,7 +67,7 @@ class DoctorCard extends StatelessWidget {
         _buildDoctorImage(context, width: 82, height: 82),
         SizedBox(width: context.w(10)),
 
-        // Name, specialty, and star icon
+        // Doctor information
         Expanded(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -86,6 +84,8 @@ class DoctorCard extends StatelessWidget {
               Text(
                 localizeSpecialty(context, doctor.specialtyName),
                 maxLines: 1,
+                softWrap: false,
+                overflow: TextOverflow.visible,
                 style: context.regular14black,
               ),
               SizedBox(height: context.h(5)),
@@ -94,15 +94,14 @@ class DoctorCard extends StatelessWidget {
           ),
         ),
 
-        SizedBox(width: context.w(6)),
+        SizedBox(width: context.w(4)),
 
-        // Favorite above rating and views
+        // Favorite and reviews
         SizedBox(
           width: context.w(100),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
               _buildFavoriteButton(context),
               SizedBox(height: context.h(8)),
@@ -165,24 +164,32 @@ class DoctorCard extends StatelessWidget {
                         SizedBox(height: context.h(5)),
                         Text(
                           localizeSpecialty(context, doctor.specialtyName),
+                          style: context.regular14textSub,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: context.regular12black,
+                          textAlign: TextAlign.center,
                         ),
                       ],
                     ),
                   ),
-                  SizedBox(width: context.w(8)),
+                  SizedBox(width: context.w(4)),
                   _buildFavoriteButton(context),
                   SizedBox(height: context.h(8)),
                 ],
               ),
               SizedBox(height: context.h(8)),
+
               Row(
                 children: [
-                  Flexible(child: DoctorRatingStars(rating: doctor.rating)),
-                  if (showFee) ...[
-                    SizedBox(width: context.w(4)),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: DoctorRatingStars(rating: doctor.rating),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  if (showFee)
                     Flexible(
                       child: Text(
                         '$formattedFee / ${t.hours}',
@@ -192,7 +199,6 @@ class DoctorCard extends StatelessWidget {
                         style: context.regular14black,
                       ),
                     ),
-                  ],
                 ],
               ),
               SizedBox(height: context.h(8)),

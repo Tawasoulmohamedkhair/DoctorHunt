@@ -195,6 +195,76 @@ void main() {
             .having((state) => state.errorMessage, 'errorMessage', isNotNull),
       ],
     );
+    blocTest<DoctorFormCubit, DoctorFormState>(
+  'does not update doctor status when saving medical services fails',
+  build: () {
+    when(
+      () => managementRepository.updateDoctor(
+        doctorId: 'doctor-1',
+        fullName: 'Dr. Ahmed Ali',
+        specialtyId: 'specialty-1',
+        fee: 28.0,
+      ),
+    ).thenAnswer((_) async {});
+
+    when(
+      () => medicalServiceRepository.saveDoctorMedicalServices(
+        doctorId: 'doctor-1',
+        medicalServiceIds: <String>[],
+      ),
+    ).thenAnswer(
+      (_) async => throw Exception('Medical services save failed'),
+    );
+
+    return createCubit();
+  },
+  seed: () => const DoctorFormState(
+    status: DoctorFormStatus.ready,
+    doctor: doctor,
+    selectedSpecialtyId: 'specialty-1',
+    isActive: false,
+  ),
+  act: (cubit) => cubit.save(
+    fullName: 'Dr. Ahmed Ali',
+    fee: 28.0,
+  ),
+  expect: () => [
+    isA<DoctorFormState>().having(
+      (state) => state.status,
+      'status',
+      DoctorFormStatus.saving,
+    ),
+    isA<DoctorFormState>().having(
+      (state) => state.status,
+      'status',
+      DoctorFormStatus.failure,
+    ),
+  ],
+  verify: (_) {
+    verify(
+      () => managementRepository.updateDoctor(
+        doctorId: 'doctor-1',
+        fullName: 'Dr. Ahmed Ali',
+        specialtyId: 'specialty-1',
+        fee: 28.0,
+      ),
+    ).called(1);
+
+    verify(
+      () => medicalServiceRepository.saveDoctorMedicalServices(
+        doctorId: 'doctor-1',
+        medicalServiceIds: <String>[],
+      ),
+    ).called(1);
+
+    verifyNever(
+      () => managementRepository.updateDoctorStatus(
+        doctorId: any(named: 'doctorId'),
+        isActive: any(named: 'isActive'),
+      ),
+    );
+  },
+);
 
     blocTest<DoctorFormCubit, DoctorFormState>(
       'selects a specialty',

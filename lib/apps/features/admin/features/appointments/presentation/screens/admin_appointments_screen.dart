@@ -99,6 +99,53 @@ class _AdminAppointmentsViewState extends State<_AdminAppointmentsView> {
     );
   }
 
+  void _showActionMessage(BuildContext context, AdminAppointmentsLoaded state) {
+    final error = state.actionError;
+    final success = state.actionSuccess;
+
+    final isError = error != null;
+    final message = error ?? success;
+
+    if (message == null) return;
+
+    final messenger = ScaffoldMessenger.of(context);
+
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Row(
+            children: [
+              Icon(
+                isError ? Icons.error_outline : Icons.check_circle_outline,
+                color: AppColors.white,
+                size: context.r(22),
+              ),
+              SizedBox(width: context.w(10)),
+              Expanded(
+                child: Text(
+                  message,
+                  style: context.regular.copyWith(
+                    color: AppColors.white,
+                    fontSize: context.sp(13),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          backgroundColor: isError ? AppColors.red : AppColors.cyan,
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(seconds: 3),
+          margin: EdgeInsets.all(context.r(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(context.r(10)),
+          ),
+        ),
+      );
+
+    context.read<AdminAppointmentsCubit>().clearActionMessage();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -145,20 +192,12 @@ class _AdminAppointmentsViewState extends State<_AdminAppointmentsView> {
                   BlocListener<AdminAppointmentsCubit, AdminAppointmentsState>(
                     listenWhen: (previous, current) {
                       return current is AdminAppointmentsLoaded &&
-                          current.actionError != null;
+                          (current.actionError != null ||
+                              current.actionSuccess != null);
                     },
                     listener: (context, state) {
-                      if (state is AdminAppointmentsLoaded &&
-                          state.actionError != null) {
-                        ScaffoldMessenger.of(context)
-                          ..hideCurrentSnackBar()
-                          ..showSnackBar(
-                            SnackBar(content: Text(state.actionError!)),
-                          );
-
-                        context
-                            .read<AdminAppointmentsCubit>()
-                            .clearActionError();
+                      if (state is AdminAppointmentsLoaded) {
+                        _showActionMessage(context, state);
                       }
                     },
                     child:

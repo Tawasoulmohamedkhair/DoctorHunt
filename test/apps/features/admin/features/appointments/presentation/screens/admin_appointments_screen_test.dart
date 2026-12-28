@@ -96,10 +96,13 @@ void main() {
     );
   }
 
-  void arrangeCubitState(AdminAppointmentsState state) {
+ void arrangeCubitState(
+    AdminAppointmentsState state, {
+    Stream<AdminAppointmentsState>? stream,
+  }) {
     whenListen(
       cubit,
-      const Stream<AdminAppointmentsState>.empty(),
+      stream ?? const Stream<AdminAppointmentsState>.empty(),
       initialState: state,
     );
   }
@@ -142,6 +145,70 @@ void main() {
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
     });
+
+testWidgets('displays success SnackBar when appointment is completed', (
+      tester,
+    ) async {
+      const successMessage = 'Appointment completed successfully';
+
+      arrangeCubitState(
+        AdminAppointmentsLoaded(appointments),
+        stream: Stream.value(
+          AdminAppointmentsLoaded(appointments, actionSuccess: successMessage),
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(successMessage), findsOneWidget);
+
+      verify(() => cubit.clearActionMessage()).called(1);
+    });
+
+    testWidgets('displays success SnackBar when appointment is cancelled', (
+      tester,
+    ) async {
+      const successMessage = 'Appointment cancelled successfully';
+
+      arrangeCubitState(
+        AdminAppointmentsLoaded(appointments),
+        stream: Stream.value(
+          AdminAppointmentsLoaded(appointments, actionSuccess: successMessage),
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(successMessage), findsOneWidget);
+
+      verify(() => cubit.clearActionMessage()).called(1);
+    });
+
+    testWidgets('displays error SnackBar when appointment action fails', (
+      tester,
+    ) async {
+      const errorMessage = 'Unable to cancel appointment';
+
+      arrangeCubitState(
+        AdminAppointmentsLoaded(appointments),
+        stream: Stream.value(
+          AdminAppointmentsLoaded(appointments, actionError: errorMessage),
+        ),
+      );
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(find.text(errorMessage), findsOneWidget);
+
+      verify(() => cubit.clearActionMessage()).called(1);
+    });
+
 
     testWidgets('displays error message when loading fails', (tester) async {
       arrangeCubitState(

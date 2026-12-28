@@ -205,7 +205,6 @@
   "cancelAppointmentQuestion": "هل تريد إلغاء الموعد؟",
   "confirmCancelAppointment": "هل أنت متأكد أنك تريد إلغاء هذا الموعد؟",
   "keepAppointment": "الاحتفاظ بالموعد",
-  "appointmentCancelledSuccessfully": "تم إلغاء الموعد بنجاح.",
   "appointmentDetails": "تفاصيل الموعد",
   "date": "التاريخ",
   "time": "الوقت",
@@ -459,5 +458,7 @@
   "fractureReductionAndCasting": "تجبير الكسور",
   "surgicalFractureFixationAndCorrection": "إجراء العمليات الجراحية لتصحيح الكسور ",
   "arthroscopicEvaluationAndTreatmentOfJointDisorders": "تشخيص أمراض المفاصل بإستخدام المناظير الدقيقة ",
-  "rheumatologyAssessmentAndFollowUp": "متابعة أمراض الروماتيزم"
+  "rheumatologyAssessmentAndFollowUp": "متابعة أمراض الروماتيزم",
+   "appointmentCancelledSuccessfully": "تم إلغاء الموعد بنجاح",
+  "appointmentCompletedSuccessfully": "تم إكمال الموعد بنجاح"
 }

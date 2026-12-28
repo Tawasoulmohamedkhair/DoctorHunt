@@ -36,7 +36,7 @@ class AdminAppointmentsCubit extends Cubit<AdminAppointmentsState> {
 
       if (isClosed) return;
 
-      await getAdminAppointments();
+      await _reloadAppointmentsWithSuccess(t.appointmentCancelledSuccessfully);
     } catch (_) {
       if (isClosed) return;
 
@@ -52,11 +52,25 @@ class AdminAppointmentsCubit extends Cubit<AdminAppointmentsState> {
 
       if (isClosed) return;
 
-      await getAdminAppointments();
+      await _reloadAppointmentsWithSuccess(t.appointmentCompletedSuccessfully);
     } catch (_) {
       if (isClosed) return;
 
       _emitActionError(t.unableToCompleteAppointment);
+    }
+  }
+
+  Future<void> _reloadAppointmentsWithSuccess(String message) async {
+    try {
+      final appointments = await _repository.getAdminAppointments();
+
+      if (isClosed) return;
+
+      emit(AdminAppointmentsLoaded(appointments, actionSuccess: message));
+    } catch (_) {
+      if (isClosed) return;
+
+      emit(AdminAppointmentsError(t.unableToLoadAppointments));
     }
   }
 
@@ -72,13 +86,15 @@ class AdminAppointmentsCubit extends Cubit<AdminAppointmentsState> {
     );
   }
 
-  void clearActionError() {
+  void clearActionMessage() {
     if (isClosed) return;
 
     final currentState = state;
 
-    if (currentState is! AdminAppointmentsLoaded ||
-        currentState.actionError == null) {
+    if (currentState is! AdminAppointmentsLoaded) return;
+
+    if (currentState.actionError == null &&
+        currentState.actionSuccess == null) {
       return;
     }
 

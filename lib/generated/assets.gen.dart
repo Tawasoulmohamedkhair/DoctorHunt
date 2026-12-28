@@ -14,6 +14,17 @@ import 'package:flutter/widgets.dart';
 class $AssetsImagesGen {
   const $AssetsImagesGen();
 
+  /// File path: assets/images/Internal.png
+  AssetGenImage get internal =>
+      const AssetGenImage('assets/images/Internal.png');
+
+  /// File path: assets/images/Orthopedics.png
+  AssetGenImage get orthopedics =>
+      const AssetGenImage('assets/images/Orthopedics.png');
+
+  /// File path: assets/images/Surgery.png
+  AssetGenImage get surgery => const AssetGenImage('assets/images/Surgery.png');
+
   /// File path: assets/images/bg.png
   AssetGenImage get bg => const AssetGenImage('assets/images/bg.png');
 
@@ -26,6 +37,19 @@ class $AssetsImagesGen {
   /// File path: assets/images/dentist_image.png
   AssetGenImage get dentistImage =>
       const AssetGenImage('assets/images/dentist_image.png');
+
+  /// File path: assets/images/doctor11.png
+  AssetGenImage get doctor11 =>
+      const AssetGenImage('assets/images/doctor11.png');
+
+  /// File path: assets/images/doctor2.png
+  AssetGenImage get doctor2 => const AssetGenImage('assets/images/doctor2.png');
+
+  /// File path: assets/images/doctor3.png
+  AssetGenImage get doctor3 => const AssetGenImage('assets/images/doctor3.png');
+
+  /// File path: assets/images/doctor7.png
+  AssetGenImage get doctor7 => const AssetGenImage('assets/images/doctor7.png');
 
   /// File path: assets/images/drfind1.png
   AssetGenImage get drfind1 => const AssetGenImage('assets/images/drfind1.png');
@@ -48,14 +72,6 @@ class $AssetsImagesGen {
   AssetGenImage get facebook =>
       const AssetGenImage('assets/images/facebook.png');
 
-  /// File path: assets/images/feature1.png
-  AssetGenImage get feature1 =>
-      const AssetGenImage('assets/images/feature1.png');
-
-  /// File path: assets/images/feature2.png
-  AssetGenImage get feature2 =>
-      const AssetGenImage('assets/images/feature2.png');
-
   /// File path: assets/images/google.png
   AssetGenImage get google => const AssetGenImage('assets/images/google.png');
 
@@ -75,6 +91,18 @@ class $AssetsImagesGen {
   /// File path: assets/images/hospital.png
   AssetGenImage get hospital =>
       const AssetGenImage('assets/images/hospital.png');
+
+  /// File path: assets/images/image (4).png
+  AssetGenImage get image4 =>
+      const AssetGenImage('assets/images/image (4).png');
+
+  /// File path: assets/images/image (5).png
+  AssetGenImage get image5 =>
+      const AssetGenImage('assets/images/image (5).png');
+
+  /// File path: assets/images/image (6).png
+  AssetGenImage get image6 =>
+      const AssetGenImage('assets/images/image (6).png');
 
   /// File path: assets/images/live.png
   AssetGenImage get live => const AssetGenImage('assets/images/live.png');
@@ -108,13 +136,13 @@ class $AssetsImagesGen {
   AssetGenImage get onboarding3 =>
       const AssetGenImage('assets/images/onboarding3.png');
 
+  /// File path: assets/images/pediatrics.png
+  AssetGenImage get pediatrics =>
+      const AssetGenImage('assets/images/pediatrics.png');
+
   /// File path: assets/images/populare1.png
   AssetGenImage get populare1 =>
       const AssetGenImage('assets/images/populare1.png');
-
-  /// File path: assets/images/populre2.png
-  AssetGenImage get populre2 =>
-      const AssetGenImage('assets/images/populre2.png');
 
   /// File path: assets/images/profile.png
   AssetGenImage get profile => const AssetGenImage('assets/images/profile.png');
@@ -125,24 +153,32 @@ class $AssetsImagesGen {
 
   /// List of all assets
   List<AssetGenImage> get values => [
+    internal,
+    orthopedics,
+    surgery,
     bg,
     book,
     brain,
     dentistImage,
+    doctor11,
+    doctor2,
+    doctor3,
+    doctor7,
     drfind1,
     drfind2,
     ellipse,
     ellipse1,
     ellipses,
     facebook,
-    feature1,
-    feature2,
     google,
     header,
     heart,
     heartHealth,
     home,
     hospital,
+    image4,
+    image5,
+    image6,
     live,
     logo,
     map,
@@ -152,8 +188,8 @@ class $AssetsImagesGen {
     onboarding1,
     onboarding2,
     onboarding3,
+    pediatrics,
     populare1,
-    populre2,
     profile,
     visionImage,
   ];

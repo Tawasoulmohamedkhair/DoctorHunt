@@ -35,6 +35,8 @@ void main() {
       await tester.pumpWidget(
         TranslationProvider(
           child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocaleUtils.supportedLocales,
             home: Scaffold(
               body: SingleChildScrollView(
                 child: DoctorCard(
@@ -190,7 +192,7 @@ void main() {
         tester.element(find.byType(DoctorCard)),
       ).hours;
 
-expect(
+      expect(
         find.text('OMR ${doctor.fee.toStringAsFixed(3)} / $hours'),
         findsOneWidget,
       );
@@ -204,7 +206,7 @@ expect(
         showFee: false,
       );
 
-      expect(find.text('\$${doctor.fee.toStringAsFixed(3)}'), findsNothing);
+      expect(find.textContaining(doctor.fee.toStringAsFixed(3)), findsNothing);
     });
 
     testWidgets('shows half-star for a fractional rating', (tester) async {

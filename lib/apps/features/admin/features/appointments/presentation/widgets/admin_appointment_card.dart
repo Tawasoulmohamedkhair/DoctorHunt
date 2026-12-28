@@ -98,15 +98,25 @@ class _PatientHeader extends StatelessWidget {
                 style: context.semiBoldPx14.copyWith(fontSize: context.sp(14)),
               ),
               SizedBox(height: context.h(4)),
+              // Text(
+              //   '${doctor.fullName.isEmpty ? t.doctor : doctor.fullName} · '
+              //   '${doctor.specialtyName.isEmpty ? t.specialty : localizeSpecialty(context, doctor.specialtyName)}',
+              //   maxLines: 2,
+              //   overflow: TextOverflow.ellipsis,
+              //   style: context.medium12grey,
+              // ),
               Text(
-                '${doctor.fullName.isEmpty ? t.doctor : doctor.fullName} · '
-                '${doctor.specialtyName.isEmpty ? t.specialty : localizeSpecialty(context, doctor.specialtyName)}',
-                maxLines: 2,
+                doctor.fullName.isEmpty ? t.doctor : doctor.fullName,
+                maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: context.regularPx11.copyWith(
-                  fontSize: context.sp(11),
-                  color: AppColors.grey,
-                ),
+                style: context.medium12grey,
+              ),
+              SizedBox(height: context.h(2)),
+              Text(
+                doctor.specialtyName.isEmpty
+                    ? t.specialty
+                    : localizeSpecialty(context, doctor.specialtyName),
+                style: context.medium12grey,
               ),
             ],
           ),
@@ -246,10 +256,7 @@ class _InfoItem extends StatelessWidget {
             Flexible(
               child: Text(
                 label,
-                style: context.regularPx10.copyWith(
-                  fontSize: context.sp(10),
-                  color: AppColors.grey,
-                ),
+                style: context.bold14grey.copyWith(color: AppColors.grey),
               ),
             ),
           ],
@@ -259,7 +266,7 @@ class _InfoItem extends StatelessWidget {
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: context.semiBoldPx11.copyWith(fontSize: context.sp(11)),
+          style: context.medium14grey,
         ),
       ],
     );
@@ -294,13 +301,7 @@ class _StatusBadge extends StatelessWidget {
         color: color.withValues(alpha: 0.10),
         borderRadius: BorderRadius.circular(context.r(20)),
       ),
-      child: Text(
-        label,
-        style: context.semiBoldPx10.copyWith(
-          fontSize: context.sp(10),
-          color: color,
-        ),
-      ),
+      child: Text(label, style: context.semiBoldPx10.copyWith(color: color)),
     );
   }
 }

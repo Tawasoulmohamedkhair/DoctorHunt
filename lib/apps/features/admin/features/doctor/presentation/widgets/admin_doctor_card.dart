@@ -79,14 +79,14 @@ class _DoctorInformation extends StatelessWidget {
           doctor.fullName,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: context.boldPx14.copyWith(fontSize: context.sp(14), color: AppColors.slate),
+          style: context.boldPx16.copyWith(color: AppColors.slate),
         ),
         SizedBox(height: context.h(4)),
         Text(
           localizeSpecialty(context, doctor.specialtyName),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: context.regularPx11.copyWith(fontSize: context.sp(11), color: const Color(0xFF64748B)),
+          style: context.medium12grey,
         ),
         SizedBox(height: context.h(6)),
         Row(
@@ -99,12 +99,18 @@ class _DoctorInformation extends StatelessWidget {
             SizedBox(width: context.w(3)),
             Text(
               doctor.rating.toStringAsFixed(1),
-              style: context.semiBoldPx11.copyWith(fontSize: context.sp(11), color: const Color(0xFF334155)),
+              style: context.semiBoldPx11.copyWith(
+                fontSize: context.sp(11),
+                color: const Color(0xFF334155),
+              ),
             ),
             SizedBox(width: context.w(5)),
             Text(
               '(${doctor.reviewsCount})',
-              style: context.regularPx10.copyWith(fontSize: context.sp(10), color: AppColors.slateBlue),
+              style: context.regularPx10.copyWith(
+                fontSize: context.sp(10),
+                color: AppColors.slateBlue,
+              ),
             ),
           ],
         ),

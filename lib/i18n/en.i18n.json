@@ -205,7 +205,6 @@
   "cancelAppointmentQuestion": "Cancel Appointment?",
   "confirmCancelAppointment": "Are you sure you want to cancel this appointment?",
   "keepAppointment": "Keep Appointment",
-  "appointmentCancelledSuccessfully": "Appointment cancelled successfully.",
   "appointmentDetails": "Appointment Details",
   "date": "Date",
   "time": "Time",
@@ -459,5 +458,7 @@
   "fractureReductionAndCasting": "Fracture Reduction and Casting",
   "surgicalFractureFixationAndCorrection": "Surgical Fracture Fixation and Correction",
   "arthroscopicEvaluationAndTreatmentOfJointDisorders": "Arthroscopic Evaluation and Treatment of Joint Disorders",
-  "rheumatologyAssessmentAndFollowUp": "Rheumatology Assessment and Follow-up"
+  "rheumatologyAssessmentAndFollowUp": "Rheumatology Assessment and Follow-up",
+  "appointmentCancelledSuccessfully": "Appointment cancelled successfully",
+  "appointmentCompletedSuccessfully": "Appointment completed successfully"
 }

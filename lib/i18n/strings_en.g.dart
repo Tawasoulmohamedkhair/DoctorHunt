@@ -614,9 +614,6 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	/// en: 'Keep Appointment'
 	String get keepAppointment => 'Keep Appointment';
 
-	/// en: 'Appointment cancelled successfully.'
-	String get appointmentCancelledSuccessfully => 'Appointment cancelled successfully.';
-
 	/// en: 'Appointment Details'
 	String get appointmentDetails => 'Appointment Details';
 
@@ -1366,6 +1363,12 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	/// en: 'Rheumatology Assessment and Follow-up'
 	String get rheumatologyAssessmentAndFollowUp => 'Rheumatology Assessment and Follow-up';
+
+	/// en: 'Appointment cancelled successfully'
+	String get appointmentCancelledSuccessfully => 'Appointment cancelled successfully';
+
+	/// en: 'Appointment completed successfully'
+	String get appointmentCompletedSuccessfully => 'Appointment completed successfully';
 }
 
 // Path: onboarding
@@ -1631,7 +1634,6 @@ extension on Translations {
 			'cancelAppointmentQuestion' => 'Cancel Appointment?',
 			'confirmCancelAppointment' => 'Are you sure you want to cancel this appointment?',
 			'keepAppointment' => 'Keep Appointment',
-			'appointmentCancelledSuccessfully' => 'Appointment cancelled successfully.',
 			'appointmentDetails' => 'Appointment Details',
 			'date' => 'Date',
 			'time' => 'Time',
@@ -1882,6 +1884,8 @@ extension on Translations {
 			'surgicalFractureFixationAndCorrection' => 'Surgical Fracture Fixation and Correction',
 			'arthroscopicEvaluationAndTreatmentOfJointDisorders' => 'Arthroscopic Evaluation and Treatment of Joint Disorders',
 			'rheumatologyAssessmentAndFollowUp' => 'Rheumatology Assessment and Follow-up',
+			'appointmentCancelledSuccessfully' => 'Appointment cancelled successfully',
+			'appointmentCompletedSuccessfully' => 'Appointment completed successfully',
 			_ => null,
 		};
 	}

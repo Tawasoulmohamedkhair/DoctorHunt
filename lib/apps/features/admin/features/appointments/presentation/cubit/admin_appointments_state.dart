@@ -1,3 +1,4 @@
+
 import 'package:doctor_hunt/apps/features/admin/features/appointments/data/model/admin_appointment_details_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -17,13 +18,22 @@ class AdminAppointmentsLoading extends AdminAppointmentsState {
 }
 
 class AdminAppointmentsLoaded extends AdminAppointmentsState {
-  const AdminAppointmentsLoaded(this.appointments, {this.actionError});
+  const AdminAppointmentsLoaded(
+    this.appointments, {
+    this.actionError,
+    this.actionSuccess,
+  });
 
   final List<AdminAppointmentDetailsModel> appointments;
   final String? actionError;
+  final String? actionSuccess;
 
   @override
-  List<Object?> get props => [appointments, actionError];
+  List<Object?> get props => [
+    appointments,
+    actionError,
+    actionSuccess,
+  ];
 }
 
 class AdminAppointmentsError extends AdminAppointmentsState {
