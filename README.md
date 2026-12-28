@@ -152,7 +152,7 @@ copyright holder unless a license is added to this repository.
 
 ### Patient App
 
-![Patient App](screenshots/patient-app.png)
+![Patient App](screenshots\patient.png)
 
 ### Admin App
 
