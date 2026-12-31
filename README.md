@@ -157,13 +157,3 @@ copyright holder unless a license is added to this repository.
 ### Admin App
 
 ![Admin App](screenshots/admin-app.png)
-
-## 🎥 App Demonstration
-
-### Patient App Demo
-
-[Watch Patient Demo](videos/patient_demo.mp4)
-
-### Admin Dashboard Demo
-
-[Watch Admin Demo](videos/admin_demo.mp4)
