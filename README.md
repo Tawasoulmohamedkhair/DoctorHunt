@@ -162,8 +162,12 @@ copyright holder unless a license is added to this repository.
 
 ### Admin
 
-![Admin demo](videos/admin_demo.mp4)
-
+https://github.com/user-attachments/assets/15ba5949-e9db-45ce-9431-49dac4613281
 ### Patient
 
-![Patient demo](videos/patient_demo.mp4)
+
+https://github.com/user-attachments/assets/3202c558-9da7-4770-9cf3-b8faf82698b5
+
+
+
+
