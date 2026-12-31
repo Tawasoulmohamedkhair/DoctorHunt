@@ -157,3 +157,13 @@ copyright holder unless a license is added to this repository.
 ### Admin App
 
 ![Admin App](screenshots/admin-app.png)
+
+## Demo
+
+### Admin
+
+![Admin demo](videos/admin_demo.mp4)
+
+### Patient
+
+![Patient demo](videos/patient_demo.mp4)
